@@ -1,5 +1,5 @@
 #include "binding.h"
-#include "debugwriter.h"
+#include "logger.h"
 #include "sharedstate.h"
 #include "eventthread.h"
 #include "graphics.h"
@@ -28,7 +28,7 @@ ScriptBinding *scriptBinding = &scriptBindingImpl;
 		for (int i = 0; i < 30; i++){ code } \
 		auto stop = high_resolution_clock::now(); \
 		auto duration = duration_cast<microseconds>(stop - start); \
-		Debug() << #code << " took: " << duration.count() << " ms"; \
+		Log(#code, " took: ", duration.count(), " ms"); \
     }catch (const char* msg) { \
         printf(msg); \
     } \
@@ -36,7 +36,7 @@ ScriptBinding *scriptBinding = &scriptBindingImpl;
 
 
 static void mriBindingExecute(){
-	BENCHMARK( Debug() << "TEST"; )
+	BENCHMARK( Log("TEST"); )
 	BENCHMARK( shState->checkReset(); )
 	BENCHMARK( shState->checkShutdown(); )
 	shState->rtData().rqTermAck.set();
