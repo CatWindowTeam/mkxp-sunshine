@@ -23,8 +23,9 @@
 
 	static mrb_value wallpaperSet(mrb_state *mrb, mrb_value self){
 		const char *name;
-		int color;
-		mrb_get_args(mrb, "zi", &name, &color);
+		mrb_int colorArg;
+		mrb_get_args(mrb, "zi", &name, &colorArg);
+		int color = static_cast<int>(colorArg);
 		std::string path;
 		path = conf.gameFolder + "\\Wallpaper\\" + name + ".bmp";
 		#ifndef NDEBUG

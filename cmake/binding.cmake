@@ -1,5 +1,6 @@
 if(BINDING STREQUAL "mruby")
 	add_library(mruby STATIC "${CMAKE_CURRENT_SOURCE_DIR}/external/mruby/mruby.c")
+	target_compile_definitions(mruby PUBLIC MRB_USE_DEBUG_HOOK)
 	set(BINDING_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/external/mruby")
 	set(BINDING_LIBRARY mruby)
 	

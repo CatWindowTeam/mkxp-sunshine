@@ -38,7 +38,8 @@ static mrb_value rb_audio_createAudioPlayback(mrb_state *mrb, mrb_value self){
 	mrb_int group = 0;
 	bool predecode = false;
 	mrb_get_args(mrb, "z|bi", &path, &predecode, &group);
-    AudioPlayback* pb = shState->audio().createAudioPlayback(path, group, predecode);
+    AudioPlayback* pb = nullptr;
+    GUARD_EXC( pb = shState->audio().createAudioPlayback(path, group, predecode); )
     return mrb_obj_value(Data_Wrap_Struct(mrb, audioplayback_klass, &audioplayback_type, pb));
 }
 

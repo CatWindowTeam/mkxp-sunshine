@@ -10,6 +10,12 @@
 	#include "wallpaper/w_dummy.h"
 #endif
 
+void wallpaperBindingShutdown(){
+	#if defined(SDL_PLATFORM_UNIX) && !defined(SDL_PLATFORM_ANDROID)
+		wallpaperBindingTerminate();
+	#endif
+}
+
 void wallpaperBindingInit(mrb_state *mrb){
 	auto module = mrb_define_module(mrb, "Wallpaper");
 	mrb_define_module_function(mrb, module, "set", wallpaperSet, MRB_ARGS_REQ(2));

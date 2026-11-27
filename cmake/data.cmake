@@ -36,7 +36,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 		LINKER:--as-needed
 		LINKER:--no-whole-archive
 		LINKER:-z,start-stop-gc
-		LINKER:--no-eh-frame-hdr
 	)
 
 	if(UNSAFE_OPTIMIZATIONS)

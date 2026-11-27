@@ -25,6 +25,8 @@
 #include "config.h"
 #include "define.h"
 #include "signalconnection-binding.h"
+#include "binding-types.h"
+#include "bitmap.h"
 #include "signals/rubydispatcher.h"
 #include <mruby.h>
 
@@ -47,7 +49,7 @@ static mrb_value graphicsTransition(mrb_state *mrb, mrb_value self){
 	const char *filename = "";
 	mrb_int vague = 40;
 	mrb_get_args(mrb, "|izi", &duration, &filename, &vague);
-	shState->graphics().transition(duration, filename, vague);
+	GUARD_EXC( shState->graphics().transition(duration, filename, vague); )
 	return mrb_nil_value();
 }
 
@@ -120,6 +122,16 @@ static mrb_value graphicsFadein(mrb_state *mrb, mrb_value self){
 	mrb_get_args(mrb, "i", &duration);
 	shState->graphics().fadein(duration);
 	return mrb_nil_value();
+}
+
+void bitmapInitProps(mrb_state *mrb, Bitmap *b, mrb_value self);
+
+static mrb_value graphicsSnapToBitmap(mrb_state *mrb, mrb_value self){
+	Bitmap *result = nullptr;
+	GUARD_EXC( result = shState->graphics().snapToBitmap(); )
+	mrb_value obj = wrapObject(mrb, result, BitmapType);
+	bitmapInitProps(mrb, result, obj);
+	return obj;
 }
 
 static mrb_value graphicsResizeScreen(mrb_state *mrb, mrb_value self){
@@ -225,7 +237,7 @@ void graphicsBindingInit(mrb_state *mrb){
 	mrb_define_module_function(mrb, module, "wait", graphicsWait, MRB_ARGS_OPT(1));
 	mrb_define_module_function(mrb, module, "fadeout", graphicsFadeout, MRB_ARGS_OPT(1));
 	mrb_define_module_function(mrb, module, "fadein", graphicsFadein, MRB_ARGS_OPT(1));
-	//rb_define_module_function(m, "snap_to_bitmap", graphicsSnapToBitmap, 0);
+	mrb_define_module_function(mrb, module, "snap_to_bitmap", graphicsSnapToBitmap, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "resize_screen", graphicsResizeScreen, MRB_ARGS_ARG(2,1));
 	mrb_define_module_function(mrb, module, "move_screen", graphicsMoveScreen, MRB_ARGS_REQ(2));
 	mrb_define_module_function(mrb, module, "update", graphicsUpdate, MRB_ARGS_NONE());

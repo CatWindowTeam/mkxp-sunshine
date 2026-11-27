@@ -6,17 +6,54 @@ def delta_lerp(a, b, t)
   lerp(a, b, 1.0 - ((1.0 - t) ** Graphics.scaled_delta))
 end
 
-module File
-  def self.exist?(file_path)
-    PhysFS.exist?(file_path)
+class File
+  def self.open(path, mode = 'r')
+    file = new(path, mode)
+    return file unless block_given?
+
+    begin
+      yield file
+    ensure
+      file.close
+    end
+  end
+
+  def self.readlines(path, _options = nil)
+    lines = []
+    read(path).each_line { |line| lines << line }
+    lines
+  end
+
+  def each_line(&block)
+    read.each_line(&block)
+    self
+  end
+
+  def readlines
+    lines = []
+    each_line { |line| lines << line }
+    lines
+  end
+end
+
+class String
+  def force_encoding(_encoding)
+    self
+  end
+
+  def encode(*_args)
+    dup
   end
 end
 
 module Kernel
   def load_data(filename)
-    data = File.read(filename)
-    raise Errno::ENOENT, filename if data.nil?
-    Marshal.load(data)
+    Marshal.load(File.read(filename))
+  end
+
+  def save_data(object, filename)
+    File.open(filename, 'wb') { |file| Marshal.dump(object, file) }
+    nil
   end
 end
 

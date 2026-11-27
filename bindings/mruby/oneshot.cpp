@@ -27,11 +27,13 @@ static mrb_value oneshotMsgBox(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value oneshotTextInput(mrb_state *mrb, mrb_value self){
-	const char *prompt;
+	mrb_value promptObj;
 	mrb_int char_limit = 100;
-	const char *font = nullptr;
-	mrb_get_args(mrb, "z|iz", &prompt, &char_limit, &font);
-	return mrb_str_new_cstr(mrb, shState->oneshot().textinput(prompt, char_limit, (font == nullptr) ? "" : font).c_str());
+	mrb_value fontObj = mrb_nil_value();
+	mrb_get_args(mrb, "o|io", &promptObj, &char_limit, &fontObj);
+	const char *prompt = getStringArg(mrb, promptObj);
+	const char *font = mrb_nil_p(fontObj) ? "" : getStringArg(mrb, fontObj);
+	return mrb_str_new_cstr(mrb, shState->oneshot().textinput(prompt, char_limit, font).c_str());
 }
 
 static mrb_value oneshotResetObscured(mrb_state *mrb, mrb_value self){
@@ -67,15 +69,17 @@ static mrb_value oneshotShake(mrb_state *mrb, mrb_value self){
 		int x = SDL_rand(RAND_MAX) % (max * 2) - max;
 		int y = SDL_rand(RAND_MAX) % (max * 2) - max;
 		SDL_SetWindowPosition(shState->rtData().window, absx + x, absy + y);
+		SDL_Delay(20);
 	}
 	return mrb_nil_value();
 }
 
 static mrb_value oneshotCRC32(mrb_state *mrb, mrb_value self){
 	const char *string;
-	mrb_get_args(mrb, "z", &string);
+	mrb_int length;
+	mrb_get_args(mrb, "s", &string, &length);
 	uLong crc = crc32(0L, Z_NULL, 0);
-	crc = crc32(crc, reinterpret_cast<const Bytef*>(string), sizeof(string));
+	crc = crc32(crc, reinterpret_cast<const Bytef*>(string), length);
 	return mrb_int_value(mrb, static_cast<mrb_int>(static_cast<std::uint32_t>(crc)));
 }
 
@@ -88,7 +92,7 @@ static mrb_value oneshotSetObscuredUpdating(mrb_state *mrb, mrb_value self){
 
 void oneshotBindingInit(mrb_state *mrb){
 	auto module = mrb_define_module(mrb, "Oneshot");
-	auto msg = mrb_define_class_under(mrb, module, "Msg", mrb->object_class);
+	auto msg = mrb_define_module_under(mrb, module, "Msg");
 
 	// Constants
 	mrb_define_const(mrb, module, "OS", mrb_str_new_cstr(mrb, shState->oneshot().os().c_str()));

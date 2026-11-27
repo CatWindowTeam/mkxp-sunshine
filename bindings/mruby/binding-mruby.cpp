@@ -34,6 +34,10 @@
 #include "data.h"
 #include "binding-utils.h"
 #include "filesystem.h"
+#include "logger.h"
+#include "sound/audio.h"
+#include <string>
+#include <vector>
 #include "module_rpg.mrb.xxd"
 
 static void mrbBindingExecute();
@@ -57,6 +61,8 @@ void journalBindingInit(mrb_state *mrb);
 void oneshotBindingInit(mrb_state *mrb);
 void graphicsBindingInit(mrb_state *mrb);
 void wallpaperBindingInit(mrb_state *mrb);
+void wallpaperBindingShutdown();
+void steamBindingInit(mrb_state *mrb);
 void mkxpBindingInit(mrb_state *mrb);
 void FileSystemBindingInit(mrb_state *mrb);
 void oneshotBindingInit(mrb_state *mrb);
@@ -69,6 +75,7 @@ void PhysFS_binding_init(mrb_state *mrb);
 void ModLoaderBindingInit(mrb_state *mrb);
 void shaderBindingInit(mrb_state *mrb);
 void TimeBindingInit(mrb_state *mrb);
+void ProfilerBindingInit(mrb_state *mrb);
 void keybindingsBindingInit(mrb_state *mrb);
 void inputBindingInit(mrb_state *mrb);
 void lightmapBindingInit(mrb_state *mrb);
@@ -123,9 +130,9 @@ static void mrbBindingInit(mrb_state *mrb){
 	oneshotBindingInit(mrb);
 	graphicsBindingInit(mrb);
 	wallpaperBindingInit(mrb);
+	steamBindingInit(mrb);
 	mkxpBindingInit(mrb);
 	FileSystemBindingInit(mrb);
-	oneshotBindingInit(mrb);
 	audioPlaybackBindingInit(mrb);
 	audioBindingInit(mrb);
 	tableBindingInit(mrb);
@@ -139,6 +146,7 @@ static void mrbBindingInit(mrb_state *mrb){
 	ModLoaderBindingInit(mrb);
 	shaderBindingInit(mrb);
 	TimeBindingInit(mrb);
+	ProfilerBindingInit(mrb);
 	keybindingsBindingInit(mrb);
 	inputBindingInit(mrb);
 	lightmapBindingInit(mrb);
@@ -156,6 +164,55 @@ static const char *mrbValueString(mrb_value value){
 
 static void checkException(mrb_state *mrb) {}
 
+static bool isExceptionOfClass(mrb_state *mrb, struct RClass *klass){
+	return mrb->exc && mrb_obj_is_kind_of(mrb, mrb_obj_value(mrb->exc), klass);
+}
+
+static void showException(mrb_state *mrb){
+	mrb_value exc = mrb_obj_value(mrb->exc);
+	mrb->exc = nullptr;
+
+	std::string name = mrb_obj_classname(mrb, exc);
+	mrb_value message = mrb_obj_as_string(mrb, mrb_funcall(mrb, exc, "message", 0));
+	std::string text(RSTRING_PTR(message), RSTRING_LEN(message));
+	mrb_value backtrace = mrb_funcall(mrb, exc, "backtrace", 0);
+
+	std::string location;
+	Log(name, ": ", text);
+	if (mrb_array_p(backtrace)){
+		for (mrb_int i = 0; i < RARRAY_LEN(backtrace); ++i){
+			mrb_value line = mrb_obj_as_string(mrb, mrb_ary_entry(backtrace, i));
+			std::string entry(RSTRING_PTR(line), RSTRING_LEN(line));
+			if (i == 0)
+				location = entry;
+			Log("\tfrom ", entry);
+		}
+	}
+
+	ErrorMsg("%s: %s occured. %s", location.c_str(), name.c_str(), text.c_str());
+}
+
+static void processReset(){
+	shState->graphics().reset();
+	shState->audio().reset();
+	shState->rtData().rqReset.clear();
+	shState->graphics().repaintWait(shState->rtData().rqResetFinish, false);
+}
+
+static void runScripts(mrb_state *mrb, mrb_ccontext *cxt, const std::vector<char> &scripts){
+	MRBBindingData *data = getMrbData(mrb);
+	while (true){
+		mrb_load_irep_buf_cxt(mrb, scripts.data(), scripts.size(), cxt);
+		if (!isExceptionOfClass(mrb, data->exc[MrbExcReset]))
+			break;
+		mrb->exc = nullptr;
+		processReset();
+	}
+
+	if (mrb->exc && !isExceptionOfClass(mrb, data->shudownExc))
+		showException(mrb);
+}
+
 static void mrbBindingExecute() {
 	mrb_state *mrb = mrb_open();
 	shState->setBindingData(mrb);
@@ -169,28 +226,27 @@ static void mrbBindingExecute() {
 		mrbBindingInit(mrb);
 		mrb_load_irep_buf_cxt(mrb, module_rpg_mrb, module_rpg_mrb_len, cxt);
 		if(mrb->exc){
-			mrb_print_backtrace(mrb);
+			showException(mrb);
 			throw std::runtime_error("failed to load RPG module bytecode");
 		}
 
-		MRBBindingData* bindingData = static_cast<MRBBindingData*>(mrb->ud);
-		if(!shState->fileSystem().exists("Data/Scripts.mrb")){
+		if(!shState->fileSystem().exists("Data/Scripts.mrb"))
 			throw std::runtime_error("Unable to open Scripts.mrb");
-		}else{
-			PHYSFS_file* scripts_file = PHYSFS_openRead("Data/Scripts.mrb");
-			NULL_CHECK(scripts_file);
 
-			PHYSFS_sint64 scripts_size = PHYSFS_fileLength(scripts_file);
+		PHYSFS_File *scriptsFile = PHYSFS_openRead("Data/Scripts.mrb");
+		NULL_CHECK(scriptsFile);
 
-			char* scripts = (char*)SDL_malloc(scripts_size);
-			NULL_CHECK(scripts);
+		std::vector<char> scripts(PHYSFS_fileLength(scriptsFile));
+		PHYSFS_sint64 readSize = PHYSFS_readBytes(scriptsFile, scripts.data(), scripts.size());
+		PHYSFS_close(scriptsFile);
+		if(readSize != static_cast<PHYSFS_sint64>(scripts.size()))
+			throw std::runtime_error("failed to read Scripts.mrb");
 
-			int scripts_len = PHYSFS_read(scripts_file, scripts, 1, scripts_size);
-			mrb_load_irep_buf_cxt(mrb, scripts, scripts_len, cxt);
-			SDL_free(scripts);
-		}
+		runScripts(mrb, cxt, scripts);
 	}catch(const std::exception& e) {
-		set_crash_info(e.what());
+		ErrorMsg("%s", e.what());
+	}catch(const Exception& e) {
+		ErrorMsg("%s", e.msg.c_str());
 	}
 
 	if (mrb->ud){
@@ -205,12 +261,17 @@ static void mrbBindingExecute() {
 }
 
 static void mrbBindingTerminate() {
+	wallpaperBindingShutdown();
 	mrb_state* mrb = static_cast<mrb_state*>(shState->bindingData());
 	if(mrb)
 		mrb_raise(mrb, ((MRBBindingData*)mrb->ud)->shudownExc, "termination requested");
 }
 
-static void mrbBindingReset(){}
+static void mrbBindingReset(){
+	mrb_state* mrb = static_cast<mrb_state*>(shState->bindingData());
+	if(mrb)
+		mrb_raise(mrb, getMrbData(mrb)->exc[MrbExcReset], "reset requested");
+}
 
 static void mrbBindingGC() {
 	mrb_state* mrb = static_cast<mrb_state*>(shState->bindingData());

@@ -5,7 +5,7 @@
 
 DEF_TYPE(Bitmap);
 
-static void bitmapInitProps(mrb_state *mrb, Bitmap *b, mrb_value self){
+void bitmapInitProps(mrb_state *mrb, Bitmap *b, mrb_value self){
 	struct RClass *fontKlass = mrb_class_get(mrb, "Font");
 	mrb_value fontObj = mrb_obj_new(mrb, fontKlass, 0, nullptr);
 	Font *font = getPrivateData<Font>(mrb, fontObj, FontType);

@@ -1,4 +1,6 @@
 #include "logger.h"
+#include "sharedstate.h"
+#include "eventthread.h"
 #include <mruby.h>
 #include <string>
 
@@ -49,7 +51,7 @@ namespace {
       out.append(RSTRING_PTR(str), RSTRING_LEN(str));
     }
 
-    Log(out);
+    shState->eThread().showMessageBox(out.c_str());
     return mrb_nil_value();
   }
 

@@ -45,11 +45,11 @@ void steamBindingInit(mrb_state *mrb){
 
 	/* Constants */
 	#ifdef STEAM
-		mrb_define_const(mrb, module, "VERSION", mrb_str_new_lit(mrb, shState->steam().userName().c_str()));
+		mrb_define_const(mrb, module, "USER_NAME", mrb_str_new_cstr(mrb, shState->steam().userName().c_str()));
 		if(shState->steam().lang().empty())
 			mrb_define_const(mrb, module, "LANG", mrb_nil_value());
 		else
-			mrb_define_const(mrb, module, "LANG", mrb_str_new_lit(mrb, shState->steam().lang().c_str()));
+			mrb_define_const(mrb, module, "LANG", mrb_str_new_cstr(mrb, shState->steam().lang().c_str()));
 	#else
 		mrb_define_const(mrb, module, "USER_NAME", mrb_nil_value());
 		mrb_define_const(mrb, module, "LANG", mrb_nil_value());

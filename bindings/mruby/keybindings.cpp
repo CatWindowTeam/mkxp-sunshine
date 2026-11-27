@@ -116,6 +116,72 @@ static mrb_value rb_source_pos(mrb_state *mrb, mrb_value self){
 	return mrb_nil_value();
 }
 
+static mrb_value rb_source_marshal_dump(mrb_state *mrb, mrb_value self){
+	SOURCE_DESC
+	mrb_value arr = mrb_ary_new(mrb);
+	mrb_ary_push(mrb, arr, mrb_fixnum_value(src->type));
+
+	switch (src->type){
+		case Key:
+			mrb_ary_push(mrb, arr, mrb_fixnum_value(src->d.scan));
+			break;
+		case CButton:
+		case JButton:
+			mrb_ary_push(mrb, arr, mrb_fixnum_value(src->d.jb));
+			break;
+		case CAxis:
+		case JAxis:
+			mrb_ary_push(mrb, arr, mrb_fixnum_value(src->d.ja.axis));
+			mrb_ary_push(mrb, arr, mrb_fixnum_value(src->d.ja.dir));
+			break;
+		case JHat:
+			mrb_ary_push(mrb, arr, mrb_fixnum_value(src->d.jh.hat));
+			mrb_ary_push(mrb, arr, mrb_fixnum_value(src->d.jh.pos));
+			break;
+		default:
+			break;
+	}
+
+	return arr;
+}
+
+static mrb_int integerEntry(mrb_state *mrb, mrb_value array, mrb_int index){
+	return mrb_integer(mrb_ensure_integer_type(mrb, mrb_ary_entry(array, index)));
+}
+
+static mrb_value rb_source_marshal_load(mrb_state *mrb, mrb_value self){
+	mrb_value data;
+	mrb_get_args(mrb, "A", &data);
+
+	if (!DATA_PTR(self))
+		setPrivateData(self, new SourceDesc(), sourceDesc_type);
+	SOURCE_DESC
+	src->type = static_cast<SourceType>(integerEntry(mrb, data, 0));
+
+	switch (src->type){
+		case Key:
+			src->d.scan = static_cast<SDL_Scancode>(integerEntry(mrb, data, 1));
+			break;
+		case CButton:
+		case JButton:
+			src->d.jb = integerEntry(mrb, data, 1);
+			break;
+		case CAxis:
+		case JAxis:
+			src->d.ja.axis = integerEntry(mrb, data, 1);
+			src->d.ja.dir = static_cast<AxisDir>(integerEntry(mrb, data, 2));
+			break;
+		case JHat:
+			src->d.jh.hat = integerEntry(mrb, data, 1);
+			src->d.jh.pos = integerEntry(mrb, data, 2);
+			break;
+		default:
+			break;
+	}
+
+	return self;
+}
+
 void keybindingsBindingInit(mrb_state *mrb){
 	struct RClass *klass = defineDataClass(mrb, "KeyBind");
 
@@ -133,6 +199,9 @@ void keybindingsBindingInit(mrb_state *mrb){
 	mrb_define_method(mrb, klass, "dir", rb_source_dir, MRB_ARGS_NONE());
 	mrb_define_method(mrb, klass, "hat", rb_source_hat, MRB_ARGS_NONE());
 	mrb_define_method(mrb, klass, "pos", rb_source_pos, MRB_ARGS_NONE());
+
+	mrb_define_method(mrb, klass, "marshal_dump", rb_source_marshal_dump, MRB_ARGS_NONE());
+	mrb_define_method(mrb, klass, "marshal_load", rb_source_marshal_load, MRB_ARGS_REQ(1));
 
 	mrb_define_const(mrb, klass, "Negative", mrb_fixnum_value(Negative));
 	mrb_define_const(mrb, klass, "Positive", mrb_fixnum_value(Positive));

@@ -67,7 +67,7 @@ static mrb_value journalActive(mrb_state *mrb, mrb_value self){
         return mrb_false_value();
     }
 
-    if (!NET_WriteToStreamSocket(socket, ping, sizeof(ping))) {
+    if (!NET_WriteToStreamSocket(socket, ping, SDL_strlen(ping))) {
         NET_DestroyStreamSocket(socket);
         return mrb_false_value();
     }
@@ -84,13 +84,13 @@ static mrb_value journalActive(mrb_state *mrb, mrb_value self){
     }
 
     char response[sizeof(expectedPong)/* - 1*/] = {};
-    int received = NET_ReadFromStreamSocket(socket, response, sizeof(response));
+    int received = NET_ReadFromStreamSocket(socket, response, SDL_strlen(expectedPong));
     NET_DestroyStreamSocket(socket);
-    if (received != sizeof(expectedPong)){
+    if (received != static_cast<int>(SDL_strlen(expectedPong))){
         return mrb_false_value();
     }
 
-    return SDL_memcmp(response, expectedPong, sizeof(expectedPong)) == 0 ? mrb_true_value() : mrb_false_value();
+    return SDL_strcmp(response, expectedPong) == 0 ? mrb_true_value() : mrb_false_value();
 }
 
 
