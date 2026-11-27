@@ -57,6 +57,12 @@ inline mrb_value wrapProperty(mrb_state *mrb, mrb_value self, void *prop, const 
   return propObj;
 }
 
+inline const char *getStringArg(mrb_state *mrb, mrb_value value){
+  if (!mrb_string_p(value) && mrb_respond_to(mrb, value, mrb_intern_lit(mrb, "to_str")))
+    value = mrb_funcall(mrb, value, "to_str", 0);
+  return mrb_string_value_cstr(mrb, &value);
+}
+
 inline void raiseMrbExc(mrb_state *mrb, const Exception &exc){
   static const MrbException map[] = {
     MrbExcRGSS,

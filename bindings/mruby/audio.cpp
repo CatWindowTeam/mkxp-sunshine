@@ -109,7 +109,7 @@ static mrb_value rb_audio_playTagSounds(mrb_state *mrb, mrb_value self){
 static mrb_value rb_audio_stopTagSounds(mrb_state *mrb, mrb_value self){
     mrb_value rb_tagName;
     double rb_fadeTime = 0.0;
-    mrb_get_args(mrb, "of", &rb_tagName, &rb_fadeTime);
+    mrb_get_args(mrb, "o|f", &rb_tagName, &rb_fadeTime);
 	shState->audio().stopSoundsInTag(tag_to_cstr(mrb, rb_tagName), rb_fadeTime);
 	return mrb_nil_value();
 }
@@ -145,7 +145,7 @@ void audioBindingInit(mrb_state *mrb){
 	mrb_define_module_function(mrb, module, "stop_group_sounds", rb_audio_stopGroupSounds, MRB_ARGS_ARG(1,1));
 	mrb_define_module_function(mrb, module, "set_tag_volume", rb_audio_setTagVolume, MRB_ARGS_REQ(2));
 	mrb_define_module_function(mrb, module, "play_tag_sounds", rb_audio_playTagSounds, MRB_ARGS_REQ(1));
-	mrb_define_module_function(mrb, module, "stop_tag_sounds", rb_audio_stopTagSounds, MRB_ARGS_REQ(2));
+	mrb_define_module_function(mrb, module, "stop_tag_sounds", rb_audio_stopTagSounds, MRB_ARGS_ARG(1,1));
 	mrb_define_module_function(mrb, module, "unload", rb_audio_unload, MRB_ARGS_REQ(1));
 	mrb_define_module_function(mrb, module, "clear_cache", rb_audio_clearCache, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "__reset__", audioReset, MRB_ARGS_NONE());

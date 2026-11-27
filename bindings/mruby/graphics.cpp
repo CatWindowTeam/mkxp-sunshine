@@ -24,6 +24,8 @@
 #include "eventthread.h"
 #include "config.h"
 #include "define.h"
+#include "signalconnection-binding.h"
+#include "signals/rubydispatcher.h"
 #include <mruby.h>
 
 static mrb_value graphicsUpdate(mrb_state *mrb, mrb_value self){
@@ -154,48 +156,47 @@ DEF_GRA_PROP_B(Smooth)
 	mrb_define_module_function(mrb, module, prop_name_s "=", graphics##Set##PropName, MRB_ARGS_REQ(1)); \
 }
 
-//static mrb_value graphicsWindowMoved(mrb_value self){
-//	RUBY_CONNECTION
-//	conn->connection = shState->windowSignals.moved.Connect([conn](int x, int y){
-//		shState->rubyDispatcher().invoke([conn, x, y]{
-//			if (NIL_P(conn->proc)){
-//				Log("Unable to call non-existent proc! (Graphics.window_moved connection, disconnecting)");
-//				conn->connection.Disconnect();
-//				return;
-//			}
-//			rb_funcall(conn->proc, rb_intern("call"), 2, INT2NUM(x), INT2NUM(y));
-//		});
-//	});
-//	return TypedData_Wrap_Struct(rb_cRubyConnection, &rubyConnection_type, conn);
-//}
+static void callConnectionProc(mrb_state *mrb, mrb_value proc, int a, int b){
+	mrb_value args[] = { mrb_int_value(mrb, a), mrb_int_value(mrb, b) };
+	mrb_yield_argv(mrb, proc, 2, args);
+}
 
-//static mrb_value graphicsWindowResized(mrb_value self){
-//	RUBY_CONNECTION
-//	conn->connection = shState->windowSignals.resized.Connect([conn](int w, int h){
-//		shState->rubyDispatcher().invoke([conn, w, h]{
-//			if (NIL_P(conn->proc)){
-//				Log("Unable to call non-existent proc! (Graphics.window_resized connection, disconnecting)");
-//				conn->connection.Disconnect();
-//				return;
-//			}
-//			rb_funcall(conn->proc, rb_intern("call"), 2, INT2NUM(w), INT2NUM(h));
-//		});
-//	});
-//	return TypedData_Wrap_Struct(rb_cRubyConnection, &rubyConnection_type, conn);
-//}
+static mrb_value graphicsWindowMoved(mrb_state *mrb, mrb_value self){
+	mrb_value proc;
+	mrb_get_args(mrb, "&!", &proc);
+	RubyConnection *conn = new RubyConnection();
+	mrb_value connObj = wrapRubyConnection(mrb, conn, proc);
+	conn->connection = shState->windowSignals.moved.Connect([mrb, proc](int x, int y){
+		shState->rubyDispatcher().invoke([mrb, proc, x, y]{
+			callConnectionProc(mrb, proc, x, y);
+		});
+	});
+	return connObj;
+}
 
-//static VALUE graphicsViewportResized(mrb_value self){
-//	RUBY_CONNECTION
-//	conn->connection = shState->graphicsSignals.resized.Connect([conn](int w, int h){
-//		if (!conn || NIL_P(conn->proc)){
-//			Log("Unable to call non-existent proc! (Graphics.viewport_resized connection, disconnecting)");
-//			conn->connection.Disconnect();
-//			return;
-//		}
-//		rb_funcall(conn->proc, rb_intern("call"), 2, INT2NUM(w), INT2NUM(h));
-//	});
-//	return TypedData_Wrap_Struct(rb_cRubyConnection, &rubyConnection_type, conn);
-//}
+static mrb_value graphicsWindowResized(mrb_state *mrb, mrb_value self){
+	mrb_value proc;
+	mrb_get_args(mrb, "&!", &proc);
+	RubyConnection *conn = new RubyConnection();
+	mrb_value connObj = wrapRubyConnection(mrb, conn, proc);
+	conn->connection = shState->windowSignals.resized.Connect([mrb, proc](int w, int h){
+		shState->rubyDispatcher().invoke([mrb, proc, w, h]{
+			callConnectionProc(mrb, proc, w, h);
+		});
+	});
+	return connObj;
+}
+
+static mrb_value graphicsViewportResized(mrb_state *mrb, mrb_value self){
+	mrb_value proc;
+	mrb_get_args(mrb, "&!", &proc);
+	RubyConnection *conn = new RubyConnection();
+	mrb_value connObj = wrapRubyConnection(mrb, conn, proc);
+	conn->connection = shState->graphicsSignals.resized.Connect([mrb, proc](int w, int h){
+		callConnectionProc(mrb, proc, w, h);
+	});
+	return connObj;
+}
 
 static mrb_value graphicsGetFOV(mrb_state *mrb, mrb_value self) {
 	return mrb_float_value(mrb, (mrb_float)shState->graphics().globalFov);
@@ -212,9 +213,9 @@ void graphicsBindingInit(mrb_state *mrb){
 	struct RClass *module = mrb_define_module(mrb, "Graphics");
 
 	// Signals
-	//rb_define_module_function(module, "window_moved", RUBY_METHOD_FUNC(graphicsWindowMoved), 0);
-	//rb_define_module_function(module, "window_resized", RUBY_METHOD_FUNC(graphicsWindowResized), 0);
-	//rb_define_module_function(module, "viewport_resized", RUBY_METHOD_FUNC(graphicsViewportResized), 0);
+	mrb_define_module_function(mrb, module, "window_moved", graphicsWindowMoved, MRB_ARGS_BLOCK());
+	mrb_define_module_function(mrb, module, "window_resized", graphicsWindowResized, MRB_ARGS_BLOCK());
+	mrb_define_module_function(mrb, module, "viewport_resized", graphicsViewportResized, MRB_ARGS_BLOCK());
 
 	// Functions
 	mrb_define_module_function(mrb, module, "x", graphicsPosX, MRB_ARGS_NONE());
@@ -232,7 +233,7 @@ void graphicsBindingInit(mrb_state *mrb){
 	mrb_define_module_function(mrb, module, "freeze", graphicsFreeze, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "transition", graphicsTransition, MRB_ARGS_OPT(3));
 	mrb_define_module_function(mrb, module, "frame_reset", graphicsFrameReset, MRB_ARGS_NONE());
-	mrb_define_module_function(mrb, module, "vsync_mode=", graphicsSetVsync, MRB_ARGS_REQ(2));
+	mrb_define_module_function(mrb, module, "vsync_mode=", graphicsSetVsync, MRB_ARGS_REQ(1));
 	mrb_define_module_function(mrb, module, "fov", graphicsGetFOV, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "fov=", graphicsSetFOV, MRB_ARGS_REQ(1));
 	mrb_define_module_function(mrb, module, "__reset__", graphicsReset, MRB_ARGS_NONE());

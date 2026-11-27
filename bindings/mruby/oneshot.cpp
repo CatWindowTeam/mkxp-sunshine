@@ -1,26 +1,29 @@
 #include "oneshot.h"
 #include "sharedstate.h"
 #include "eventthread.h"
+#include "binding-utils.h"
 #include <mruby.h>
 #include <zlib.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_stdinc.h>
 
 static mrb_value oneshotSetYesNo(mrb_state *mrb, mrb_value self){
-	const char *yes;
-	const char *no;
-	mrb_get_args(mrb, "zz", &yes, &no);
+	mrb_value yesObj, noObj;
+	mrb_get_args(mrb, "oo", &yesObj, &noObj);
+	const char *yes = getStringArg(mrb, yesObj);
+	const char *no = getStringArg(mrb, noObj);
 	shState->oneshot().setYesNo(yes, no);
 	return mrb_nil_value();
 }
 
 static mrb_value oneshotMsgBox(mrb_state *mrb, mrb_value self){
 	mrb_int type;
-	const char *body;
-	const char *title = nullptr;
-	mrb_get_args(mrb, "iz|z", &type, &body, &title);
-	return shState->oneshot().msgbox(type, body,
-		(title == nullptr) ? "" : title) ? mrb_true_value() : mrb_false_value();
+	mrb_value bodyObj;
+	mrb_value titleObj = mrb_nil_value();
+	mrb_get_args(mrb, "io|o", &type, &bodyObj, &titleObj);
+	const char *body = getStringArg(mrb, bodyObj);
+	const char *title = mrb_nil_p(titleObj) ? "" : getStringArg(mrb, titleObj);
+	return shState->oneshot().msgbox(type, body, title) ? mrb_true_value() : mrb_false_value();
 }
 
 static mrb_value oneshotTextInput(mrb_state *mrb, mrb_value self){

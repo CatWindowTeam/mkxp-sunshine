@@ -169,8 +169,8 @@ static void mrbBindingExecute() {
 		mrbBindingInit(mrb);
 		mrb_load_irep_buf_cxt(mrb, module_rpg_mrb, module_rpg_mrb_len, cxt);
 		if(mrb->exc){
-			mrb_value dbg = mrb_inspect(mrb, mrb_obj_value(mrb->exc));
-			throw std::runtime_error(std::string("failed to load RPG module bytecode: ") + RSTRING_CSTR(mrb, dbg));
+			mrb_print_backtrace(mrb);
+			throw std::runtime_error("failed to load RPG module bytecode");
 		}
 
 		MRBBindingData* bindingData = static_cast<MRBBindingData*>(mrb->ud);
@@ -188,22 +188,9 @@ static void mrbBindingExecute() {
 			int scripts_len = PHYSFS_read(scripts_file, scripts, 1, scripts_size);
 			mrb_load_irep_buf_cxt(mrb, scripts, scripts_len, cxt);
 			SDL_free(scripts);
-			if(mrb->exc){
-				mrb_value dbg = mrb_inspect(mrb, mrb_obj_value(mrb->exc));
-				fprintf(stderr, "SCRIPT EXCEPTION: %s\n", RSTRING_CSTR(mrb, dbg));
-				mrb_value excObj = mrb_obj_value(mrb->exc);
-				mrb->exc = nullptr;
-				mrb_value bt = mrb_funcall_id(mrb, excObj, mrb_intern_lit(mrb, "backtrace"), 0);
-				for(mrb_int i = 0; mrb_array_p(bt) && i < RARRAY_LEN(bt) && i < 15; ++i){
-					mrb_value line = mrb_ary_entry(bt, i);
-					fprintf(stderr, "  %s\n", RSTRING_CSTR(mrb, line));
-				}
-			}
 		}
 	}catch(const std::exception& e) {
 		set_crash_info(e.what());
-	}catch(const Exception& e) {
-		fprintf(stderr, "ENGINE EXCEPTION: %s\n", e.msg.c_str());
 	}
 
 	if (mrb->ud){

@@ -118,11 +118,11 @@ static mrb_value rb_playbackGetLoops(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value rb_playbackSetVolume(mrb_state *mrb, mrb_value self){
-	mrb_int loops;
-	mrb_get_args(mrb, "i", &loops);
+	mrb_float volume;
+	mrb_get_args(mrb, "f", &volume);
 
     AudioPlayback *pb = DATA_GET_PTR(mrb, self, &audioplayback_type, AudioPlayback);
-    pb->setVolume(loops);
+    pb->setVolume(volume);
     return mrb_nil_value();
 }
 
@@ -132,8 +132,8 @@ static mrb_value rb_playbackGetVolume(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value rb_playbackSetPitch(mrb_state *mrb, mrb_value self){
-	mrb_int pitch;
-	mrb_get_args(mrb, "i", &pitch);
+	mrb_float pitch;
+	mrb_get_args(mrb, "f", &pitch);
 
     AudioPlayback *pb = DATA_GET_PTR(mrb, self, &audioplayback_type, AudioPlayback);
     pb->setPitch(pitch);
@@ -223,7 +223,7 @@ static mrb_value rb_playbackFadeOut(mrb_state *mrb, mrb_value self){
 }
 
 void audioPlaybackBindingInit(mrb_state *mrb){
-	audioplayback_klass = mrb_define_module(mrb, "AudioPlayback");
+	audioplayback_klass = defineDataClass(mrb, "AudioPlayback");
     MRB_UNDEF_ALLOCATOR(audioplayback_klass);
     mrb_define_method(mrb, audioplayback_klass, "play", rb_playbackPlay, MRB_ARGS_OPT(3));
     mrb_define_method(mrb, audioplayback_klass, "stop", rb_playbackStop, MRB_ARGS_NONE());

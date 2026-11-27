@@ -129,18 +129,20 @@ static mrb_value bitmapHueChange(mrb_state *mrb, mrb_value self){
 
 static mrb_value bitmapDrawText(mrb_state *mrb, mrb_value self){
 	Bitmap *b = getPrivateData<Bitmap>(mrb, self, BitmapType);
-	const char *str;
+	mrb_value strObj;
 	mrb_int align = Bitmap::Left;
 	mrb_int argc = mrb_get_argc(mrb);
 
 	if (argc == 2 || argc == 3){
 		mrb_value rectObj;
-		mrb_get_args(mrb, "oz|i", &rectObj, &str, &align);
+		mrb_get_args(mrb, "oo|i", &rectObj, &strObj, &align);
 		Rect *rect = getPrivateData<Rect>(mrb, rectObj, RectType);
+		const char *str = getStringArg(mrb, strObj);
 		GUARD_EXC( b->drawText(rect->toIntRect(), str, align); )
 	}else{
 		mrb_int x, y, width, height;
-		mrb_get_args(mrb, "iiiiz|i", &x, &y, &width, &height, &str, &align);
+		mrb_get_args(mrb, "iiiio|i", &x, &y, &width, &height, &strObj, &align);
+		const char *str = getStringArg(mrb, strObj);
 		GUARD_EXC( b->drawText(x, y, width, height, str, align); )
 	}
 	return self;
@@ -148,8 +150,9 @@ static mrb_value bitmapDrawText(mrb_state *mrb, mrb_value self){
 
 static mrb_value bitmapTextSize(mrb_state *mrb, mrb_value self){
 	Bitmap *b = getPrivateData<Bitmap>(mrb, self, BitmapType);
-	const char *str;
-	mrb_get_args(mrb, "z", &str);
+	mrb_value strObj;
+	mrb_get_args(mrb, "o", &strObj);
+	const char *str = getStringArg(mrb, strObj);
 	IntRect value;
 	GUARD_EXC( value = b->textSize(str); )
 	return wrapObject(mrb, new Rect(value), RectType);
