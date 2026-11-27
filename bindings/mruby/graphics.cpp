@@ -41,9 +41,9 @@ static mrb_value graphicsFreeze(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value graphicsTransition(mrb_state *mrb, mrb_value self){
-	int duration = 8;
+	mrb_int duration = 8;
 	const char *filename = "";
-	int vague = 40;
+	mrb_int vague = 40;
 	mrb_get_args(mrb, "|izi", &duration, &filename, &vague);
 	shState->graphics().transition(duration, filename, vague);
 	return mrb_nil_value();
@@ -59,7 +59,7 @@ static mrb_value graphicsFrameReset(mrb_state *mrb, mrb_value self){
 		return mrb_fixnum_value((mrb_int)shState->graphics().get##PropName()); \
 	} \
 	static mrb_value graphics##Set##PropName(mrb_state *mrb, mrb_value self){ \
-		int value; \
+		mrb_int value; \
 		mrb_get_args(mrb, "i", &value); \
 		shState->graphics().set##PropName(value); \
 		return mrb_fixnum_value((mrb_int)value); \
@@ -93,35 +93,35 @@ static mrb_value graphicsHeight(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value graphicsWait(mrb_state *mrb, mrb_value self){
-	int duration;
+	mrb_int duration;
 	mrb_get_args(mrb, "i", &duration);
 	shState->graphics().wait(duration);
 	return mrb_nil_value();
 }
 
 static mrb_value graphicsSetVsync(mrb_state *mrb, mrb_value self){
-	int vsync;
+	mrb_int vsync;
 	mrb_get_args(mrb, "i", &vsync);
 	shState->graphics().setVsync(vsync);
 	return mrb_nil_value();
 }
 
 static mrb_value graphicsFadeout(mrb_state *mrb, mrb_value self){
-	int duration;
+	mrb_int duration;
 	mrb_get_args(mrb, "i", &duration);
 	shState->graphics().fadeout(duration);
 	return mrb_nil_value();
 }
 
 static mrb_value graphicsFadein(mrb_state *mrb, mrb_value self){
-	int duration;
+	mrb_int duration;
 	mrb_get_args(mrb, "i", &duration);
 	shState->graphics().fadein(duration);
 	return mrb_nil_value();
 }
 
 static mrb_value graphicsResizeScreen(mrb_state *mrb, mrb_value self){
-	int width, height;
+	mrb_int width, height;
 	bool emitSignal = true;
 	mrb_get_args(mrb, "ii|b", &width, &height, &emitSignal);
 	shState->graphics().resizeScreen(width, height, emitSignal);
@@ -129,7 +129,7 @@ static mrb_value graphicsResizeScreen(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value graphicsMoveScreen(mrb_state *mrb, mrb_value self){
-	int x, y;
+	mrb_int x, y;
 	mrb_get_args(mrb, "ii", &x, &y);
 	shState->graphics().moveScreen(x, y);
 	return mrb_nil_value();
@@ -202,7 +202,7 @@ static mrb_value graphicsGetFOV(mrb_state *mrb, mrb_value self) {
 }
 
 static mrb_value graphicsSetFOV(mrb_state *mrb, mrb_value self){
-	float fov = 0;
+	mrb_float fov = 0;
 	mrb_get_args(mrb, "f", &fov);
 	shState->graphics().globalFov = (double)fov;
 	return mrb_nil_value();

@@ -40,7 +40,7 @@ inline void disposableAddChild(mrb_state *mrb, mrb_value disp, mrb_value child){
 }
 
 inline void disposableDisposeChildren(mrb_state *mrb, mrb_value disp){
-	MrbData *mrbData = getMrbData(mrb);
+	MRBBindingData *mrbData = getMrbData(mrb);
 	mrb_value children = mrb_iv_get(mrb, disp, mrbData->symbols[CSchildren]);
 	if (mrb_nil_p(children))
 		return;
@@ -79,8 +79,16 @@ static void disposableBindingInit(mrb_state *mrb, RClass *klass){
 	mrb_alias_method(mrb, klass, getMrbData(mrb)->symbols[CS_mkxp_dispose_alias], mrb_intern_lit(mrb, "dispose"));
 }
 
-//template<class C>
-//inline void checkDisposed(mrb_state *mrb, mrb_value self){
-//	if (mrb_test(disposableIsDisposed<C>(0, self)))
-//		raiseDisposedAccess(mrb, self);
-//}
+inline void raiseDisposedAccess(mrb_state *mrb, mrb_value self){
+	char name[32];
+	SDL_strlcpy(name, DATA_TYPE(self)->struct_name, sizeof(name));
+	name[0] = SDL_tolower(name[0]);
+	mrb_raisef(mrb, getMrbData(mrb)->exc[MrbExcRGSS], "disposed %s", name);
+}
+
+template<class C>
+inline void checkDisposed(mrb_state *mrb, mrb_value self){
+	C *d = static_cast<C*>(DATA_PTR(self));
+	if (d && d->isDisposed())
+		raiseDisposedAccess(mrb, self);
+}

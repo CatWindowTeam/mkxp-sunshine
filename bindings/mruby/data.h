@@ -28,7 +28,21 @@ enum CommonSymbol : Uint8{
 	CommonSymbolsMax
 };
 
+enum MrbException : Uint8{
+	MrbExcRGSS = 0,
+	MrbExcReset,
+	MrbExcPHYSFS,
+	MrbExcSDL,
+	MrbExcMKXP,
+	MrbExcENOENT,
+	MrbExcIO,
+	MrbExcType,
+	MrbExcArgument,
+	MrbExceptionsMax
+};
+
 struct MRBBindingData {
   struct RClass* shudownExc;
+  struct RClass* exc[MrbExceptionsMax];
   mrb_sym symbols[CommonSymbolsMax];
 };

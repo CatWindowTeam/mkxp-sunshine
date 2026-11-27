@@ -35,7 +35,7 @@ static const char *tag_to_cstr(mrb_state *mrb, mrb_value tag){
 
 static mrb_value rb_audio_createAudioPlayback(mrb_state *mrb, mrb_value self){
 	char* path;
-	int group = 0;
+	mrb_int group = 0;
 	bool predecode = false;
 	mrb_get_args(mrb, "z|bi", &path, &predecode, &group);
     AudioPlayback* pb = shState->audio().createAudioPlayback(path, group, predecode);
@@ -47,7 +47,7 @@ static mrb_value rb_audio_createGroup(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value rb_audio_destroyGroup(mrb_state *mrb, mrb_value self){
-	int groupId = 0;
+	mrb_int groupId = 0;
 	mrb_get_args(mrb, "i", &groupId);
 
 	shState->audio().destroyGroup(groupId);
@@ -59,7 +59,7 @@ static mrb_value rb_audio_getMasterVolume(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value rb_audio_setMasterVolume(mrb_state *mrb, mrb_value self){
-	float volume;
+	mrb_float volume;
 	mrb_get_args(mrb, "f", &volume);
 
 	shState->audio().setMasterVolume(static_cast<double>(volume));
@@ -67,15 +67,15 @@ static mrb_value rb_audio_setMasterVolume(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value rb_audio_getGroupVolume(mrb_state *mrb, mrb_value self){
-	float groupId;
+	mrb_int groupId;
 	mrb_get_args(mrb, "i", &groupId);
 
 	return mrb_float_value(mrb, (mrb_float)shState->audio().getGroupVolume(groupId));
 }
 
 static mrb_value rb_audio_setGroupVolume(mrb_state *mrb, mrb_value self){
-	int groupId;
-	float volume;
+	mrb_int groupId;
+	mrb_float volume;
 	mrb_get_args(mrb, "if", &groupId , &volume);
 
 	shState->audio().setGroupVolume(groupId, volume);
@@ -83,7 +83,7 @@ static mrb_value rb_audio_setGroupVolume(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value rb_audio_stopGroupSounds(mrb_state *mrb, mrb_value self){
-	int groupId;
+	mrb_int groupId;
 	double fadeOutTime = 0.0f;
 	mrb_get_args(mrb, "i|f", &groupId, &fadeOutTime);
 	shState->audio().setGroupVolume(groupId, fadeOutTime);
@@ -92,7 +92,7 @@ static mrb_value rb_audio_stopGroupSounds(mrb_state *mrb, mrb_value self){
 
 static mrb_value rb_audio_setTagVolume(mrb_state *mrb, mrb_value self){
 	mrb_value tag;
-	float volume;
+	mrb_float volume;
 	mrb_get_args(mrb, "of", &tag, &volume);
 
 	shState->audio().setTagVolume(tag_to_cstr(mrb, tag), volume);

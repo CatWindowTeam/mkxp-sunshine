@@ -15,7 +15,7 @@ static mrb_value oneshotSetYesNo(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value oneshotMsgBox(mrb_state *mrb, mrb_value self){
-	int type;
+	mrb_int type;
 	const char *body;
 	const char *title = nullptr;
 	mrb_get_args(mrb, "iz|z", &type, &body, &title);
@@ -25,7 +25,7 @@ static mrb_value oneshotMsgBox(mrb_state *mrb, mrb_value self){
 
 static mrb_value oneshotTextInput(mrb_state *mrb, mrb_value self){
 	const char *prompt;
-	int char_limit = 100;
+	mrb_int char_limit = 100;
 	const char *font = nullptr;
 	mrb_get_args(mrb, "z|iz", &prompt, &char_limit, &font);
 	return mrb_str_new_cstr(mrb, shState->oneshot().textinput(prompt, char_limit, (font == nullptr) ? "" : font).c_str());

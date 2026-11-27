@@ -23,15 +23,15 @@ static mrb_value rb_playbackPlay(mrb_state *mrb, mrb_value self){
             break;
         }
       	case 1:{
-            int loops;
+            mrb_int loops;
             mrb_get_args(mrb, "i", &loops);
             pb->play(loops);
             break;
         }
         default: {
-            int loops;
-            double volume;
-            double pitch = 1.0;
+            mrb_int loops;
+            mrb_float volume;
+            mrb_float pitch = 1.0;
             mrb_get_args(mrb, "if|f", &loops, &volume, &pitch);
             pb->play(loops, volume, pitch);
             break;
@@ -85,7 +85,7 @@ static mrb_value rb_playbackClearTags(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value rb_playbackSetGroup(mrb_state *mrb, mrb_value self){
-	int groupId;
+	mrb_int groupId;
 	mrb_get_args(mrb, "i", &groupId);
 
     AudioPlayback *pb = DATA_GET_PTR(mrb, self, &audioplayback_type, AudioPlayback);
@@ -104,7 +104,7 @@ static mrb_value rb_audio_getPath(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value rb_playbackSetLoops(mrb_state *mrb, mrb_value self){
-	int loops;
+	mrb_int loops;
 	mrb_get_args(mrb, "i", &loops);
 
     AudioPlayback *pb = DATA_GET_PTR(mrb, self, &audioplayback_type, AudioPlayback);
@@ -118,7 +118,7 @@ static mrb_value rb_playbackGetLoops(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value rb_playbackSetVolume(mrb_state *mrb, mrb_value self){
-	int loops;
+	mrb_int loops;
 	mrb_get_args(mrb, "i", &loops);
 
     AudioPlayback *pb = DATA_GET_PTR(mrb, self, &audioplayback_type, AudioPlayback);
@@ -132,7 +132,7 @@ static mrb_value rb_playbackGetVolume(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value rb_playbackSetPitch(mrb_state *mrb, mrb_value self){
-	int pitch;
+	mrb_int pitch;
 	mrb_get_args(mrb, "i", &pitch);
 
     AudioPlayback *pb = DATA_GET_PTR(mrb, self, &audioplayback_type, AudioPlayback);
@@ -146,7 +146,7 @@ static mrb_value rb_playbackGetPitch(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value rb_playbackSetStartSample(mrb_state *mrb, mrb_value self){
-	int pitch;
+	mrb_int pitch;
 	mrb_get_args(mrb, "i", &pitch);
 
     AudioPlayback *pb = DATA_GET_PTR(mrb, self, &audioplayback_type, AudioPlayback);
@@ -160,7 +160,7 @@ static mrb_value rb_playbackGetStartSample(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value rb_playbackSetMaxSample(mrb_state *mrb, mrb_value self){
-	int samples;
+	mrb_int samples;
 	mrb_get_args(mrb, "i", &samples);
 
     AudioPlayback *pb = DATA_GET_PTR(mrb, self, &audioplayback_type, AudioPlayback);
