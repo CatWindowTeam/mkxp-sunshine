@@ -41,157 +41,156 @@ union SDL_Event;
 extern SDL_Gamepad* gc;
 
 class EventThread{
-public:
-	struct ControllerState{
-		int axes[SDL_GAMEPAD_AXIS_COUNT];
-		bool buttons[SDL_GAMEPAD_BUTTON_COUNT];
-	};
-
-	struct JoyState{
-		int axes[256];
-		Uint8 hats[256];
-		bool buttons[256];
-	};
-
-	struct MouseState{
-		int x, y;
-		bool inWindow;
-		bool buttons[32];
-		bool wheelFlipped;
-		float wheelX, wheelY;
-	};
-
-	struct FingerState{
-		bool down;
-		int x, y;
-	};
-
-	struct TouchState{
-		FingerState fingers[MAX_FINGERS];
-	};
-
-	static Uint8 keyStates[SDL_SCANCODE_COUNT];
-	static ControllerState gcState;
-	static JoyState joyState;
-	static MouseState mouseState;
-	static TouchState touchState;
-	static bool mouseEnabled;
-	static bool gamepadEnabled;
-	static bool allocUserEvents();
-
-	#ifdef mkxp_android
-		/* Edge-detects a left click/tap directly off the raw mouseState,
-		 * independent of Input::update()'s once-per-frame trigger buffer
-		 * (which may not have refreshed yet at the point callers need this). */
-		static bool leftClickEdge();
-	#endif
-
-	EventThread();
-	void process(RGSSThreadData &rtData);
-	void cleanup();
-	/* Called from RGSS thread */
-	void requestFullscreenMode(bool mode);
-	void requestWindowMove(int x, int y);
-	void requestWindowResize(int width, int height);
-	void requestShowCursor(bool mode);
-	void requestVsync(int interval);
-	void requestTerminate();
-	Vec2i getWindowPosition() const;
-	bool getFullscreen() const;
-	bool getShowCursor() const;
-	void showMessageBox(const char *body, int flags = 0);
-	/* RGSS thread calls this once per frame */
-	void notifyFrame();
-	/* Called on game screen (size / offset) changes */
-	void notifyGameScreenChange(const SDL_Rect &screen);
-private:
-	static bool eventFilter(void *, SDL_Event*);
-	void resetInputStates();
-	void setFullscreen(SDL_Window *, bool mode);
-	void updateCursorState(bool inWindow, const SDL_Rect &screen);
-	void updateWindowPosition(int x, int y);
-	int winX, winY;
-	bool fullscreen;
-	bool showCursor;
-	AtomicFlag msgBoxDone;
-	struct{
-		Uint64 lastFrame;
-		Uint64 displayCounter;
-		AtomicFlag sendUpdates;
-		AtomicFlag immInitFlag;
-		AtomicFlag immFiniFlag;
-		double acc;
-		Uint32 accDiv;
-		Uint64 frequency;
-	} fps;
+	public:
+		struct ControllerState{
+			int axes[SDL_GAMEPAD_AXIS_COUNT];
+			bool buttons[SDL_GAMEPAD_BUTTON_COUNT];
+		};
+	
+		struct JoyState{
+			int axes[256];
+			Uint8 hats[256];
+			bool buttons[256];
+		};
+	
+		struct MouseState{
+			int x, y;
+			bool inWindow;
+			bool buttons[32];
+			bool wheelFlipped;
+			float wheelX, wheelY;
+		};
+	
+		struct FingerState{
+			bool down;
+			int x, y;
+		};
+	
+		struct TouchState{
+			FingerState fingers[MAX_FINGERS];
+		};
+	
+		static Uint8 keyStates[SDL_SCANCODE_COUNT];
+		static ControllerState gcState;
+		static JoyState joyState;
+		static MouseState mouseState;
+		static TouchState touchState;
+		static bool mouseEnabled;
+		static bool gamepadEnabled;
+		static bool allocUserEvents();
+	
+		#ifdef mkxp_android
+			/* Edge-detects a left click/tap directly off the raw mouseState,
+			 * independent of Input::update()'s once-per-frame trigger buffer
+			 * (which may not have refreshed yet at the point callers need this). */
+			static bool leftClickEdge();
+		#endif
+	
+		EventThread();
+		void process(RGSSThreadData &rtData);
+		void cleanup();
+		/* Called from RGSS thread */
+		void requestFullscreenMode(bool mode);
+		void requestWindowMove(int x, int y);
+		void requestWindowResize(int width, int height);
+		void requestShowCursor(bool mode);
+		void requestVsync(int interval);
+		void requestTerminate();
+		Vec2i getWindowPosition() const;
+		bool getFullscreen() const;
+		bool getShowCursor() const;
+		void showMessageBox(const char *body, int flags = 0);
+		/* RGSS thread calls this once per frame */
+		void notifyFrame();
+		/* Called on game screen (size / offset) changes */
+		void notifyGameScreenChange(const SDL_Rect &screen);
+	private:
+		static bool eventFilter(void *, SDL_Event*);
+		void resetInputStates();
+		void setFullscreen(SDL_Window *, bool mode);
+		void updateCursorState(bool inWindow, const SDL_Rect &screen);
+		void updateWindowPosition(int x, int y);
+		int winX, winY;
+		bool fullscreen;
+		bool showCursor;
+		AtomicFlag msgBoxDone;
+		struct{
+			Uint64 lastFrame;
+			Uint64 displayCounter;
+			AtomicFlag sendUpdates;
+			AtomicFlag immInitFlag;
+			AtomicFlag immFiniFlag;
+			double acc;
+			Uint32 accDiv;
+			Uint64 frequency;
+		} fps;
 };
 
 /* Used to asynchronously inform the RGSS thread
  * about certain value changes */
 template<typename T>
 struct UnidirMessage{
-	UnidirMessage() : mutex(SDL_CreateMutex()), current(T()){}
-
-	~UnidirMessage(){
-		SDL_DestroyMutex(mutex);
-	}
-
-	/* Done from the sending side */
-	void post(const T &value){
-		SDL_LockMutex(mutex);
-		changed.set();
-		current = value;
-		SDL_UnlockMutex(mutex);
-	}
-
-	/* Done from the receiving side */
-	bool poll(T &out) const{
-		if (!changed)
-			return false;
-
-		SDL_LockMutex(mutex);
-		out = current;
-		changed.clear();
-		SDL_UnlockMutex(mutex);
-		return true;
-	}
-
-	/* Done from either */
-	void get(T &out) const{
-		SDL_LockMutex(mutex);
-		out = current;
-		SDL_UnlockMutex(mutex);
-	}
-private:
-	SDL_Mutex *mutex;
-	mutable AtomicFlag changed;
-	T current;
+		UnidirMessage() : mutex(SDL_CreateMutex()), current(T()){}
+		~UnidirMessage(){
+			SDL_DestroyMutex(mutex);
+		}
+	
+		/* Done from the sending side */
+		void post(const T &value){
+			SDL_LockMutex(mutex);
+			changed.set();
+			current = value;
+			SDL_UnlockMutex(mutex);
+		}
+	
+		/* Done from the receiving side */
+		bool poll(T &out) const{
+			if (!changed)
+				return false;
+	
+			SDL_LockMutex(mutex);
+			out = current;
+			changed.clear();
+			SDL_UnlockMutex(mutex);
+			return true;
+		}
+	
+		/* Done from either */
+		void get(T &out) const{
+			SDL_LockMutex(mutex);
+			out = current;
+			SDL_UnlockMutex(mutex);
+		}
+	private:
+		SDL_Mutex *mutex;
+		mutable AtomicFlag changed;
+		T current;
 };
 
 struct SyncPoint{
-	/* Used by eventFilter to control sleep/wakeup */
-	void haltThreads();
-	void resumeThreads();
-	/* Used by RGSS thread */
-	bool mainSyncLocked();
-	void waitMainSync();
-	/* Used by secondary (audio) threads */
-	void passSecondarySync();
-private:
-	struct Util{
-		Util();
-		~Util();
-		void lock();
-		void unlock(bool multi);
-		void waitForUnlock();
-		AtomicFlag locked;
-		SDL_Mutex *mut;
-		SDL_Condition *cond;
-	};
-	
-	Util mainSync;
-	Util reply;
-	Util secondSync;
+		/* Used by eventFilter to control sleep/wakeup */
+		void haltThreads();
+		void resumeThreads();
+		/* Used by RGSS thread */
+		bool mainSyncLocked();
+		void waitMainSync();
+		/* Used by secondary (audio) threads */
+		void passSecondarySync();
+	private:
+		struct Util{
+			Util();
+			~Util();
+			void lock();
+			void unlock(bool multi);
+			void waitForUnlock();
+			AtomicFlag locked;
+			SDL_Mutex *mut;
+			SDL_Condition *cond;
+		};
+		
+		Util mainSync;
+		Util reply;
+		Util secondSync;
 };
 
 struct RGSSThreadData{

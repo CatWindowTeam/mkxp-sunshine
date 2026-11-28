@@ -6,27 +6,27 @@
 #include <iostream>
 
 struct AtomicFlag{
-	AtomicFlag(){
-		clear();
-	}
-
-	AtomicFlag(bool value){
-		SDL_SetAtomicInt(&atom, value ? 1 : 0);
-	}
-
-	void set(){
-		SDL_SetAtomicInt(&atom, 1);
-	}
-
-	void clear(){
-		SDL_SetAtomicInt(&atom, 0);
-	}
-
-	operator bool() const {
-		return SDL_GetAtomicInt(&atom);
-	}
-private:
-	mutable SDL_AtomicInt atom;
+		AtomicFlag(){
+			clear();
+		}
+	
+		AtomicFlag(bool value){
+			SDL_SetAtomicInt(&atom, value ? 1 : 0);
+		}
+	
+		void set(){
+			SDL_SetAtomicInt(&atom, 1);
+		}
+	
+		void clear(){
+			SDL_SetAtomicInt(&atom, 0);
+		}
+	
+		operator bool() const {
+			return SDL_GetAtomicInt(&atom);
+		}
+	private:
+		mutable SDL_AtomicInt atom;
 };
 
 inline bool readFileSDL(const char *path, std::string &out){

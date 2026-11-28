@@ -57,6 +57,11 @@ else()
 		-g
 		-pipe
 		-Og
+		-fopt-info-optimized-missed=${CMAKE_BINARY_DIR}/opt.txt
+		-Wduplicated-branches
+		-Wduplicated-cond
+		-fdump-tree-optimized
+		-Wuseless-cast
 	)
 endif()
 

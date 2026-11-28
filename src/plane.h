@@ -23,40 +23,34 @@
 #include "disposable.h"
 #include "viewport.h"
 #include "render/effects.h"
-
 class Bitmap;
 struct Color;
 struct Tone;
-
 struct PlanePrivate;
 
 class Plane : public ViewportElement, public Disposable{
-public:
-	Plane(Viewport *viewport = 0);
-	~Plane();
-
-	DECL_ATTR( Bitmap,    Bitmap* )
-	DECL_ATTR( SrcRect,   Rect&   )
-	DECL_ATTR( OX,        int     )
-	DECL_ATTR( OY,        int     )
-	DECL_ATTR( ScaleX,    float   )
-	DECL_ATTR( ScaleY,    float   )
-	DECL_ATTR( Opacity,   int     )
-	DECL_ATTR( BlendType, int     )
-	DECL_ATTR( Color,     Color&  )
-	DECL_ATTR( Tone,      Tone&   )
-	DECL_ATTR( Shader,    int     )
-
-	void initDynAttribs();
-
-private:
-	PlanePrivate *p;
-
-	void draw();
-	void onGeometryChange(const Scene::Geometry &);
-	void defaultSpriteShaderInit(ShaderType effect);
-	void releaseResources();
-	const char *klassName() const { return "plane"; }
-
-	ABOUT_TO_ACCESS_DISP
+	public:
+		Plane(Viewport *viewport = 0);
+		~Plane();
+	
+		DECL_ATTR( Bitmap,    Bitmap* )
+		DECL_ATTR( SrcRect,   Rect&   )
+		DECL_ATTR( OX,        int     )
+		DECL_ATTR( OY,        int     )
+		DECL_ATTR( ScaleX,    float   )
+		DECL_ATTR( ScaleY,    float   )
+		DECL_ATTR( Opacity,   int     )
+		DECL_ATTR( BlendType, int     )
+		DECL_ATTR( Color,     Color&  )
+		DECL_ATTR( Tone,      Tone&   )
+		DECL_ATTR( Shader,    int     )
+		void initDynAttribs();
+	private:
+		PlanePrivate *p;
+		void draw();
+		void onGeometryChange(const Scene::Geometry &);
+		void defaultSpriteShaderInit(ShaderType effect);
+		void releaseResources();
+		const char *klassName() const { return "plane"; }
+		ABOUT_TO_ACCESS_DISP
 };

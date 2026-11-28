@@ -1032,7 +1032,8 @@ void Bitmap::drawText(const IntRect &rect, const char *str, Uint8 align){
 		p->render.blitRect(posRect, Vec2i());
 		p->render.endBlit();
 
-		FloatRect bltRect(0, 0, (float) (gpTexSize.x * squeeze) / gpTex2.width, (float) gpTexSize.y / gpTex2.height);
+		//FloatRect bltRect(0, 0, (float) (gpTexSize.x * squeeze) / gpTex2.width, (float) gpTexSize.y / gpTex2.height);
+		FloatRect bltRect(0, 0, (gpTexSize.x * squeeze) / gpTex2.width, (float) gpTexSize.y / gpTex2.height);
 
 		p->render.useEffect(SHADER_blt);
 		p->render.setTexSize(gpTexSize);
