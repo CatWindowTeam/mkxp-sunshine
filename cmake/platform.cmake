@@ -26,6 +26,7 @@ set(UNIX_SYSTEMS Linux FreeBSD OpenBSD NetBSD)
 
 if(EMSCRIPTEN)
     set_target_properties(${APP_TARGET} PROPERTIES SUFFIX ".html")
+    target_link_options(app PRIVATE"--preload-file=${EMSCRIPTEIN_ASSETS_PATH}")
 elseif(VITA)
 	set(PLATFORM_LIBRARIES webp sharpyuv)
 elseif(PSP)
@@ -33,7 +34,7 @@ elseif(PSP)
 elseif(PS2)
 	message(ERROR "PS2 support is WIP")
 elseif(PS3)
-	message(ERROR "PS2 support is WIP")
+	message(ERROR "PS3 support is WIP")
 elseif(TERMUX)
 	# Termux support still broken.
     #https://github.com/termux/termux-packages/blob/master/x11-packages/sdl3/build.sh
