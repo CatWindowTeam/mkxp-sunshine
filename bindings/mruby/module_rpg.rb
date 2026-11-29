@@ -1595,3 +1595,12 @@ module RPG
     attr_accessor :pitch
   end
 end
+
+module Kernel
+  def caller
+    raise StandardError
+  rescue StandardError => e
+    e.backtrace || []
+  end
+  module_function :caller
+end
