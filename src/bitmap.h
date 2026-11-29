@@ -25,7 +25,6 @@
 #include "etc.h"
 #include "logger.h"
 #include "signals/signal.h"
-
 class Font;
 struct RenderTarget;
 struct SDL_Surface;
@@ -33,66 +32,59 @@ struct SDL_Surface;
 struct BitmapPrivate;
 // FIXME make this class use proper RGSS classes again
 class Bitmap : public Disposable{
-public:
-	Bitmap(const char *filename);
-	Bitmap(SDL_IOStream *src);
-	Bitmap(int width, int height);
-	/* Clone constructor */
-	Bitmap(const Bitmap &other);
-	~Bitmap();
-
-	int width()  const;
-	int height() const;
-	IntRect rect() const;
-
-	void blt(int x, int y, const Bitmap &source, IntRect rect, int opacity = 255);
-	void stretchBlt(const IntRect &destRect, const Bitmap &source, const IntRect &sourceRect, int opacity = 255);
-	void fillRect(int x, int y, int width, int height, const Vec4 &color);
-	void fillRect(const IntRect &rect, const Vec4 &color);
-	void gradientFillRect(int x, int y, int width, int height, const Vec4 &color1, const Vec4 &color2, bool vertical = false);
-	void gradientFillRect(const IntRect &rect, const Vec4 &color1, const Vec4 &color2, bool vertical = false);
-	void gradientFillRect(int x, int y, int width, int height, const Vec4 &color1, const Vec4 &color2, const Vec4 &color3, const Vec4 &color4);
-	void gradientFillRect(const IntRect &rect, const Vec4 &color1, const Vec4 &color2, const Vec4 &color3, const Vec4 &color4);
-	void clearRect(int x, int y, int width, int height);
-	void clearRect(const IntRect &rect);
-	void blur();
-	void radialBlur(int angle, int divisions);
-	void clear();
-
-	Color getPixel(int x, int y) const;
-	void setPixel(int x, int y, const Color &color);
-
-	void hueChange(int hue);
-
-	enum TextAlign : Uint8 {
-		Left = 0,
-		Center = 1,
-		Right = 2
-	};
-
-	void drawText(int x, int y, int width, int height, const char *str, Uint8 align = Left);
-	void drawText(const IntRect &rect, const char *str, Uint8 align = Left);
+	public:
+		Bitmap(const char *filename);
+		Bitmap(SDL_IOStream *src);
+		Bitmap(int width, int height);
+		/* Clone constructor */
+		Bitmap(const Bitmap &other);
+		~Bitmap();
+		int width()  const;
+		int height() const;
+		IntRect rect() const;
+		void blt(int x, int y, const Bitmap &source, IntRect rect, int opacity = 255);
+		void stretchBlt(const IntRect &destRect, const Bitmap &source, const IntRect &sourceRect, int opacity = 255);
+		void fillRect(int x, int y, int width, int height, const Vec4 &color);
+		void fillRect(const IntRect &rect, const Vec4 &color);
+		void gradientFillRect(int x, int y, int width, int height, const Vec4 &color1, const Vec4 &color2, bool vertical = false);
+		void gradientFillRect(const IntRect &rect, const Vec4 &color1, const Vec4 &color2, bool vertical = false);
+		void gradientFillRect(int x, int y, int width, int height, const Vec4 &color1, const Vec4 &color2, const Vec4 &color3, const Vec4 &color4);
+		void gradientFillRect(const IntRect &rect, const Vec4 &color1, const Vec4 &color2, const Vec4 &color3, const Vec4 &color4);
+		void clearRect(int x, int y, int width, int height);
+		void clearRect(const IntRect &rect);
+		void blur();
+		void radialBlur(int angle, int divisions);
+		void clear();
+		Color getPixel(int x, int y) const;
+		void setPixel(int x, int y, const Color &color);
+		void hueChange(int hue);
 	
-	IntRect textSize(const char *str);
-
-	DECL_ATTR(Font, Font&)
-
-	/* Sets initial reference without copying by value,
-	 * use at construction */
-	void setInitFont(Font *value);
-	/* <internal> */
-	RenderTarget &getRenderTarget();
-	SDL_Surface *megaSurface() const;
-	void ensureNonMega() const;
-	void callModified();
-	/* Binds the backing texture and sets the correct
-	 * texture size uniform in shader */
-	void bindTex();
-	/* Adds 'rect' to tainted area */
-	void taintArea(const IntRect &rect);
-	Signal<void()> modified;
-private:
-	void releaseResources();
-	const char *klassName() const { return "bitmap"; }
-	BitmapPrivate *p;
+		enum TextAlign : Uint8 {
+			Left = 0,
+			Center = 1,
+			Right = 2
+		};
+	
+		void drawText(int x, int y, int width, int height, const char *str, Uint8 align = Left);
+		void drawText(const IntRect &rect, const char *str, Uint8 align = Left);
+		IntRect textSize(const char *str);
+		DECL_ATTR(Font, Font&)
+		/* Sets initial reference without copying by value,
+		 * use at construction */
+		void setInitFont(Font *value);
+		/* <internal> */
+		RenderTarget &getRenderTarget();
+		SDL_Surface *megaSurface() const;
+		void ensureNonMega() const;
+		void callModified();
+		/* Binds the backing texture and sets the correct
+		 * texture size uniform in shader */
+		void bindTex();
+		/* Adds 'rect' to tainted area */
+		void taintArea(const IntRect &rect);
+		Signal<void()> modified;
+	private:
+		void releaseResources();
+		const char *klassName() const { return "bitmap"; }
+		BitmapPrivate *p;
 };

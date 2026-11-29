@@ -27,39 +27,39 @@ struct RGSSThreadData;
 struct SourceDesc;
 
 class Input{
-public:
-	enum ButtonCode : Uint8{
-		None = 0,
-		Down = 2, Left = 4, Right = 6, Up = 8,
-		Action = 11,
-		Cancel = 12,
-		Menu = 13,
-		Items = 14,
-		Run = 15,
-		Deactivate = 16,
-		L = 17, R = 18,
-		F5 = 25, F6 = 26, F7 = 27, F8 = 28, F9 = 29,
-		/* Non-standard extensions */
-		MouseLeft = 38, MouseMiddle = 39, MouseRight = 40,
-		DebugAction = 41
-	};
-
-	void update();
-	bool isPressed(int button);
-	bool isTriggered(int button);
-	bool isRepeated(int button);
-	int dir4Value();
-	int dir8Value();
-	int mouseX();
-	int mouseY();
-	void setBinding(const std::vector<SourceDesc> &descs, Input::ButtonCode target);
-	float wheelX();
-	float wheelY();
-	bool wheelFlipped();
-	bool hasQuit();
-private:
-	Input(const RGSSThreadData &rtData);
-	~Input();
-	friend struct SharedStatePrivate;
-	InputPrivate *p;
+	public:
+		enum ButtonCode : Uint8{
+			None = 0,
+			Down = 2, Left = 4, Right = 6, Up = 8,
+			Action = 11,
+			Cancel = 12,
+			Menu = 13,
+			Items = 14,
+			Run = 15,
+			Deactivate = 16,
+			L = 17, R = 18,
+			F5 = 25, F6 = 26, F7 = 27, F8 = 28, F9 = 29,
+			/* Non-standard extensions */
+			MouseLeft = 38, MouseMiddle = 39, MouseRight = 40,
+			DebugAction = 41
+		};
+	
+		void update();
+		bool isPressed(int button);
+		bool isTriggered(int button);
+		bool isRepeated(int button);
+		int dir4Value();
+		int dir8Value();
+		int mouseX();
+		int mouseY();
+		void setBinding(const std::vector<SourceDesc> &descs, Input::ButtonCode target);
+		float wheelX();
+		float wheelY();
+		bool wheelFlipped();
+		bool hasQuit();
+	private:
+		Input(const RGSSThreadData &rtData);
+		~Input();
+		friend struct SharedStatePrivate;
+		InputPrivate *p;
 };

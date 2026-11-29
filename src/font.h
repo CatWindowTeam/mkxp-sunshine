@@ -31,19 +31,18 @@ struct _TTF_Font;
 struct SharedFontStatePrivate;
 
 class SharedFontState{
-public:
-	SharedFontState();
-	~SharedFontState();
-
-	/* Called from FileSystem during font cache initialization
-	 * (when "Fonts/" is scanned for available assets).
-	 * 'ops' is an opened handle to a possible font file,
-	 * 'filename' is the corresponding path */
-	void initFontSetCB(SDL_IOStream* &ops, const std::string &filename);
-	TTF_Font *getFont(std::string family, unsigned int size);
-	bool fontPresent(std::string family) const;
-private:
-	SharedFontStatePrivate *p;
+	public:
+		SharedFontState();
+		~SharedFontState();
+		/* Called from FileSystem during font cache initialization
+		 * (when "Fonts/" is scanned for available assets).
+		 * 'ops' is an opened handle to a possible font file,
+		 * 'filename' is the corresponding path */
+		void initFontSetCB(SDL_IOStream* &ops, const std::string &filename);
+		TTF_Font *getFont(std::string family, unsigned int size);
+		bool fontPresent(std::string family) const;
+	private:
+		SharedFontStatePrivate *p;
 };
 
 struct FontPrivate;
@@ -66,7 +65,6 @@ public:
 	DECL_ATTR( Shadow,   bool   )
 	DECL_ATTR( Outline,  bool   )
 	DECL_ATTR( OutColor, Color& )
-
 	DECL_ATTR_STATIC( DefaultSize,     int    )
 	DECL_ATTR_STATIC( DefaultBold,     bool   )
 	DECL_ATTR_STATIC( DefaultItalic,   bool   )
@@ -84,14 +82,12 @@ public:
 	void setName(const std::vector<std::string> &names);
 	static void setDefaultName(const std::vector<std::string> &names, const SharedFontState &sfs);
 	static const std::vector<std::string> &getInitialDefaultNames();
-
 	/* Assigns heap allocated objects to object properties;
 	 * using this in pure C++ will cause memory leaks
 	 * (ie. only to be used in GCed language bindings) */
 	void initDynAttribs();
 	static void initDefaultDynAttribs();
 	static void initDefaults(const SharedFontState &sfs);
-
 	/* internal */
 	TTF_Font *getSdlFont();
 private:

@@ -28,9 +28,7 @@
 template<class VertexType>
 struct QuadArray{
 	std::vector<VertexType> vertices;
-
 	GeometryHandle geom;
-
 	size_t quadCount;
 	ptrdiff_t vboSize;
 

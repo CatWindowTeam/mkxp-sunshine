@@ -28,40 +28,40 @@
 #include "signals/signal.h"
 
 class Disposable{
-public:
-	Disposable() : disposed(false), link(this){
-		shState->graphics().addDisposable(this);
-	}
-
-	virtual ~Disposable() {
-		shState->graphics().remDisposable(this);
-	}
-
-	void dispose(){
-		if (disposed)
-			return;
-
-		releaseResources();
-		disposed = true;
-		wasDisposed();
-	}
-
-	bool isDisposed() const {
-		return disposed;
-	}
-
-	Signal<void()> wasDisposed;
-protected:
-	void guardDisposed() const{
-		if (isDisposed())
-			ErrorMsg(Exception::RGSSError, "disposed %s", klassName());
-	}
-private:
-	virtual void releaseResources() = 0;
-	virtual const char *klassName() const = 0;
-	friend class Graphics;
-	bool disposed;
-	IntruListLink<Disposable> link;
+	public:
+		Disposable() : disposed(false), link(this){
+			shState->graphics().addDisposable(this);
+		}
+	
+		virtual ~Disposable() {
+			shState->graphics().remDisposable(this);
+		}
+	
+		void dispose(){
+			if (disposed)
+				return;
+	
+			releaseResources();
+			disposed = true;
+			wasDisposed();
+		}
+	
+		bool isDisposed() const {
+			return disposed;
+		}
+	
+		Signal<void()> wasDisposed;
+	protected:
+		void guardDisposed() const{
+			if (isDisposed())
+				ErrorMsg(Exception::RGSSError, "disposed %s", klassName());
+		}
+	private:
+		virtual void releaseResources() = 0;
+		virtual const char *klassName() const = 0;
+		friend class Graphics;
+		bool disposed;
+		IntruListLink<Disposable> link;
 };
 
 template<class C>
