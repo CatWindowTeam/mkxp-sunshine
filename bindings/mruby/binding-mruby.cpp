@@ -245,8 +245,6 @@ static void mrbBindingExecute() {
 		runScripts(mrb, cxt, scripts);
 	}catch(const std::exception& e) {
 		ErrorMsg("%s", e.what());
-	}catch(const Exception& e) {
-		ErrorMsg("%s", e.msg.c_str());
 	}
 
 	if (mrb->ud){

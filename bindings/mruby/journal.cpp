@@ -101,7 +101,7 @@ void journalBindingInit(mrb_state *mrb){
 		addr = NET_ResolveHostname(conf.journal_address.c_str());
 		NET_WaitUntilResolved(addr, 1000);
 	}
-	
+
 	struct RClass *m = mrb_define_module(mrb, "Journal");
 	mrb_define_module_function(mrb, m, "set", journalSet, MRB_ARGS_REQ(1));
 	mrb_define_module_function(mrb, m, "setLang", journalLangSet, MRB_ARGS_REQ(1));
