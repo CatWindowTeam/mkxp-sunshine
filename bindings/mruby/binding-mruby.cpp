@@ -53,7 +53,6 @@ ScriptBinding scriptBindingImpl = {
 };
 
 ScriptBinding *scriptBinding = &scriptBindingImpl;
-
 void exceptions_binding(mrb_state *mrb);
 void SunshineBindingInit(mrb_state *mrb);
 void nikoBindingInit(mrb_state *mrb);
@@ -71,7 +70,6 @@ void audioBindingInit(mrb_state *mrb);
 void MarshalBindingInit(mrb_state *mrb);
 void LoggerInit(mrb_state *mrb);
 void SignalConnectionBindingInit(mrb_state *mrb);
-void PhysFS_binding_init(mrb_state *mrb);
 void ModLoaderBindingInit(mrb_state *mrb);
 void shaderBindingInit(mrb_state *mrb);
 void TimeBindingInit(mrb_state *mrb);
@@ -142,7 +140,6 @@ static void mrbBindingInit(mrb_state *mrb){
 	MarshalBindingInit(mrb);
 	LoggerInit(mrb);
 	SignalConnectionBindingInit(mrb);
-	PhysFS_binding_init(mrb);
 	ModLoaderBindingInit(mrb);
 	shaderBindingInit(mrb);
 	TimeBindingInit(mrb);
