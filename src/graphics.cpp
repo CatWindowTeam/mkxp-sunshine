@@ -19,10 +19,6 @@
 ** along with mkxp.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#if windows
-	#define HAVE_GETTIMEOFDAY 1
-#endif
-
 #include "graphics.h"
 #include "util.h"
 #include "sharedstate.h"
@@ -261,6 +257,8 @@ private:
 	bool brightEffect;
 };
 
+
+// TODO: rewrite it for modern SDL3 functions
 /* Nanoseconds per second */
 #define NS_PER_S 1000000000
 
@@ -274,7 +272,6 @@ struct FPSLimiter{
 	const Uint64 tickFreqMS;
 	/* Ticks per nanosecond */
 	const double tickFreqNS;
-
 	bool disabled;
 
 	/* Data for frame timing adjustment */
@@ -346,33 +343,12 @@ struct FPSLimiter{
 
 private:
 	void delayTicks(Uint64 ticks){
-#if defined(HAVE_NANOSLEEP)
-		struct timespec req;
-		Uint64 nsec = ticks / tickFreqNS;
-		req.tv_sec = nsec / NS_PER_S;
-		req.tv_nsec = nsec % NS_PER_S;
-		errno = 0;
-
-		while (nanosleep(&req, &req) == -1){
-			int err = errno;
-			errno = 0;
-
-			if (err == EINTR)
-				continue;
-
-			Error_Log("nanosleep failed. errno: ", err);
-			SDL_Delay(ticks / tickFreqMS);
-			break;
-		}
-#else
-		SDL_Delay(ticks / tickFreqMS);
-#endif
+		SDL_DelayNS(ticks / tickFreqNS);
 	}
 };
 
 struct GraphicsPrivate{
 	IRender &render;
-
 	/* Screen resolution, ie. the resolution at which
 	 * RGSS renders at (settable with Graphics.resize_screen).
 	 * Can only be changed from within RGSS */
@@ -387,7 +363,6 @@ struct GraphicsPrivate{
 	/* Offset in the game window at which the scaled game screen
 	 * is blitted inside the game window */
 	Vec2i scOffset;
-
 	ScreenScene screen;
 	RGSSThreadData *threadData;
 

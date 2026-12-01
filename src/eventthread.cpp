@@ -544,6 +544,7 @@ void EventThread::notifyGameScreenChange(const SDL_Rect &screen){
 void SyncPoint::haltThreads(){
 	if (mainSync.locked)
 		return;
+
 	/* Lock the reply sync first to avoid races */
 	reply.lock();
 	/* Lock main sync and sleep until RGSS thread
@@ -559,6 +560,7 @@ void SyncPoint::haltThreads(){
 void SyncPoint::resumeThreads(){
 	if (!mainSync.locked)
 		return;
+
 	mainSync.unlock(false);
 	secondSync.unlock(true);
 }

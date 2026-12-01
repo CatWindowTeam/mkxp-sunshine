@@ -45,13 +45,13 @@
 #include "portable.h"
 #include "sharedstate.h"
 #include "sunshine.h"
+#include "memory.h"
 #include <chrono>
 #include <exception>
 #include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string>
-
 #ifdef STEAM
 	#include "steamshim/steamshim_child.h"
 #else
@@ -88,12 +88,19 @@ static int rgssThreadFun(void *userdata) {
 	return 0;
 }
 
-int main(int argc, char *argv[]) {
+int main(int argc, char *argv[]){
 	#ifdef TERMUX
 		SDL_SetMainReady();
 	#endif
+
+	//src/memory.cpp
+	initMemoryFunctions();
+	
   	conf.read(argc, argv);
+
+	//fuck memory safity i need more SPEEEEEEEEEEEEEEEEEEEEEEEEEEED
   	SDL_SetHint("SDL_HINT_INVALID_PARAM_CHECKS", "1");
+
   	startTime = std::chrono::high_resolution_clock::now();
   	loadLanguageMetadata();
  	SDL_SetHint("SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS", "0");
@@ -113,7 +120,7 @@ int main(int argc, char *argv[]) {
 	#endif
 
 	/* initialize SDL first */
-	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD) == false)[[unlikely]]{
+	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD) == false)[[unlikely]]{
     	WarnMsg("Error initializing SDL: %s", SDL_GetError());
     	return 1;
   	}

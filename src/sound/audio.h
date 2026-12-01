@@ -20,10 +20,8 @@
 */
 
 #pragma once
-
 #include "util.h"
 #include "audioplayback.h"
-
 struct AudioPrivate;
 struct RGSSThreadData;
 
@@ -36,40 +34,29 @@ public:
 	AudioPlayback* createAudioPlayback(AudioSource* source, int group = 0);
 	//AudioPlayback* createAudioPlayback(MIX_Audio* audio, int group = 0);
 	AudioPlayback* getPlayback(MIX_Track* track);
-
 	// returns id of group, returns -1 if group not created
 	int createGroup();
 	AudioGroup* getGroup(int group) const;
 	void destroyGroup(int group);
-
 	float getMasterVolume() const;
 	void setMasterVolume(float volume);
-
 	float getGroupVolume(int group) const;
 	void setGroupVolume(int group, float volume);
 	void stopSoundsInGroup(int group, float fadeoutTime = 0.0f);
-
 	void setTagVolume(const std::string& tag, float volume);
 	void playSoundsInTag(const std::string& tag);
 	void stopSoundsInTag(const std::string& tag, float fadeoutTime = 0.0f);
-
 	void load(const std::string& path, AudioSource* audio);
 	void unload(const std::string& path);
 	void clearCache();
-
 	void reset();
 private:
 	Audio(RGSSThreadData &threadData);
 	~Audio();
-
 	void registerPlayback(AudioPlayback* pb);
 	void unregisterPlayback(AudioPlayback* pb);
-
 	friend struct SharedStatePrivate;
 	friend class AudioPlayback;
-
 	AudioPrivate* p;
-
 	MIX_Mixer* mixer;
-	
 };
