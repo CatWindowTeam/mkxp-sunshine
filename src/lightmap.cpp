@@ -145,7 +145,7 @@ struct LightMapPrivate{
 
 		if (wallMap){
 			render.setEffectTexture(EffectTexture::WallMap, wallMap->getRenderTarget().tex);
-			render.setWallMapResolution(wallMap->width(), wallMap->height());
+			render.setWallMapResolution(wallMap->width() / 32, wallMap->height() / 32);
 		}
 		
 		if(!snapToMap){
