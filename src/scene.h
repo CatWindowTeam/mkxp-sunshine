@@ -53,7 +53,6 @@ public:
 	                                   const Vec4& /* tone */) {}
 
 	const Geometry &getGeometry() const { return geometry; }
-
 protected:
 	void insert(SceneElement &element);
 	void insertAfter(SceneElement &element, SceneElement &after);
@@ -61,12 +60,9 @@ protected:
 
 	/* Notify all elements that geometry has changed */
 	void notifyGeometryChange();
-
 	IntruList<SceneElement> elements;
 	Geometry geometry;
-
 	SignalConnection resizeConnection;
-
 	friend class SceneElement;
 	friend class Window;
 	friend class WindowVX;
@@ -77,14 +73,10 @@ class SceneElement{
 public:
 	SceneElement(Scene &scene, int order = 0, int spriteY = 0);
 	virtual ~SceneElement();
-
 	void setScene(Scene &scene);
-
 	DECL_ATTR_VIRT( Order,   int  )
 	DECL_ATTR_VIRT( Visible, bool )
-
 	virtual void aboutToAccess() const = 0;
-
 protected:
 	/* A bit about render state:
 	 *
@@ -113,20 +105,16 @@ protected:
 	/* Compares two elements in terms of their display priority;
 	 * elements with lower priority are drawn earlier */
 	bool operator<(const SceneElement &o) const;
-
 	void setSpriteY(int value);
 	void unlink();
-
 	IntruListLink<SceneElement> link;
 	const unsigned int creationStamp;
 	int order;
 	bool visible;
 	Scene *scene;
-
 	friend class Scene;
 	friend class Viewport;
 	friend struct TilemapPrivate;
-
 private:
 	/* RGSS2 introduced an enhanced type of Z ordering: sprites with
 	 * the same Z are first ordered by their Y value (higher Y = closer

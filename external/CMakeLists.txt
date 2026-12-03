@@ -1,4 +1,3 @@
-set(CMAKE_REQUIRED_QUIET TRUE)
 add_subdirectory("${CMAKE_SOURCE_DIR}/external/ZLIB" EXCLUDE_FROM_ALL)
 add_subdirectory("${CMAKE_SOURCE_DIR}/external/PhysFS" EXCLUDE_FROM_ALL)
 add_subdirectory("${CMAKE_SOURCE_DIR}/external/SDL" EXCLUDE_FROM_ALL)
@@ -7,7 +6,6 @@ add_subdirectory("${CMAKE_SOURCE_DIR}/external/SDL_image" EXCLUDE_FROM_ALL)
 add_subdirectory("${CMAKE_SOURCE_DIR}/external/SDL_ttf" EXCLUDE_FROM_ALL)
 add_subdirectory("${CMAKE_SOURCE_DIR}/external/SDL_net" EXCLUDE_FROM_ALL)
 add_subdirectory("${CMAKE_SOURCE_DIR}/external/sigc" EXCLUDE_FROM_ALL)
-set(CMAKE_REQUIRED_QUIET FALSE)
 
 # -Wno-template-body for compatibility with latest GCC
 # TODO: move -Wno-template-body to libsigc++
@@ -31,8 +29,10 @@ set(targets
 	freetype
 	libmpg123
 	vorbisfile
+	vorbis
 	harfbuzz
 	plutosvg
+	FLAC
 )
 
 foreach(t IN LISTS targets)
@@ -42,7 +42,7 @@ foreach(t IN LISTS targets)
             								"${COPT_LTO}" "${COPT_C}"
             								"$<$<COMPILE_LANGUAGE:CXX>:${COPT_CXX}>"
             								"$<$<COMPILE_LANGUAGE:CXX>:${COPT_UNSAFE_CXX}>")
-		if(LTO)
+		if(SUNSHINE_LTO)
 			set_property(TARGET ${t} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
 		endif()
     else()

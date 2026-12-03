@@ -108,7 +108,6 @@ void Viewport::initViewport(int x, int y, unsigned int width, unsigned int heigh
 
 	/* Set our own geometry */
 	geometry.rect = IntRect(x, y, width, height);
-
 	/* Handle parent geometry */
 	onGeometryChange(scene->getGeometry());
 }

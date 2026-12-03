@@ -19,6 +19,8 @@
 ** along with mkxp.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <string>
+#include <vector>
 #include <exception>
 #include <mruby.h>
 #include <zlib.h>
@@ -36,8 +38,6 @@
 #include "filesystem.h"
 #include "logger.h"
 #include "sound/audio.h"
-#include <string>
-#include <vector>
 #include "module_rpg.mrb.xxd"
 
 static void mrbBindingExecute();

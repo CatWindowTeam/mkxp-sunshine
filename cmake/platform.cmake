@@ -7,7 +7,7 @@ set(API_ONESHOT_EXTENSIONS_XFCE_ENABLED OFF)
 
 macro(detect_de_pkgs)
 	find_package(PkgConfig REQUIRED)
-    if(API_ONESHOT_EXTENSIONS_XFCE)
+    if(SUNSHINE_ONESHOT_EXTENSIONS_XFCE)
     	pkg_check_modules(XFCE IMPORTED_TARGET libxfconf-0)
     	if(XFCE_FOUND)
     	    message(STATUS "libxfconf-0 FOUND!")

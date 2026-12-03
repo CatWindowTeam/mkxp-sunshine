@@ -36,7 +36,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 		LINKER:-z,start-stop-gc
 	)
 
-	if(UNSAFE_OPTIMIZATIONS)
+	if(SUNSHINE_UNSAFE_OPTIMIZATIONS)
 		check_option(COPT_UNSAFE
 		  	-fstrub=disable
 		  	-fno-hardcfr-check-exceptions
@@ -70,7 +70,7 @@ if(NATIVE)
 	add_compile_options(${COPT_NATIVE})
 endif()
 
-if(LTO)
+if(SUNSHINE_LTO)
 	  check_option(COPT_LTO
 	    -fdevirtualize-at-ltrans
 	    -fwhole-program-vtables

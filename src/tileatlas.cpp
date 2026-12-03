@@ -34,8 +34,7 @@ namespace TileAtlas{
 	/* Autotile area height */
 	static const int atAreaH = 128*7 + atBuffer;
 	/* Autotile area */
-	static const int atArea = atAreaW * atAreaH;
-	
+	static const int atArea = atAreaW * atAreaH;	
 	static const int tilesetW = 256;
 	static const int tsLaneW = tilesetW / 2;
 
@@ -154,8 +153,7 @@ namespace TileAtlas{
 			laneIdx = 3 + _y / longlaneH;
 			atlasY = _y % longlaneH;
 		}
-	
-		int atlasX = laneIdx * tsLaneW + laneX;
-		return Vec2i(atlasX, atlasY);
+
+		return Vec2i(laneIdx * tsLaneW + laneX, atlasY);
 	}
 }

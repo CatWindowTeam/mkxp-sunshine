@@ -162,17 +162,13 @@ struct LightMapPrivate{
 		gpuBuffer.insert(gpuBuffer.end(), dynamicLightSources.begin(), dynamicLightSources.end());
 		render.setLightSources(gpuBuffer);
 		render.setAmbient(ambient);
-
-		auto currentTime = std::chrono::high_resolution_clock::now();
-		std::chrono::duration<float> elapsed = currentTime - startTime;
-		render.setTime(elapsed.count());
+		render.setTime(elapsedTime.count());
 
 		renderQuad.draw();
 		render.popViewport();
 		render.popBlend();
 
 		shState->texPool().release(auxTex);
-
 		bitmap->callModified();
 	}
 

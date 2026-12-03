@@ -1,10 +1,7 @@
 #include <mruby.h>
-#include <stdint.h>
-#include <stdlib.h>
-#include <string.h>
 #include <math.h>
-#include <stdio.h>
-#include <unordered_map>
+#include <tsl/robin_map.h>
+#include <SDL3/SDL_stdinc.h>
 
 struct MarshalReader{
 	mrb_state *mrb;
@@ -36,9 +33,9 @@ static int64_t readLong(MarshalReader &r){
 		if (4 < c && c < 128)
 			return c - 5;
 
-		int64_t x = 0;
+		Sint64 x = 0;
 		for (int i = 0; i < c; ++i)
-			x |= (int64_t)readByte(r) << (8 * i);
+			x |= (Sint64)readByte(r) << (8 * i);
 		return x;
 	}
 
@@ -46,15 +43,15 @@ static int64_t readLong(MarshalReader &r){
 		return c + 5;
 
 	c = -c;
-	int64_t x = -1;
-	for (int i = 0; i < c; ++i){
-		x &= ~((int64_t)0xff << (8 * i));
-		x |= (int64_t)readByte(r) << (8 * i);
+	Sint64 x = -1;
+	for(int i = 0; i < c; ++i){
+		x &= ~((Sint64)0xff << (8 * i));
+		x |= (Sint64)readByte(r) << (8 * i);
 	}
 	return x;
 }
 
-static const unsigned char *readBytes(MarshalReader &r, int64_t len){
+static const unsigned char *readBytes(MarshalReader &r, Sint64 len){
 	if (len < 0 || len > r.end - r.p)
 		marshalError(r, "marshal data too short");
 	const unsigned char *start = r.p;
@@ -67,7 +64,7 @@ static void registerObject(MarshalReader &r, mrb_value v){
 }
 
 static mrb_sym readSymbolBody(MarshalReader &r){
-	int64_t len = readLong(r);
+	Sint64 len = readLong(r);
 	const unsigned char *s = readBytes(r, len);
 	mrb_sym sym = mrb_intern(r.mrb, (const char*)s, (size_t)len);
 	mrb_ary_push(r.mrb, r.syms, mrb_symbol_value(sym));
@@ -80,7 +77,7 @@ static mrb_sym readSymbol(MarshalReader &r){
 		return readSymbolBody(r);
 
 	if (type == ';'){
-		int64_t idx = readLong(r);
+		Sint64 idx = readLong(r);
 		if (idx < 0 || idx >= RARRAY_LEN(r.syms))
 			marshalError(r, "bad symbol");
 		return mrb_symbol(mrb_ary_entry(r.syms, (mrb_int)idx));
@@ -88,8 +85,8 @@ static mrb_sym readSymbol(MarshalReader &r){
 
 	if (type == 'I'){
 		mrb_sym sym = readSymbol(r);
-		int64_t n = readLong(r);
-		for (int64_t i = 0; i < n; ++i){
+		Sint64 n = readLong(r);
+		for (Sint64 i = 0; i < n; ++i){
 			readSymbol(r);
 			readObject(r);
 		}
@@ -129,7 +126,7 @@ static struct RClass *readClassName(MarshalReader &r){
 
 static void readIvars(MarshalReader &r, mrb_value obj, bool apply){
 	int64_t n = readLong(r);
-	for (int64_t i = 0; i < n; ++i){
+	for (Sint64 i = 0; i < n; ++i){
 		mrb_sym key = readSymbol(r);
 		mrb_value v = readObject(r);
 		if (!apply)
@@ -173,14 +170,14 @@ static mrb_value readBignum(MarshalReader &r){
 	uint64_t v = 0;
 	for (int64_t i = 0; i < words * 2; ++i){
 		if (i < 8)
-			v |= (uint64_t)s[i] << (8 * i);
+			v |= (Uint64)s[i] << (8 * i);
 		else if (s[i] != 0)
 			marshalError(r, "bignum too big");
 	}
 	if (v > (uint64_t)INT64_MAX)
 		marshalError(r, "bignum too big");
 
-	int64_t signedValue = sign == '-' ? -(int64_t)v : (int64_t)v;
+	Sint64 signedValue = sign == '-' ? -(Sint64)v : (Sint64)v;
 	mrb_value obj = mrb_int_value(r.mrb, (mrb_int)signedValue);
 	registerObject(r, obj);
 	return obj;
@@ -198,14 +195,14 @@ static mrb_value readFloat(MarshalReader &r){
 	buf[n] = 0;
 
 	double d;
-	if (strcmp(buf, "inf") == 0)
+	if (SDL_strcmp(buf, "inf") == 0)
 		d = HUGE_VAL;
-	else if (strcmp(buf, "-inf") == 0)
+	else if (SDL_strcmp(buf, "-inf") == 0)
 		d = -HUGE_VAL;
-	else if (strcmp(buf, "nan") == 0)
-		d = strtod("nan", nullptr);
+	else if (SDL_strcmp(buf, "nan") == 0)
+		d = SDL_strtod("nan", nullptr);
 	else
-		d = strtod(buf, nullptr);
+		d = SDL_strtod(buf, nullptr);
 
 	mrb_value obj = mrb_float_value(r.mrb, d);
 	registerObject(r, obj);
@@ -232,7 +229,7 @@ static mrb_value readObject(MarshalReader &r){
 		return mrb_symbol_value(readSymbol(r));
 	}
 	case '@':{
-		int64_t idx = readLong(r);
+		Sint64 idx = readLong(r);
 		if (idx < 0 || idx >= RARRAY_LEN(r.objs))
 			marshalError(r, "dump format error (unlinked)");
 		return mrb_ary_entry(r.objs, (mrb_int)idx);
@@ -244,17 +241,17 @@ static mrb_value readObject(MarshalReader &r){
 	case 'l':
 		return readBignum(r);
 	case '"':{
-		int64_t len = readLong(r);
+		Sint64 len = readLong(r);
 		const unsigned char *s = readBytes(r, len);
 		mrb_value str = mrb_str_new(mrb, (const char*)s, (mrb_int)len);
 		registerObject(r, str);
 		return str;
 	}
 	case '[':{
-		int64_t n = readLong(r);
+		Sint64 n = readLong(r);
 		mrb_value ary = mrb_ary_new_capa(mrb, (mrb_int)n);
 		registerObject(r, ary);
-		for (int64_t i = 0; i < n; ++i){
+		for (Sint64 i = 0; i < n; ++i){
 			int ai = mrb_gc_arena_save(mrb);
 			mrb_ary_push(mrb, ary, readObject(r));
 			mrb_gc_arena_restore(mrb, ai);
@@ -263,10 +260,10 @@ static mrb_value readObject(MarshalReader &r){
 	}
 	case '{':
 	case '}':{
-		int64_t n = readLong(r);
+		Sint64 n = readLong(r);
 		mrb_value hash = mrb_hash_new_capa(mrb, (mrb_int)n);
 		registerObject(r, hash);
-		for (int64_t i = 0; i < n; ++i){
+		for (Sint64 i = 0; i < n; ++i){
 			int ai = mrb_gc_arena_save(mrb);
 			mrb_value key = readObject(r);
 			mrb_value val = readObject(r);
@@ -283,8 +280,8 @@ static mrb_value readObject(MarshalReader &r){
 		struct RClass *klass = readClassName(r);
 		mrb_value obj = mrb_obj_value(mrb_obj_alloc(mrb, MRB_TT_OBJECT, klass));
 		registerObject(r, obj);
-		int64_t n = readLong(r);
-		for (int64_t i = 0; i < n; ++i){
+		Sint64 n = readLong(r);
+		for (Sint64 i = 0; i < n; ++i){
 			int ai = mrb_gc_arena_save(mrb);
 			mrb_sym key = readSymbol(r);
 			mrb_value v = readObject(r);
@@ -404,8 +401,8 @@ struct MarshalWriter{
 	mrb_state *mrb;
 	mrb_value out;
 	mrb_value keepAlive;
-	std::unordered_map<void*, mrb_int> objects;
-	std::unordered_map<mrb_sym, mrb_int> symbols;
+	tsl::robin_map<void*, mrb_int> objects;
+	tsl::robin_map<mrb_sym, mrb_int> symbols;
 	mrb_int objectCount;
 	int depth;
 };
@@ -420,7 +417,7 @@ static void writeByte(MarshalWriter &w, unsigned char c){
 	writeRaw(w, (const char*)&c, 1);
 }
 
-static void writeLong(MarshalWriter &w, int64_t x){
+static void writeLong(MarshalWriter &w, Sint64 x){
 	if (x == 0){
 		writeByte(w, 0);
 		return;
@@ -454,7 +451,7 @@ static void writeLong(MarshalWriter &w, int64_t x){
 }
 
 static void writeBytes(MarshalWriter &w, const char *data, size_t len){
-	writeLong(w, (int64_t)len);
+	writeLong(w, (Sint64)len);
 	writeRaw(w, data, len);
 }
 
@@ -488,14 +485,14 @@ static void rememberObject(MarshalWriter &w, mrb_value v){
 }
 
 static void writeInteger(MarshalWriter &w, mrb_int value){
-	int64_t x = (int64_t)value;
+	Sint64 x = (Sint64)value;
 	if (x >= -(INT64_C(1) << 30) && x < (INT64_C(1) << 30)){
 		writeByte(w, 'i');
 		writeLong(w, x);
 		return;
 	}
 
-	uint64_t magnitude = x < 0 ? (uint64_t)-(x + 1) + 1 : (uint64_t)x;
+	Uint64 magnitude = x < 0 ? (Uint64)-(x + 1) + 1 : (Uint64)x;
 	unsigned char buf[8];
 	int len = 0;
 	while (magnitude){
@@ -515,11 +512,11 @@ static void writeInteger(MarshalWriter &w, mrb_int value){
 static void writeFloat(MarshalWriter &w, double d){
 	char buf[64];
 	if (isinf(d))
-		snprintf(buf, sizeof(buf), "%s", d > 0 ? "inf" : "-inf");
+		SDL_snprintf(buf, sizeof(buf), "%s", d > 0 ? "inf" : "-inf");
 	else if (isnan(d))
-		snprintf(buf, sizeof(buf), "nan");
+		SDL_snprintf(buf, sizeof(buf), "nan");
 	else
-		snprintf(buf, sizeof(buf), "%.17g", d);
+		SDL_snprintf(buf, sizeof(buf), "%.17g", d);
 
 	writeByte(w, 'f');
 	writeBytes(w, buf, strlen(buf));

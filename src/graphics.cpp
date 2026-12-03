@@ -32,22 +32,13 @@
 #include "disposable.h"
 #include "intrulist.h"
 #include "binding.h"
-#include "logger.h"
 #include "oneshot.h"
 #include "define.h"
+#include "sunshine.h"
 #include "signals/rubydispatcher.h"
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3_image/SDL_image.h>
-
-#include <time.h>
-#ifndef _MSC_VER
-	#if windows
-		#define _SYS_TIME_H_
-	#endif
-	#include <sys/time.h>
-#endif
-#include <errno.h>
 #include <algorithm>
 
 #define DEF_FRAMERATE (60)
@@ -84,7 +75,7 @@ struct PingPong{
 	void resize(int width, int height){
 		screenW = width;
 		screenH = height;
-		for (int i = 0; i < 2; ++i)
+		for(int i = 0; i < 2; ++i)
 			render.resizeRenderTarget(rt[i], width, height);
 	}
 
@@ -99,7 +90,7 @@ struct PingPong{
 
 	void clearBuffers(){
 		render.pushClearColor(Vec4(0, 0, 0, 1));
-		for (int i = 0; i < 2; ++i){
+		for(int i = 0; i < 2; ++i){
 			render.bindRenderTarget(rt[i]);
 			render.clear();
 		}
@@ -247,12 +238,10 @@ public:
 	PingPong &getPP(){
 		return pp;
 	}
-
 private:
 	IRender &render;
 	PingPong pp;
 	Quad screenQuad;
-
 	Quad brightnessQuad;
 	bool brightEffect;
 };
@@ -301,8 +290,8 @@ struct FPSLimiter{
 		if (disabled)
 			return;
 
-		int64_t tickDelta = SDL_GetPerformanceCounter() - lastTickCount;
-		int64_t toDelay = tpf - tickDelta;
+		Sint64 tickDelta = SDL_GetPerformanceCounter() - lastTickCount;
+		Sint64 toDelay = tpf - tickDelta;
 
 		/* Compensate for the last delta
 		 * to the ideal timestep */
@@ -319,7 +308,6 @@ struct FPSLimiter{
 		/* Recalculate our temporal position
 		 * relative to the ideal timestep */
 		adj.idealDiff = diff - tpf + adj.idealDiff;
-
 		if (adj.resetFlag){
 			adj.idealDiff = 0;
 			adj.resetFlag = false;
@@ -367,15 +355,13 @@ struct GraphicsPrivate{
 	RGSSThreadData *threadData;
 
 	unsigned int frameRate;
-	unsigned int frameCount;
+	unsigned long long frameCount;
 	int brightness;
 	bool smooth;
 	Uint64 lastTick;
 	Uint64 freq;
 	double deltaTime;
-
 	FPSLimiter fpsLimiter;
-
 	bool firstUpdate;
 	bool frozen;
 	RenderTarget frozenScene;
@@ -543,8 +529,7 @@ Graphics::~Graphics(){
 
 void Graphics::update(bool limitFps){
 	// TODO: move this to ruby thread update, idk where it is
-	shState->rubyDispatcher().process(); // <-'
-
+	shState->rubyDispatcher().process();
 	if (p->firstUpdate){
 		p->lastTick = SDL_GetPerformanceCounter();
 		p->firstUpdate = false;
@@ -555,14 +540,18 @@ void Graphics::update(bool limitFps){
 	if (p->frozen)
 		return;
 
-	if (limitFps){
-		if (p->fpsLimiter.frameSkipRequired())
+	//calculate time for sprites, planes, tilemap and shaders idk
+	elapsedTime = std::chrono::high_resolution_clock::now() - startTime;
+
+	if(limitFps){
+		if(p->fpsLimiter.frameSkipRequired()){
 			/* Just reset frame adjust counter */
 			p->fpsLimiter.resetFrameAdjust();
-	}
-	else
-		if (!p->fpsLimiter.frameSkipRequired())
+		}
+	}else{
+		if(!p->fpsLimiter.frameSkipRequired())
 			return;
+	}
 
 	p->checkResize();
 	p->redrawScreen();
@@ -601,22 +590,15 @@ void Graphics::transition(unsigned int duration, const char *filename, int vague
 
 	/* If no transition bitmap is provided,
 	 * we can use a simplified shader */
-	if (transMap){
-		p->render.useEffect(SHADER_trans);
-		p->render.applyViewportProj();
-		p->render.setEffectTexture(EffectTexture::Frozen, p->frozenScene.tex);
-		p->render.setEffectTexture(EffectTexture::Current, currentScene.tex);
-		p->render.setEffectTexture(EffectTexture::TransMap, transMap->getRenderTarget().tex);
-		p->render.setVague(vague / 256.0f);
-		p->render.setTexSize(p->scRes);
-	}else{
-		p->render.useEffect(SHADER_simpleTrans);
-		p->render.applyViewportProj();
-		p->render.setEffectTexture(EffectTexture::Frozen, p->frozenScene.tex);
-		p->render.setEffectTexture(EffectTexture::Current, currentScene.tex);
-		p->render.setTexSize(p->scRes);
+	p->render.useEffect(transMap ? SHADER_trans : SHADER_simpleTrans);
+	p->render.applyViewportProj();
+	p->render.setEffectTexture(EffectTexture::Frozen, p->frozenScene.tex);
+	p->render.setEffectTexture(EffectTexture::Current, currentScene.tex);
+	if (transMap) {
+	    p->render.setEffectTexture(EffectTexture::TransMap, transMap->getRenderTarget().tex);
+	    p->render.setVague(vague / 256.0f);
 	}
-
+	p->render.setTexSize(p->scRes);
 	p->render.pushBlend(false);
 
 	for (float i = 0; i < duration; i += p->deltaTime * 60.0f){
@@ -651,7 +633,6 @@ void Graphics::transition(unsigned int duration, const char *filename, int vague
 		p->render.bindRenderTarget(transBuffer);
 		p->render.clear();
 		p->screenQuad.draw();
-
 		p->checkResize();
 
 		/* Then blit it flipped and scaled to the screen */
@@ -677,7 +658,6 @@ void Graphics::frameReset(){
 static void guardDisposed() {}
 
 DEF_ATTR_RD_SIMPLE(Graphics, FrameRate, int, p->frameRate)
-
 DEF_ATTR_SIMPLE(Graphics, FrameCount, int, p->frameCount)
 
 void Graphics::setFrameRate(int value){
@@ -741,7 +721,6 @@ void Graphics::fadein(unsigned int duration){
 
 Bitmap *Graphics::snapToBitmap(){
 	Bitmap *bitmap = new Bitmap(width(), height());
-
 	p->compositeToBuffer(bitmap->getRenderTarget());
 
 	/* Taint entire bitmap */
@@ -816,7 +795,7 @@ void Graphics::setBrightness(int value){
 void Graphics::reset(){
 	/* Dispose all live Disposables */
 	IntruListLink<Disposable> *iter;
-	for (iter = p->dispList.begin(); iter != p->dispList.end(); iter = iter->next){
+	for(iter = p->dispList.begin(); iter != p->dispList.end(); iter = iter->next){
 		iter->data->dispose();
 	}
 
@@ -826,7 +805,6 @@ void Graphics::reset(){
 	p->fpsLimiter.resetFrameAdjust();
 	p->frozen = false;
 	p->screen.getPP().clearBuffers();
-
 	setFrameRate(DEF_FRAMERATE);
 	setBrightness(255);
 }

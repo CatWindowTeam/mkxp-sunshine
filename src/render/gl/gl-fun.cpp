@@ -26,7 +26,6 @@
 	#include "logger.h"
 	#include <SDL3/SDL_video.h>
 	#include <string>
-
 	GLFunctions gl;
 
 	typedef const GLubyte* (APIENTRYP _PFNGLGETSTRINGIPROC) (GLenum, GLuint);
@@ -43,9 +42,9 @@
 		GL_20_FUN;
 
 		//https://github.com/elizagamedev/mkxp-oneshot/blob/master/src/main.cpp
-		Log("GL Vendor: ", glGetStringInt(GL_VENDOR));
-		Log("GL Renderer: ", glGetStringInt(GL_RENDERER));
-		Log("GL Version: ", glGetStringInt(GL_VERSION));
+		Log("OpenGL Vendor: ", glGetStringInt(GL_VENDOR));
+		Log("OpenGL Renderer: ", glGetStringInt(GL_RENDERER));
+		Log("OpenGL Version: ", glGetStringInt(GL_VERSION));
 		
 		/* Determine GL version */
 		const char *ver = (const char*) gl.GetString(GL_VERSION);
