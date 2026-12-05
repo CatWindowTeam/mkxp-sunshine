@@ -1,10 +1,10 @@
 #pragma once
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
+#include <SDL3/SDL_platform_defines.h>
 #include <SDL3_ttf/SDL_ttf.h>
-#include "etc-internal.h"
 #include <string>
-#include "define.h"
+#include "etc-internal.h"
 struct OneshotPrivate;
 struct RGSSThreadData;
 
@@ -61,7 +61,7 @@ public:
 	std::string textinput(const char* prompt, int char_limit, const char* fontName);
 	//Dirty flag for obscured texture
 	bool obscuredDirty;
-	#ifdef unix_like
+	#ifdef SDL_PLATFORM_UNIX
 		std::string desktopEnv;
 	#endif
 private:

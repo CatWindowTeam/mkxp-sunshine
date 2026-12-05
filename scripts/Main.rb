@@ -35,7 +35,6 @@ rescue Errno::ENOENT => e
   Sunshine.SetCrashScreenData "#{e.message}"
   puts "#{e.message}"
 rescue StandardError => e
-  Sunshine.SetCrashScreenData "#{e.class}: #{e.message}"
   puts "#{e.class}: #{e.message}"
   e.backtrace.each do |line|
     puts line

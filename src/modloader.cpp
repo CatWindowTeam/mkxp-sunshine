@@ -59,36 +59,34 @@ void ModLoader(SDL_Window* win){
     if(!conf.Modloader.skip_modloader_screen){
     	render_thread_pointer = SDL_CreateThread(renderer_thread, "MLRender", win);
     }
-    try {
-        // 1.check if any zip(mod) file, 2.mount mod via PhysFS
-        for (const auto &entry : fs::directory_iterator(conf.Modloader.ModsDirPath, fs::directory_options::skip_permission_denied)) {
-            std::error_code ec;
-            auto p = entry.path();
-            if (!fs::is_regular_file(p, ec) || ec) continue;
 
-            auto ext = p.extension().string();
-            std::string full = p.string();
+    // 1.check if any zip(mod) file, 2.mount mod via PhysFS
+	for(const auto &entry : fs::directory_iterator(conf.Modloader.ModsDirPath, fs::directory_options::skip_permission_denied)) {
+		std::error_code ec;
+		auto p = entry.path();
+		if(!fs::is_regular_file(p, ec) || ec) continue;
 
-            if (ext == ".zip"){
-                if(PHYSFS_mount(full.c_str(), "", 0)){
-                	Log("Failed to load ", full, ", error: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
-                }else{
-                	Log("Loaded mod ", full);
-                	mods_count++;
-                }
-            }else if (ext == ".rb"){
-                preloadScripts.insert(full);
-                Log("Added preload script ", full);
-                preloaded_script_count++;
-            }
-        }
-        SDL_Delay(1000);
-        stop_render = true;
-		if(!conf.Modloader.skip_modloader_screen){
-        	SDL_WaitThread(render_thread_pointer, NULL);
+		auto ext = p.extension().string();
+		std::string full = p.string();
+
+		if(ext == ".zip"){
+			if(PHYSFS_mount(full.c_str(), "", 0)){
+				Log("Failed to load ", full, ", error: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+			}else{
+				Log("Loaded mod ", full);
+				mods_count++;
+			}
+		}else if (ext == ".rb"){
+			preloadScripts.insert(full);
+			Log("Added preload script ", full);
+			preloaded_script_count++;
 		}
-        modloader_is_enabled = true;
-    }catch (const std::exception& e) {
-    	ErrorMsg(e.what());
-    }
+	}
+
+	SDL_Delay(1000);
+	stop_render = true;
+	if(!conf.Modloader.skip_modloader_screen){
+		SDL_WaitThread(render_thread_pointer, NULL);
+	}
+	modloader_is_enabled = true;
 }

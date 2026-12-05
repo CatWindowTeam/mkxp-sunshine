@@ -61,9 +61,9 @@
 		int glMajor = *ver - '0';
 		if(glMajor < 2){
 			#ifdef GLES2_HEADER
-				ErrorMsg("At least OpenGL ES 2.0 is required");
+				throw Exception("At least OpenGL ES 2.0 is required");
 			#else
-				ErrorMsg("At least OpenGL 2.0 is required");
+				throw Exception("At least OpenGL 2.0 is required");
 			#endif
 		}
 
@@ -87,7 +87,7 @@
 				GL_FBO_BLIT_FUN;
 			}
 		}else{
-			ErrorMsg("No FBO support available");
+			throw Exception("No FBO support available");
 		}
 
 		/* VAO entrypoints */

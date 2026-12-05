@@ -16,7 +16,7 @@ static mrb_value serializableLoad(mrb_state *mrb, mrb_value klass){
 	mrb_int len;
 	mrb_get_args(mrb, "s", &data, &len);
 	C *c = nullptr;
-	GUARD_EXC( c = C::deserialize(data, len); )
+	c = C::deserialize(data, len);
 	return mrb_obj_value(mrb_data_object_alloc(mrb, mrb_class_ptr(klass), c, Type));
 }
 

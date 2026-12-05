@@ -147,7 +147,7 @@
 		gl.GetShaderiv(vertShader, GL_COMPILE_STATUS, &success);
 		if (!success){
 			printShaderLog(vertShader);
-			ErrorMsg(Exception::ShaderError, "GLSL: An error occured while compiling vertex shader '%s' in program '%s'", vertName, programName);
+			throw Exception("GLSL: An error occured while compiling vertex shader ", vertName, " in program ", programName);
 		}
 	
 		/* Compile fragment shader */
@@ -158,7 +158,7 @@
 	
 		if (!success){
 			printShaderLog(fragShader);
-			ErrorMsg("GLSL: An error occured while compiling fragment shader '%s' in program '%s'", fragName, programName);
+			throw Exception("GLSL: An error occured while compiling fragment shader ", fragName, " in program ", programName);
 		}
 	
 		/* Link shader program */
@@ -174,7 +174,7 @@
 		gl.GetProgramiv(program, GL_LINK_STATUS, &success);
 		if (!success){
 			printProgramLog(program);
-			ErrorMsg("GLSL: An error occured while linking program '%s' (vertex '%s', fragment '%s')", programName, vertName, fragName);
+			throw Exception("GLSL: An error occured while linking program ", programName, " (vertex ", vertName, ", fragment ", fragName, ")");
 		}
 	}
 

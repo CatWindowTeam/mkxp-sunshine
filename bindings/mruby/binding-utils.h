@@ -72,16 +72,9 @@ inline void raiseMrbExc(mrb_state *mrb, const Exception &exc){
     MrbExcArgument,
     MrbExcEngine
   };
-  mrb_raise(mrb, getMrbData(mrb)->exc[map[exc.type]], exc.msg.c_str());
-}
 
-#define GUARD_EXC(code) \
-{ \
-  bool guardFailed = false; \
-  Exception guardExc(Exception::MKXPError, "%s", ""); \
-  try { code } catch (const Exception &e) { guardExc = e; guardFailed = true; } \
-  if (guardFailed) \
-    raiseMrbExc(mrb, guardExc); \
+  //TODO: rework this shit
+  mrb_raise(mrb, getMrbData(mrb)->exc[map[MrbExcEngine]], exc.msg.c_str());
 }
 
 template <class C, const mrb_data_type *Type>
@@ -90,7 +83,9 @@ static mrb_value initializeCopy(mrb_state *mrb, mrb_value self){
   mrb_get_args(mrb, "o", &origObj);
   C *orig = getPrivateData<C>(mrb, origObj, *Type);
   C *copy = nullptr;
-  GUARD_EXC( copy = new C(*orig); )
+
+  copy = new C(*orig);
+
   setPrivateData(self, copy, *Type);
   return self;
 }

@@ -41,8 +41,8 @@
 
 #define GUARD_MEGA \
 	{ \
-		if(p->megaSurface)[[unlikely]]\
-			ErrorMsg(Exception::MKXPError, "Operation not supported for mega surfaces"); \
+		if(p->megaSurface)[[unlikely]] \
+			throw Exception("Operation not supported for mega surfaces"); \
 	}
 
 #define OUTLINE_SIZE 1
@@ -267,7 +267,7 @@ Bitmap::Bitmap(const char *filename){
 	shState->fileSystem().openRead(handler, filename);
 	SDL_Surface *imgSurf = handler.surf;
 	if(!imgSurf) [[unlikely]]
-		ErrorMsg(Exception::SDLError, "Error loading image '%s': %s", filename, SDL_GetError());
+		throw Exception("Error loading image '%s': %s", filename, SDL_GetError());
 
 	p->ensureFormat(imgSurf, SDL_PIXELFORMAT_ABGR8888);
 	if (imgSurf->w > shState->render().maxTextureSize() || imgSurf->h > shState->render().maxTextureSize()){
@@ -281,7 +281,7 @@ Bitmap::Bitmap(const char *filename){
 
 		try{
 			tex = shState->texPool().request(imgSurf->w, imgSurf->h);
-		}catch (const Exception &e){
+		}catch(const Exception &e){
 			SDL_DestroySurface(imgSurf);
 			throw e;
 		}
@@ -289,7 +289,6 @@ Bitmap::Bitmap(const char *filename){
 		p = new BitmapPrivate(this);
 		p->target = tex;
 		p->render.uploadTexture(p->target.tex, p->target.width, p->target.height, imgSurf->pixels);
-
 		SDL_DestroySurface(imgSurf);
 	}
 	p->addTaintedArea(rect());
@@ -308,7 +307,7 @@ Bitmap::Bitmap(SDL_IOStream *src){
 		RenderTarget tex;
 		try{
 			tex = shState->texPool().request(imgSurf->w, imgSurf->h);
-		}catch (const Exception &e){
+		}catch(const Exception &e){
 			SDL_DestroySurface(imgSurf);
 			throw e;
 		}
@@ -323,7 +322,7 @@ Bitmap::Bitmap(SDL_IOStream *src){
 
 Bitmap::Bitmap(int width, int height){
 	if(width <= 0 || height <= 0)[[unlikely]]
-		ErrorMsg(Exception::RGSSError, "failed to create bitmap"); 
+		throw Exception("failed to create bitmap"); 
 
 	RenderTarget tex = shState->texPool().request(width, height);
 	p = new BitmapPrivate(this);

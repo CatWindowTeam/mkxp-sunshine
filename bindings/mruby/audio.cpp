@@ -22,7 +22,6 @@
 #include "sound/audio.h"
 #include "sharedstate.h"
 #include "audioplayback.h"
-#include "binding-utils.h"
 
 static const char *tag_to_cstr(mrb_state *mrb, mrb_value tag){
   if (mrb_symbol_p(tag)) {
@@ -39,7 +38,9 @@ static mrb_value rb_audio_createAudioPlayback(mrb_state *mrb, mrb_value self){
 	bool predecode = false;
 	mrb_get_args(mrb, "z|bi", &path, &predecode, &group);
     AudioPlayback* pb = nullptr;
-    GUARD_EXC( pb = shState->audio().createAudioPlayback(path, group, predecode); )
+
+    pb = shState->audio().createAudioPlayback(path, group, predecode);
+
     return mrb_obj_value(Data_Wrap_Struct(mrb, audioplayback_klass, &audioplayback_type, pb));
 }
 

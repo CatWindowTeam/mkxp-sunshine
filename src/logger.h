@@ -13,7 +13,7 @@ template<typename... Args>
 void Debug_Log(Args&&... args){
 	#ifndef NDEBUG
 		std::ostringstream buf;
-		buf << "[DEBUG] ";
+		buf << "[DBG] ";
 	    (buf << ... << args) << '\n';
     	auto message = buf.str();
     	#ifdef SUNSHINE_COLORED_TERMINAL_OUTPUT
@@ -28,7 +28,7 @@ void Debug_Log(Args&&... args){
 template<typename... Args>
 void Log(Args&&... args){
 	std::ostringstream buf;
-	buf << "[INFO] ";
+	buf << "[INF] ";
     (buf << ... << args) << '\n';
     auto message = buf.str();
 
@@ -39,7 +39,7 @@ void Log(Args&&... args){
 template<typename... Args>
 void Warn_Log(Args&&... args){
 	std::ostringstream buf;
-	buf << "[WARN] ";
+	buf << "[WRN] ";
 	
     (buf << ... << args) << '\n';
     auto message = buf.str();

@@ -98,7 +98,7 @@ RenderTarget TexPool::request(int width, int height){
 
 	int maxSize = shState->render().maxTextureSize();
 	if (width > maxSize || height > maxSize){
-		crash(Exception::MKXPError, "Texture dimensions [%d, %d] exceed hardware capabilities", width, height);
+		throw Exception("Texture dimensions [", width, ", ", height, "] exceed hardware capabilities");
 	}
 
 	/* Nope, create it instead */

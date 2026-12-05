@@ -979,7 +979,7 @@ public:
 		SDL_DestroyProperties(props);
 
 		if(!renderer)
-			throw Exception(Exception::MKXPError, "Failed to create SDL renderer: %s", SDL_GetError());
+			throw Exception("Failed to create SDL renderer: ", SDL_GetError());
 
 		Log("Driver: ", SDL_GetRendererName(renderer));
 		createdRenderer = renderer;

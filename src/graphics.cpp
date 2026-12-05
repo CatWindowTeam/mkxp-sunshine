@@ -33,7 +33,6 @@
 #include "intrulist.h"
 #include "binding.h"
 #include "oneshot.h"
-#include "define.h"
 #include "sunshine.h"
 #include "signals/rubydispatcher.h"
 #include <SDL3/SDL_video.h>

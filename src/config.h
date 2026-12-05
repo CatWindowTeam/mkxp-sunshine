@@ -1,16 +1,15 @@
 #pragma once
+#include <SDL3/SDL_platform_defines.h>
+#include <SDL3/SDL_stdinc.h>
 #include <string>
 #include <vector>
-#include <SDL3/SDL_stdinc.h>
-#include "define.h"
 
 struct Config {
     bool debugMode = false;
-    bool fullscreen = false;
     bool fixedAspectRatio = true;
     bool smoothScaling = false;
 
-    #ifdef vita
+    #ifdef SDL_PLATFORM_VITA
 		resolutionOverridden = true;
 		defScreenW = 960;
 		defScreenH = 544;
@@ -48,7 +47,7 @@ struct Config {
         std::string scripts = "Data/xScripts.rxdata";
     } game;
 
-    #ifdef vita
+    #ifdef SDL_PLATFORM_VITA
     	std::string customDataPath;
     	std::string commonDataPath = "ux0:/data/Sunshine";
     	std::string gameFolder = "ux0:/data/Sunshine";

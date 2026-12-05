@@ -1,10 +1,10 @@
+#include <SDL3/SDL_platform_defines.h>
 #include "window.h"
 #include "property-binding.h"
 #include "viewportelement-binding.h"
 #include "binding-types.h"
-#include "define.h"
 
-#ifdef mkxp_android
+#ifdef SDL_PLATFORM_ANDROID
 	#include "sharedstate.h"
 	#include "input.h"
 	#include "eventthread.h"
@@ -71,7 +71,7 @@ static mrb_value windowInitialize(mrb_state *mrb, mrb_value self){
 static mrb_value windowUpdate(mrb_state *mrb, mrb_value self){
 	Window *w = getPrivateData<Window>(mrb, self, WindowType);
 	w->update();
-	#ifdef mkxp_android
+	#ifdef SDL_PLATFORM_ANDROID
 		androidHandleSelectableClick(mrb, self, w);
 	#endif
 	return mrb_nil_value();

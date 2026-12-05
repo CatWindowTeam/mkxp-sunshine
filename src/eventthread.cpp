@@ -86,7 +86,7 @@ void EventThread::process(RGSSThreadData &rtData){
 	SDL_Window *win = rtData.window;
 	const SDL_WindowID WindowID = SDL_GetWindowID(rtData.window);
 	UnidirMessage<Vec2i> &windowSizeMsg = rtData.windowSizeMsg;
-	fullscreen = conf.fullscreen;
+	fullscreen = false;
 	fps.lastFrame = SDL_GetPerformanceCounter();
 	fps.displayCounter = 0;
 	fps.acc = 0;

@@ -65,14 +65,14 @@ static mrb_value SpriteSetSmooth(mrb_state *mrb, mrb_value self){
 static mrb_value spriteWidth(mrb_state *mrb, mrb_value self){
 	Sprite *s = getPrivateData<Sprite>(mrb, self, SpriteType);
 	int value = 0;
-	GUARD_EXC( value = s->getWidth(); )
+	value = s->getWidth();
 	return mrb_fixnum_value(value);
 }
 
 static mrb_value spriteHeight(mrb_state *mrb, mrb_value self){
 	Sprite *s = getPrivateData<Sprite>(mrb, self, SpriteType);
 	int value = 0;
-	GUARD_EXC( value = s->getHeight(); )
+	value = s->getHeight();
 	return mrb_fixnum_value(value);
 }
 

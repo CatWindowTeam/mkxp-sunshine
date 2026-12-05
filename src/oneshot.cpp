@@ -4,22 +4,22 @@
 #include "bitmap.h"
 #include "font.h"
 #include "config.h"
-#include "define.h"
 #include "config.h" 
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_platform_defines.h>
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <SDL3/SDL_messagebox.h>
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_locale.h>
-#if windows
+#if SDL_PLATFORM_WINDOWS
 	#define SECURITY_WIN32
 	#include <windows.h>
 	#include <mmsystem.h>
 	#include <security.h>
 	#include <secext.h>
 	#include <shlobj.h>
-#elif unix_like
+#elif SDL_PLATFORM_UNIX
 	#include <stdlib.h>
 	#include <unistd.h>
 	#include <pwd.h>
@@ -57,7 +57,7 @@ struct OneshotPrivate{
 	~OneshotPrivate(){ SDL_DestroyMutex(winMutex); }
 };
 
-#ifdef windows
+#ifdef SDL_PLATFORM_WINDOWS
 	/* Convert WCHAR pointer to std::string */
 	static std::string w32_fromWide(const WCHAR *ustr){
 		std::string result;
@@ -114,27 +114,27 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 	SDL_free(Locale);
 
 	//OS
-	#ifdef windows
+	#ifdef SDL_PLATFORM_WINDOWS
 		p->os = "windows";
-	#elif unix_like
+	#elif SDL_PLATFORM_UNIX
 		//TODO: FIX IT
 		p->os = "linux";
-	#elif mkxp_android
+	#elif SDL_PLATFORM_ANDROID
 		#ifdef TERMUX
 			p->os = "linux";
 		#else
 			p->os = "android";
 		#endif
-	#elif haiku
+	#elif SDL_PLATFORM_HAIKU
 		p->os = "haiku";
-	#elif vita
+	#elif SDL_PLATFORM_VITA
 		p->os = "vita";
-	#elif dos
+	#elif SDL_PLATFORM_DOS
 		p->os = "dos";
 	#endif
 
 	//username
-	#ifdef windows
+	#ifdef SDL_PLATFORM_WINDOWS
 		ULONG size = 0;
 		GetUserNameEx(NameDisplay, 0, &size);
 		if (GetLastError() == ERROR_MORE_DATA){
@@ -155,10 +155,10 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 			}
 		}
 		p->journal = "_______.exe";
-	#elif dos
+	#elif SDL_PLATFORM_DOS
 		p->journal = "_______.COM";
 		p->userName = "Player";
-	#elif unix_like
+	#elif SDL_PLATFORM_UNIX
 		// Get user's name
 		struct passwd *pwd = getpwuid(getuid());
 		if (pwd){
@@ -179,11 +179,11 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 
 
 	// Get documents path
-	#ifdef mkxp_android
+	#ifdef SDL_PLATFORM_ANDROID
 		const char* path = "/sdcard/Sunshine/Documents";
-	#elif vita
+	#elif SDL_PLATFORM_VITA
 		const char* path = "ux0:/data/Sunshine";
-	#elif dos
+	#elif SDL_PLATFORM_DOS
 		const char* path = "C:\\";
 	#else
 		const char* path = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
@@ -197,7 +197,7 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 	#endif
 
 	p->docsPath = path;
-	#ifdef windows
+	#ifdef SDL_PLATFORM_WINDOWS
 		p->gamePath = std::string(path) + "\\My Games";
 	#else
 		p->gamePath = path;
@@ -205,7 +205,7 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 	Log("Game path: ", p->gamePath);
 	Log("Docs path: ", p->docsPath);
 
-	#ifdef unix_like
+	#ifdef SDL_PLATFORM_UNIX
 		char const *xdg_current_desktop = SDL_getenv("XDG_CURRENT_DESKTOP");
 		if(xdg_current_desktop == NULL){
 				desktopEnv = "nope";
@@ -335,7 +335,7 @@ bool Oneshot::msgbox(int type, const char *body, const char *title){
 	data.colorScheme = 0;
 	data.title = title;
 	data.message = body;
-	#ifdef windows
+	#ifdef SDL_PLATFORM_WINDOWS
 		DWORD sound;
 	#endif
 
@@ -345,19 +345,19 @@ bool Oneshot::msgbox(int type, const char *body, const char *title){
 	case MSG_YESNO:
 	default:
 		data.flags = SDL_MESSAGEBOX_INFORMATION;
-#ifdef windows
+#ifdef SDL_PLATFORM_WINDOWS
 		sound = SND_ALIAS_SYSTEMQUESTION;
 #endif
 		break;
 	case MSG_WARN:
 		data.flags = SDL_MESSAGEBOX_WARNING;
-#ifdef windows
+#ifdef SDL_PLATFORM_WINDOWS
 		sound = SND_ALIAS_SYSTEMEXCLAMATION;
 #endif
 		break;
 	case MSG_ERR:
 		data.flags = SDL_MESSAGEBOX_WARNING;
-#ifdef windows
+#ifdef SDL_PLATFORM_WINDOWS
 		sound = SND_ALIAS_SYSTEMASTERISK;
 #endif
 		break;
@@ -379,7 +379,7 @@ bool Oneshot::msgbox(int type, const char *body, const char *title){
 	}
 
 	// Show messagebox
-	#ifdef windows
+	#ifdef SDL_PLATFORM_WINDOWS
 		PlaySoundW(MAKEINTRESOURCEW(sound), NULL, SND_ALIAS_ID | SND_ASYNC);
 	#endif
 	int button;

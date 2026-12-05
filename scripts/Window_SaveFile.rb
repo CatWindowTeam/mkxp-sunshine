@@ -21,7 +21,7 @@ class Window_SaveFile < Window_Base
     @file_index = file_index
     @filename = "Save#{@file_index + 1}.rxdata"
     @time_stamp = CTime.at(0)
-    @file_exist = FileTest.exist?(@filename)
+    @file_exist = File.exist?(@filename)
     if @file_exist
       file = File.open(@filename, "r")
       @time_stamp = file.mtime

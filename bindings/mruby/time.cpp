@@ -1,7 +1,10 @@
+//TODO: rewrite it to SDL3 only solution
+
 #include <mruby.h>
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_time.h>
 #include <SDL3/SDL_timer.h>
+#include <SDL3/SDL_platform_defines.h>
 #include "logger.h"
 #include "binding-utils.h"
 #include <ctime>
@@ -51,7 +54,7 @@ static SDL_Time secondsToNs(mrb_state *mrb, mrb_value seconds){
 static struct tm localTime(SDL_Time ns){
 	time_t seconds = static_cast<time_t>(ns / SDL_NS_PER_SECOND);
 	struct tm result{};
-	#ifdef _WIN32
+	#ifdef SDL_PLATFORM_WINDOWS
 		localtime_s(&result, &seconds);
 	#else
 		localtime_r(&seconds, &result);

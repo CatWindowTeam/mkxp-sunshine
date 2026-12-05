@@ -25,7 +25,7 @@ bool AudioPlayback::initialize(MIX_Mixer* mixer, AudioSource* source, AudioGroup
     deinitilize();
     p_track = MIX_CreateTrack(mixer);
     if (!p_track){
-        ErrorMsg("AudioPlayback: MIX_CreateTrack failed: %s", SDL_GetError());
+        throw Exception("AudioPlayback: MIX_CreateTrack failed: ", SDL_GetError());
         return false;
     }
 

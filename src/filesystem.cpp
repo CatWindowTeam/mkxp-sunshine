@@ -22,11 +22,10 @@
 #include "filesystem.h"
 #include "font.h"
 #include "util.h"
-#include "exception.h"
 #include "sharedstate.h"
-#include "define.h"
 #include "logger.h"
 #include "meow.h"
+#include "exception.h"
 #include <physfs.h>
 #include <SDL3/SDL_stdinc.h>
 #include <tsl/robin_map.h>
@@ -39,7 +38,7 @@ struct SDLRWIoContext{
 	std::string filename;
 	SDLRWIoContext(const char *filename) : ops(SDL_IOFromFile(filename, "r")), filename(filename){
 		if(!ops)
-			throw Exception(Exception::SDLError, "Failed to open file: %s", SDL_GetError());
+			throw Exception("Failed to open file: ", SDL_GetError());
 	}
 
 	~SDLRWIoContext(){
@@ -100,7 +99,7 @@ static PHYSFS_Io *createSDLRWIo(const char *filename){
 	SDLRWIoContext *ctx;
 	try{
 		ctx = new SDLRWIoContext(filename);
-	}catch (const Exception &e){
+	}catch(const Exception &e){
 		Error_Log("Failed mounting: ", filename);
 		return 0;
 	}
@@ -461,18 +460,18 @@ void FileSystem::openRead(OpenHandler &handler, const char *filename){
 
 	if (data.physfsError){
 		Log("PhysFS error: ", data.physfsError);
-		throw Exception(Exception::PHYSFSError, "PhysFS: %s", data.physfsError);
+		throw Exception("PhysFS: ", data.physfsError);
 	}
 
 	if (data.matchCount == 0){
-		throw Exception(Exception::NoFileError, filename);
+		throw Exception("Not matches with: ", filename);
 	}
 }
 
 void FileSystem::openReadRaw(SDL_IOStream* &stream, const char *filename){
 	PHYSFS_File *handle = PHYSFS_openRead(filename);
 	if(!handle)
-		throw Exception(Exception::NoFileError, "%s", filename);
+		throw Exception("Failed to open ", filename);
 
 	initReadOps(handle, stream);
 }

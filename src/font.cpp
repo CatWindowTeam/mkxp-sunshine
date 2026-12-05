@@ -122,7 +122,7 @@ TTF_Font *SharedFontState::getFont(std::string family, unsigned int size){
 	/* Not in pool; open new handle */
 	SDL_IOStream *ops;
 	if (family.empty()){
-		crash(Exception::RGSSError, "font does not exist");
+		throw Exception("font does not exist");
 	}else{
 		/* Use 'other' path as alternative in case
 		 * we have no 'regular' styled font asset */
@@ -132,7 +132,7 @@ TTF_Font *SharedFontState::getFont(std::string family, unsigned int size){
 
 	font = TTF_OpenFontIO(ops, 1, size);
 	if (!font){
-		crash(Exception::SDLError, "%s", SDL_GetError());
+		throw Exception(SDL_GetError());
 	}
 
 	p->pool.emplace(key, font);
@@ -286,7 +286,7 @@ void Font::setSize(int value){
 
 	/* Catch illegal values (according to RMXP) */
 	if (value < 6 || value > 96)
-		crash(Exception::ArgumentError, "%s", "bad value for size");
+		throw Exception("bad value for font size");
 
 	p->size = value;
 	p->sdlFont = 0;

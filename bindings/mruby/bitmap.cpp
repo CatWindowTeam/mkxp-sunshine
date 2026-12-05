@@ -18,11 +18,11 @@ static mrb_value bitmapInitialize(mrb_state *mrb, mrb_value self){
 	if (mrb_get_argc(mrb) == 1){
 		const char *filename;
 		mrb_get_args(mrb, "z", &filename);
-		GUARD_EXC( b = new Bitmap(filename); )
+		b = new Bitmap(filename);
 	}else{
 		mrb_int width, height;
 		mrb_get_args(mrb, "ii", &width, &height);
-		GUARD_EXC( b = new Bitmap(width, height); )
+		b = new Bitmap(width, height);
 	}
 
 	setPrivateData(self, b, BitmapType);
@@ -33,21 +33,21 @@ static mrb_value bitmapInitialize(mrb_state *mrb, mrb_value self){
 static mrb_value bitmapWidth(mrb_state *mrb, mrb_value self){
 	Bitmap *b = getPrivateData<Bitmap>(mrb, self, BitmapType);
 	int value = 0;
-	GUARD_EXC( value = b->width(); )
+	value = b->width();
 	return mrb_fixnum_value(value);
 }
 
 static mrb_value bitmapHeight(mrb_state *mrb, mrb_value self){
 	Bitmap *b = getPrivateData<Bitmap>(mrb, self, BitmapType);
 	int value = 0;
-	GUARD_EXC( value = b->height(); )
+	value = b->height();
 	return mrb_fixnum_value(value);
 }
 
 static mrb_value bitmapRect(mrb_state *mrb, mrb_value self){
 	Bitmap *b = getPrivateData<Bitmap>(mrb, self, BitmapType);
 	IntRect rect;
-	GUARD_EXC( rect = b->rect(); )
+	rect = b->rect();
 	return wrapObject(mrb, new Rect(rect), RectType);
 }
 
@@ -59,7 +59,7 @@ static mrb_value bitmapBlt(mrb_state *mrb, mrb_value self){
 	mrb_get_args(mrb, "iioo|i", &x, &y, &srcObj, &srcRectObj, &opacity);
 	Bitmap *src = getPrivateData<Bitmap>(mrb, srcObj, BitmapType);
 	Rect *srcRect = getPrivateData<Rect>(mrb, srcRectObj, RectType);
-	GUARD_EXC( b->blt(x, y, *src, srcRect->toIntRect(), opacity); )
+	b->blt(x, y, *src, srcRect->toIntRect(), opacity);
 	return self;
 }
 
@@ -71,7 +71,7 @@ static mrb_value bitmapStretchBlt(mrb_state *mrb, mrb_value self){
 	Bitmap *src = getPrivateData<Bitmap>(mrb, srcObj, BitmapType);
 	Rect *destRect = getPrivateData<Rect>(mrb, destRectObj, RectType);
 	Rect *srcRect = getPrivateData<Rect>(mrb, srcRectObj, RectType);
-	GUARD_EXC( b->stretchBlt(destRect->toIntRect(), *src, srcRect->toIntRect(), opacity); )
+	b->stretchBlt(destRect->toIntRect(), *src, srcRect->toIntRect(), opacity);
 	return self;
 }
 
@@ -84,19 +84,19 @@ static mrb_value bitmapFillRect(mrb_state *mrb, mrb_value self){
 		mrb_get_args(mrb, "oo", &rectObj, &colorObj);
 		Rect *rect = getPrivateData<Rect>(mrb, rectObj, RectType);
 		Color *color = getPrivateData<Color>(mrb, colorObj, ColorType);
-		GUARD_EXC( b->fillRect(rect->toIntRect(), color->norm); )
+		b->fillRect(rect->toIntRect(), color->norm);
 	}else{
 		mrb_int x, y, width, height;
 		mrb_get_args(mrb, "iiiio", &x, &y, &width, &height, &colorObj);
 		Color *color = getPrivateData<Color>(mrb, colorObj, ColorType);
-		GUARD_EXC( b->fillRect(x, y, width, height, color->norm); )
+		b->fillRect(x, y, width, height, color->norm);
 	}
 	return self;
 }
 
 static mrb_value bitmapClear(mrb_state *mrb, mrb_value self){
 	Bitmap *b = getPrivateData<Bitmap>(mrb, self, BitmapType);
-	GUARD_EXC( b->clear(); )
+	b->clear();
 	return self;
 }
 
@@ -105,7 +105,7 @@ static mrb_value bitmapGetPixel(mrb_state *mrb, mrb_value self){
 	mrb_int x, y;
 	mrb_get_args(mrb, "ii", &x, &y);
 	Color value;
-	GUARD_EXC( value = b->getPixel(x, y); )
+	value = b->getPixel(x, y);
 	return wrapObject(mrb, new Color(value), ColorType);
 }
 
@@ -115,7 +115,7 @@ static mrb_value bitmapSetPixel(mrb_state *mrb, mrb_value self){
 	mrb_value colorObj;
 	mrb_get_args(mrb, "iio", &x, &y, &colorObj);
 	Color *color = getPrivateData<Color>(mrb, colorObj, ColorType);
-	GUARD_EXC( b->setPixel(x, y, *color); )
+	b->setPixel(x, y, *color);
 	return self;
 }
 
@@ -123,7 +123,7 @@ static mrb_value bitmapHueChange(mrb_state *mrb, mrb_value self){
 	Bitmap *b = getPrivateData<Bitmap>(mrb, self, BitmapType);
 	mrb_int hue;
 	mrb_get_args(mrb, "i", &hue);
-	GUARD_EXC( b->hueChange(hue); )
+	b->hueChange(hue);
 	return self;
 }
 
@@ -138,12 +138,12 @@ static mrb_value bitmapDrawText(mrb_state *mrb, mrb_value self){
 		mrb_get_args(mrb, "oo|i", &rectObj, &strObj, &align);
 		Rect *rect = getPrivateData<Rect>(mrb, rectObj, RectType);
 		const char *str = getStringArg(mrb, strObj);
-		GUARD_EXC( b->drawText(rect->toIntRect(), str, align); )
+		b->drawText(rect->toIntRect(), str, align);
 	}else{
 		mrb_int x, y, width, height;
 		mrb_get_args(mrb, "iiiio|i", &x, &y, &width, &height, &strObj, &align);
 		const char *str = getStringArg(mrb, strObj);
-		GUARD_EXC( b->drawText(x, y, width, height, str, align); )
+		b->drawText(x, y, width, height, str, align);
 	}
 	return self;
 }
@@ -154,7 +154,7 @@ static mrb_value bitmapTextSize(mrb_state *mrb, mrb_value self){
 	mrb_get_args(mrb, "o", &strObj);
 	const char *str = getStringArg(mrb, strObj);
 	IntRect value;
-	GUARD_EXC( value = b->textSize(str); )
+	value = b->textSize(str);
 	return wrapObject(mrb, new Rect(value), RectType);
 }
 
@@ -168,7 +168,7 @@ static mrb_value bitmapSetFont(mrb_state *mrb, mrb_value self){
 	mrb_value fontObj;
 	mrb_get_args(mrb, "o", &fontObj);
 	Font *font = getPrivateData<Font>(mrb, fontObj, FontType);
-	GUARD_EXC( b->setFont(*font); )
+	b->setFont(*font);
 	return fontObj;
 }
 
@@ -184,13 +184,13 @@ static mrb_value bitmapGradientFillRect(mrb_state *mrb, mrb_value self){
 		Rect *rect = getPrivateData<Rect>(mrb, rectObj, RectType);
 		Color *color1 = getPrivateData<Color>(mrb, color1Obj, ColorType);
 		Color *color2 = getPrivateData<Color>(mrb, color2Obj, ColorType);
-		GUARD_EXC( b->gradientFillRect(rect->toIntRect(), color1->norm, color2->norm, vertical); )
+		b->gradientFillRect(rect->toIntRect(), color1->norm, color2->norm, vertical);
 	}else if (argc == 6 || argc == 7){
 		mrb_int x, y, width, height;
 		mrb_get_args(mrb, "iiiioo|b", &x, &y, &width, &height, &color1Obj, &color2Obj, &vertical);
 		Color *color1 = getPrivateData<Color>(mrb, color1Obj, ColorType);
 		Color *color2 = getPrivateData<Color>(mrb, color2Obj, ColorType);
-		GUARD_EXC( b->gradientFillRect(x, y, width, height, color1->norm, color2->norm, vertical); )
+		b->gradientFillRect(x, y, width, height, color1->norm, color2->norm, vertical);
 	}else if (argc == 5){
 		mrb_value rectObj;
 		mrb_get_args(mrb, "ooooo", &rectObj, &color1Obj, &color2Obj, &color3Obj, &color4Obj);
@@ -199,7 +199,7 @@ static mrb_value bitmapGradientFillRect(mrb_state *mrb, mrb_value self){
 		Color *color2 = getPrivateData<Color>(mrb, color2Obj, ColorType);
 		Color *color3 = getPrivateData<Color>(mrb, color3Obj, ColorType);
 		Color *color4 = getPrivateData<Color>(mrb, color4Obj, ColorType);
-		GUARD_EXC( b->gradientFillRect(rect->toIntRect(), color1->norm, color2->norm, color3->norm, color4->norm); )
+		b->gradientFillRect(rect->toIntRect(), color1->norm, color2->norm, color3->norm, color4->norm);
 	}else{
 		mrb_int x, y, width, height;
 		mrb_get_args(mrb, "iiiioooo", &x, &y, &width, &height, &color1Obj, &color2Obj, &color3Obj, &color4Obj);
@@ -207,7 +207,7 @@ static mrb_value bitmapGradientFillRect(mrb_state *mrb, mrb_value self){
 		Color *color2 = getPrivateData<Color>(mrb, color2Obj, ColorType);
 		Color *color3 = getPrivateData<Color>(mrb, color3Obj, ColorType);
 		Color *color4 = getPrivateData<Color>(mrb, color4Obj, ColorType);
-		GUARD_EXC( b->gradientFillRect(x, y, width, height, color1->norm, color2->norm, color3->norm, color4->norm); )
+		b->gradientFillRect(x, y, width, height, color1->norm, color2->norm, color3->norm, color4->norm);
 	}
 	return self;
 }
@@ -218,11 +218,11 @@ static mrb_value bitmapClearRect(mrb_state *mrb, mrb_value self){
 		mrb_value rectObj;
 		mrb_get_args(mrb, "o", &rectObj);
 		Rect *rect = getPrivateData<Rect>(mrb, rectObj, RectType);
-		GUARD_EXC( b->clearRect(rect->toIntRect()); )
+		b->clearRect(rect->toIntRect());
 	}else{
 		mrb_int x, y, width, height;
 		mrb_get_args(mrb, "iiii", &x, &y, &width, &height);
-		GUARD_EXC( b->clearRect(x, y, width, height); )
+		b->clearRect(x, y, width, height);
 	}
 	return self;
 }
@@ -245,7 +245,7 @@ static mrb_value bitmapInitializeCopy(mrb_state *mrb, mrb_value self){
 	mrb_get_args(mrb, "o", &origObj);
 	Bitmap *orig = getPrivateData<Bitmap>(mrb, origObj, BitmapType);
 	Bitmap *b = 0;
-	GUARD_EXC( b = new Bitmap(*orig); )
+	b = new Bitmap(*orig);
 	setPrivateData(self, b, BitmapType);
 	bitmapInitProps(mrb, b, self);
 	b->setFont(orig->getFont());

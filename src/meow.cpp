@@ -10,76 +10,18 @@
 #include <SDL3/SDL_mouse.h>
 #include <SDL3/SDL_stdinc.h>
 #include "meow.h"
-#include "util.h"
-#include "exception.h"
-#include "config.h"
 #include "logger.h"
-#include "define.h"
-#include "binding.h"
 #include <physfs.h>
 #include <fstream>
 #include <string>
 #include <vector>
-#include <iostream>
-#ifdef mkxp_android
+#ifdef SDL_PLATFORM_ANDROID
 	#include <android/api-level.h>
 #endif
 
 #include "crash.png.xxd"
 
-void crash(Exception::Type type, const char *fmt, ...){
-    va_list args;
-    va_start(args, fmt);
-    SDL_vsnprintf(crash_message, sizeof(crash_message), fmt, args);
-    va_end(args);
-    show_crash_screen = true;
-    scriptBinding->terminate();
-}
-
-void set_crash_info(const char *fmt, ...){
-	char message[1024];
-
-    va_list args;
-    va_start(args, fmt);
-    SDL_vsnprintf(message, sizeof(message), fmt, args);
-    
-    size_t len = clamp(SDL_strlen(message), (size_t)0, sizeof(crash_message) - 1);
-    SDL_memset(crash_message, 0, sizeof(crash_message));
-    if(len != 0){
-    	SDL_memcpy(crash_message, message, len);
-    }else{
-    	SDL_memcpy(crash_message, "(empty error message)", 22);
-    }
-    
-    va_end(args);
-    show_crash_screen = true;
-}
-
-// Here we prepare information that we display on crash screen and write in crashdump later
-static std::vector<std::string> prepare_crash_info(){
-	std::vector<std::string> c;
-	c.reserve(7);
-	c.emplace_back("If you're sure that the problem is not with");
-	c.emplace_back("your device, nor with your modifications, nor your ham-fisted setup, please");
-	c.emplace_back("report the bug to the developers.");
-	c.emplace_back(std::string{"VERSION: "} + VERSION_STRING);
-	c.emplace_back(std::string{"MSG: "} + crash_message);
-	c.emplace_back("");
-	c.emplace_back("[LOGS]");
-	c.insert(c.end(), logs.begin(), logs.end());
-	c.reserve(5);
-	c.emplace_back("");
-	c.emplace_back(std::string{"Audio driver: "} + SDL_GetCurrentAudioDriver());
-	c.emplace_back(std::string{"Video Driver: "} + SDL_GetCurrentVideoDriver());
-	c.emplace_back(std::string{"Detected Platform: "} + SDL_GetPlatform());
-	c.emplace_back(std::string{"Last PhysFS error: "} + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
-	#ifdef mkxp_android
-		c.emplace_back(std::string{"Android API: "} + std::to_string(android_get_device_api_level()));
-	#endif
-	return c;
-}
-
-void crash_screen(SDL_Window* win){
+void crash_screen(SDL_Window* win, const char* crash_message){
 	SDL_ShowCursor();
 	// Skip Crash screen if failed initialize
 	static bool skip_crash_screen = false;
@@ -99,8 +41,28 @@ void crash_screen(SDL_Window* win){
 	static int items_count = (((w / 10) * 10) / 10);
 	static unsigned int pager_end = items_count;
 	const static char* shit = "[S - save crash info]";
-	//cd -- crashdump
-	std::vector<std::string> cd = prepare_crash_info();
+
+	//prepare crash info
+	std::vector<std::string> cd;
+	cd.reserve(7);
+	cd.emplace_back("If you're sure that the problem is not with");
+	cd.emplace_back("your device, nor with your modifications, nor your ham-fisted setup, please");
+	cd.emplace_back("report the bug to the developers.");
+	cd.emplace_back(std::string{"VERSION: "} + VERSION_STRING);
+	cd.emplace_back(std::string{"MSG: "} + crash_message);
+	cd.emplace_back("");
+	cd.emplace_back("[LOGS]");
+	cd.insert(cd.end(), logs.begin(), logs.end());
+	cd.reserve(5);
+	cd.emplace_back("");
+	cd.emplace_back(std::string{"Audio driver: "} + SDL_GetCurrentAudioDriver());
+	cd.emplace_back(std::string{"Video Driver: "} + SDL_GetCurrentVideoDriver());
+	cd.emplace_back(std::string{"Detected Platform: "} + SDL_GetPlatform());
+	cd.emplace_back(std::string{"Last PhysFS error: "} + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+	#ifdef SDL_PLATFORM_ANDROID
+		cd.emplace_back(std::string{"Android API: "} + std::to_string(android_get_device_api_level()));
+	#endif
+
 	if(!skip_crash_screen){
 		SDL_Event e;
 		bool quit = false;
@@ -165,24 +127,6 @@ void crash_screen(SDL_Window* win){
 		SDL_DestroyTexture(tex);
 		SDL_DestroyRenderer(ren);
 	}
-}
-
-void ErrorMsg(const char *fmt, ...) {
-    va_list args;
-    va_start(args, fmt);
-    SDL_vsnprintf(crash_message, sizeof(crash_message), fmt, args);
-    va_end(args);
-    Error_Log(crash_message);
-    show_crash_screen = true;
-}
-
-void ErrorMsg(Exception::Type t, const char *fmt, ...) {
-    va_list args;
-    va_start(args, fmt);
-    SDL_vsnprintf(crash_message, sizeof(crash_message), fmt, args);
-    va_end(args);
-    Error_Log(crash_message);
-    show_crash_screen = true;
 }
 
 void WarnMsg(const char *fmt, ...) {

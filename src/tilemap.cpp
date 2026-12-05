@@ -384,7 +384,7 @@ struct TilemapPrivate {
 		atlas.efTilesetH = tsH - (tsH % 32);
 		atlas.size = TileAtlas::minSize(atlas.efTilesetH, shState->render().maxTextureSize());
 		if(atlas.size.x < 0)
-			throw Exception(Exception::MKXPError, "Cannot allocate big enough texture for tileset atlas");
+			throw Exception("Cannot allocate big enough texture for tileset atlas");
 	}
 
 	void updateAutotileInfo(){

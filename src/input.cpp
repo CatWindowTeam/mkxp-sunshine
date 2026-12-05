@@ -24,8 +24,8 @@
 #include "eventthread.h"
 #include "keybindings.h"
 #include "util.h"
-#include "define.h"
 #include "graphics.h"
+#include <SDL3/SDL_platform_defines.h>
 #include <SDL3/SDL_scancode.h>
 #include <SDL3/SDL_mouse.h>
 #include <SDL3/SDL_stdinc.h>
@@ -561,7 +561,7 @@ void setBindingDescs(const std::vector<SourceDesc> &descs, const Input::ButtonCo
 	}
 
 	void initMsBindings(){
-		#ifdef mkxp_android
+		#ifdef SDL_PLATFORM_ANDROID
 			msBindings.resize(4);
 		#else
 			msBindings.resize(3);
@@ -571,7 +571,7 @@ void setBindingDescs(const std::vector<SourceDesc> &descs, const Input::ButtonCo
 		msBindings[i++] = MsBinding(SDL_BUTTON_LEFT,   Input::MouseLeft);
 		msBindings[i++] = MsBinding(SDL_BUTTON_MIDDLE, Input::MouseMiddle);
 		msBindings[i++] = MsBinding(SDL_BUTTON_RIGHT,  Input::MouseRight);
-		#ifdef mkxp_android
+		#ifdef SDL_PLATFORM_ANDROID
 			/* On Android a tap has no keyboard behind it, so a plain
 			 * left click/tap doubles as the Action button everywhere
 			 * (dialogue advance, "press any key" events, menu confirm). */

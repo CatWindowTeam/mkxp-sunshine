@@ -16,7 +16,7 @@ class Scene_Load < Scene_File
     latest_time = CTime.at(0)
     (0..99).each do |i|
       filename = make_filename(i)
-      if FileTest.exist?(filename)
+      if File.exist?(filename)
         file = File.open(filename, "r")
         if file.mtime > latest_time
           latest_time = file.mtime
@@ -32,7 +32,7 @@ class Scene_Load < Scene_File
   #--------------------------------------------------------------------------
   def on_decision(filename)
     # If file doesn't exist
-    unless FileTest.exist?(filename)
+    unless File.exist?(filename)
       # Play buzzer SE
       $game_system.se_play($data_system.buzzer_se)
       return

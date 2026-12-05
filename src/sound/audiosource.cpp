@@ -47,9 +47,8 @@ bool AudioSource::load(MIX_Mixer* mixer, const std::string& path, bool predecode
     unload();
     AudioOpenHandler handler(mixer, &p_audio, predecode);
     shState->fileSystem().openRead(handler, path.c_str());
-    if (!p_audio) {
-        ErrorMsg("Sound: failed to load %s: %s", path.c_str(), SDL_GetError());
-        return false;
+    if(!p_audio){
+        throw Exception("Sound: failed to load ", path, ": ", SDL_GetError());
     }
 
     p_path = path;

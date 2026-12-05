@@ -95,7 +95,7 @@ void oneshotBindingInit(mrb_state *mrb){
 
 	// Constants
 	mrb_define_const(mrb, module, "OS", mrb_str_new_cstr(mrb, shState->oneshot().os().c_str()));
-	#ifdef unix_like
+	#ifdef SDL_PLATFORM_UNIX
 		mrb_define_const(mrb, module, "DE", mrb_str_new_cstr(mrb, shState->oneshot().desktopEnv.c_str()));
 	#endif
 	mrb_define_const(mrb, module, "USER_NAME", mrb_str_new_cstr(mrb, shState->oneshot().userName().c_str()));

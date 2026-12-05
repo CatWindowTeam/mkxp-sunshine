@@ -93,7 +93,7 @@ void Color::serialize(char *buffer) const{
 
 Color *Color::deserialize(const char *data, int len){
 	if(len != 32)[[unlikely]]
-		crash(Exception::ArgumentError, "Color: Serialized data invalid");
+		throw Exception("Color: Serialized data invalid");
 
 	Color *c = new Color();
 	c->red   = readDouble(&data);
@@ -198,7 +198,7 @@ void Tone::serialize(char *buffer) const{
 
 Tone *Tone::deserialize(const char *data, int len){
 	if (len != 32)[[unlikely]]
-		crash(Exception::ArgumentError, "Tone: Serialized data invalid");
+		throw Exception("Tone: Serialized data invalid");
 
 	Tone *t = new Tone();
 	t->red   = readDouble(&data);
@@ -316,7 +316,7 @@ void Rect::serialize(char *buffer) const{
 
 Rect *Rect::deserialize(const char *data, int len){
 	if (len != 16)[[unlikely]]
-		crash(Exception::ArgumentError, "Rect: Serialized data invalid");
+		throw Exception("Rect: Serialized data invalid");
 
 	Rect *r = new Rect();
 	r->x      = readInt32(&data);

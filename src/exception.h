@@ -1,51 +1,18 @@
-/*
-** exception.h
-**
-** This file is part of mkxp.
-**
-** Copyright (C) 2013 Jonas Kulla <Nyocurio@gmail.com>
-**
-** mkxp is free software: you can redistribute it and/or modify
-** it under the terms of the GNU General Public License as published by
-** the Free Software Foundation, either version 2 of the License, or
-** (at your option) any later version.
-**
-** mkxp is distributed in the hope that it will be useful,
-** but WITHOUT ANY WARRANTY; without even the implied warranty of
-** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-** GNU General Public License for more details.
-**
-** You should have received a copy of the GNU General Public License
-** along with mkxp.  If not, see <http://www.gnu.org/licenses/>.
-*/
-
 #pragma once
-#include <SDL3/SDL_stdinc.h>
 #include <string>
+#include <sstream>
 
-struct Exception{
-	enum Type : Uint8{
-		RGSSError,
-		NoFileError,
-		IOError,
-		ShaderError,
-		/* Already defined by ruby */
-		TypeError,
-		ArgumentError,
-		/* New types introduced in mkxp */
-		PHYSFSError,
-		SDLError,
-		MKXPError,
-	};
+struct Exception : std::exception{
+	std::string msg;	
 
-	Type type;
-	std::string msg;
+	template<typename... Args>
+	Exception(Args&&... args) noexcept {
+		std::ostringstream buf;
+		(buf << ... << args);
+		msg = buf.str();
+	}
 
-	Exception(Type type, const char *format, ...) : type(type){
-		va_list ap;
-		va_start(ap, format);
-		msg.resize(512);
-		SDL_vsnprintf(&msg[0], msg.size(), format, ap);
-		va_end(ap);
+	const char* what() const noexcept override {
+	    return msg.c_str();
 	}
 };

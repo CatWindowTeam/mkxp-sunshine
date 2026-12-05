@@ -24,7 +24,7 @@
 #include "etc-internal.h"
 #include "sdl-util.h"
 #include "keybindings.h"
-#include "define.h"
+#include <SDL3/SDL_platform_defines.h>
 #include <SDL3/SDL_scancode.h>
 #include <SDL3/SDL_joystick.h>
 #include <SDL3/SDL_gamepad.h>
@@ -79,7 +79,7 @@ class EventThread{
 		static bool gamepadEnabled;
 		static bool allocUserEvents();
 	
-		#ifdef mkxp_android
+		#ifdef SDL_PLATFORM_ANDROID
 			/* Edge-detects a left click/tap directly off the raw mouseState,
 			 * independent of Input::update()'s once-per-frame trigger buffer
 			 * (which may not have refreshed yet at the point callers need this). */

@@ -677,7 +677,7 @@
 	public:
 		GLRenderContext(SDL_Window *window) : context(SDL_GL_CreateContext(window)){
 			if (!context)
-				throw Exception(Exception::MKXPError, "Failed to create OpenGL context");
+				throw Exception("Failed to create OpenGL context");
 	
 			try{
 				initGLFunctions();

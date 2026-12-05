@@ -1,18 +1,10 @@
-#include <mruby.h>
+#include <SDL3/SDL_platform_defines.h>
 #include <SDL3/SDL_revision.h>
+#include <mruby.h>
 #include "config.h"
 #include "sunshine.h"
 #include "sharedstate.h"
 #include "meow.h"
-#include "define.h"
-
-static mrb_value SetCrashScreenData(mrb_state *mrb, mrb_value self){
-	const char* data;
-	mrb_get_args(mrb, "z", &data);
-	SDL_snprintf(crash_message, sizeof(crash_message), "%s", data);
-	show_crash_screen = true;
-	return mrb_nil_value();
-}
 
 void SunshineBindingInit(mrb_state *mrb){
     struct RClass *m = mrb_define_module(mrb, "Sunshine");
@@ -20,16 +12,11 @@ void SunshineBindingInit(mrb_state *mrb){
 	mrb_define_const(mrb, m, "VERSION", mrb_str_new_lit(mrb, VERSION_STRING));
 	mrb_define_const(mrb, m, "RENDERER", mrb_str_new_cstr(mrb, conf.renderer.c_str()));
 	mrb_define_const(mrb, m, "RENDER_API", mrb_str_new_cstr(mrb, shState->render().apiName()));
-	mrb_define_module_function(mrb, m, "SetCrashScreenData", SetCrashScreenData, MRB_ARGS_REQ(1));
 
 	//detect unsupported platform
-	#ifdef defined(vita) || \
-			defined(psp) || \
-			defined(haiku) || \
-			defined(web) || \
-			defined(unix_like) || \
-			defined(mkxp_android) || \
-			defined(TERMUX)
+	#ifdef defined(SDL_PLATFORM_VITA) || defined(SDL_PLATFORM_HAIKU) || \
+			defined(SDL_PLATFORM_EMSCRIPTEN) || defined(SDL_PLATFORM_UNIX) || \
+			defined(SDL_PLATFORM_ANDROID) || defined(TERMUX)
 		mrb_define_const(mrb, m, "UNSUPPORTED_ENVIROMENT", mrb_true_value());
 	#else
 		mrb_define_const(mrb, m, "UNSUPPORTED_ENVIROMENT", mrb_false_value());

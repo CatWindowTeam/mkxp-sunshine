@@ -27,6 +27,7 @@
 #include <physfs.h>
 #include <SDL3/SDL_iostream.h>
 #include "SDL3/SDL_stdinc.h"
+#include "exception.h"
 #include "binding.h"
 #include "graphics.h"
 #include "meow.h"
@@ -74,7 +75,6 @@ void SignalConnectionBindingInit(mrb_state *mrb);
 void ModLoaderBindingInit(mrb_state *mrb);
 void shaderBindingInit(mrb_state *mrb);
 void TimeBindingInit(mrb_state *mrb);
-void ProfilerBindingInit(mrb_state *mrb);
 void keybindingsBindingInit(mrb_state *mrb);
 void inputBindingInit(mrb_state *mrb);
 void lightmapBindingInit(mrb_state *mrb);
@@ -144,7 +144,6 @@ static void mrbBindingInit(mrb_state *mrb){
 	ModLoaderBindingInit(mrb);
 	shaderBindingInit(mrb);
 	TimeBindingInit(mrb);
-	ProfilerBindingInit(mrb);
 	keybindingsBindingInit(mrb);
 	inputBindingInit(mrb);
 	lightmapBindingInit(mrb);
@@ -176,18 +175,19 @@ static void showException(mrb_state *mrb){
 	mrb_value backtrace = mrb_funcall(mrb, exc, "backtrace", 0);
 
 	std::string location;
-	Log(name, ": ", text);
+	Error_Log(name, ": ", text);
 	if (mrb_array_p(backtrace)){
 		for (mrb_int i = 0; i < RARRAY_LEN(backtrace); ++i){
 			mrb_value line = mrb_obj_as_string(mrb, mrb_ary_entry(backtrace, i));
 			std::string entry(RSTRING_PTR(line), RSTRING_LEN(line));
 			if (i == 0)
 				location = entry;
-			Log("\tfrom ", entry);
+
+			Error_Log("\tfrom ", entry);
 		}
 	}
 
-	ErrorMsg("%s: %s occured. %s", location.c_str(), name.c_str(), text.c_str());
+	throw Exception(location, " : ", name, " occured. ", text);
 }
 
 static void processReset(){
@@ -232,7 +232,7 @@ static std::string inflateScript(const std::string &name, const char *data, size
 
 static std::vector<ScriptEntry> decodeScriptPack(mrb_state *mrb, const std::vector<char> &pack){
 	mrb_value marshal = mrb_obj_value(mrb_module_get(mrb, "Marshal"));
-	mrb_value array = mrb_funcall(mrb, marshal, "load", 1, mrb_str_new(mrb, pack.data(), pack.size()));
+	mrb_value array = mrb_funcall(mrb, marshal, "load", 1, mrb_str_new_static(mrb, pack.data(), pack.size()));
 	if(mrb->exc){
 		showException(mrb);
 		throw std::runtime_error("Failed to read script data");
@@ -262,7 +262,10 @@ static void runScriptPack(mrb_state *mrb, const std::vector<ScriptEntry> &script
 		int arena = mrb_gc_arena_save(mrb);
 		mrb_ccontext *cxt = mrb_ccontext_new(mrb);
 		mrb_ccontext_filename(mrb, cxt, script.name.c_str());
-		mrb_load_nstring_cxt(mrb, script.code.data(), script.code.size(), cxt);
+
+		mrb_load_irep_buf_cxt(mrb, script.code.data(), script.code.size(), cxt);
+		//mrb_load_nstring_cxt(mrb, script.code.data(), script.code.size(), cxt);
+
 		mrb_ccontext_free(mrb, cxt);
 		mrb_gc_arena_restore(mrb, arena);
 		if(mrb->exc)
@@ -276,17 +279,12 @@ static void runScripts(mrb_state *mrb, mrb_ccontext *cxt){
 		throw std::runtime_error("Unable to open " + path);
 
 	std::vector<char> data = readGameFile(path);
-	bool bytecode = path.size() >= 4 && path.compare(path.size() - 4, 4, ".mrb") == 0;
 	std::vector<ScriptEntry> scripts;
-	if(!bytecode)
-		scripts = decodeScriptPack(mrb, data);
+	scripts = decodeScriptPack(mrb, data);
 
 	MRBBindingData *bindingData = getMrbData(mrb);
 	while(true){
-		if(bytecode)
-			mrb_load_irep_buf_cxt(mrb, data.data(), data.size(), cxt);
-		else
-			runScriptPack(mrb, scripts);
+		runScriptPack(mrb, scripts);
 
 		if(!isExceptionOfClass(mrb, bindingData->exc[MrbExcReset]))
 			break;
@@ -305,23 +303,18 @@ static void mrbBindingExecute() {
 	shState->setBindingData(mrb);
 
 	mrb_ccontext *cxt = mrb_ccontext_new(mrb);
-	try{
-		mrb->ud = SDL_calloc(1, sizeof(MRBBindingData));
-		if(!mrb->ud)
-			throw std::runtime_error("failed to allocate binding data");
+	mrb->ud = SDL_calloc(1, sizeof(MRBBindingData));
+	if(!mrb->ud)
+		throw Exception("failed to allocate binding data");
 
-		mrbBindingInit(mrb);
-		mrb_load_irep_buf_cxt(mrb, module_rpg_mrb, module_rpg_mrb_len, cxt);
-		if(mrb->exc){
-			showException(mrb);
-			throw std::runtime_error("failed to load RPG module bytecode");
-		}
-
-		runScripts(mrb, cxt);
-	}catch(const std::exception& e) {
-		ErrorMsg("%s", e.what());
+	mrbBindingInit(mrb);
+	mrb_load_irep_buf_cxt(mrb, module_rpg_mrb, module_rpg_mrb_len, cxt);
+	if(mrb->exc){
+		showException(mrb);
+		throw Exception("failed to load RPG module bytecode");
 	}
-
+	
+	runScripts(mrb, cxt);
 	if (mrb->ud){
 		SDL_free(mrb->ud);
 		mrb->ud = nullptr;
@@ -351,3 +344,4 @@ static void mrbBindingGC() {
 	if(mrb)
 		mrb_full_gc(mrb);
 }
+

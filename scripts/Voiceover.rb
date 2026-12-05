@@ -3,7 +3,7 @@ class Voiceover
   	@current_playback = nil
     def set(lang)
 		path = "Voiceover/#{lang}/index.txt"
-		if PhysFS.exist?(path)
+		if File.exist?(path)
 			load_voiceover(path)
 			$settings_content.enable_setting(1, 4)
 		else
@@ -18,7 +18,7 @@ class Voiceover
       file = nil
       @data = Hash.new
 
-      PhysFS.read(path).each_line do |line|
+      File.read(path).each_line do |line|
         if line.start_with?("msgid ")
           line = line[6..-1]
           msgid = Language.unescape_string(line)

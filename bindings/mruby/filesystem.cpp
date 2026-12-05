@@ -341,7 +341,7 @@ static mrb_value dirPwd(mrb_state *mrb, mrb_value self){
 	SDL_free(current);
 	if (path.size() > 1 && (path.back() == '/' || path.back() == '\\'))
 		path.pop_back();
-	return mrb_str_new(mrb, path.data(), path.size());
+	return mrb_str_new_static(mrb, path.data(), path.size());
 }
 
 void FileSystemBindingInit(mrb_state *mrb){

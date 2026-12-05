@@ -54,7 +54,7 @@ class Disposable{
 	protected:
 		void guardDisposed() const{
 			if(isDisposed())
-				ErrorMsg(Exception::RGSSError, "disposed %s", klassName());
+				throw Exception("disposed ", klassName());
 		}
 	private:
 		virtual void releaseResources() = 0;

@@ -23,12 +23,13 @@
 #include "sharedstate.h"
 #include "eventthread.h"
 #include "config.h"
-#include "define.h"
 #include "signalconnection-binding.h"
 #include "binding-types.h"
 #include "bitmap.h"
 #include "signals/rubydispatcher.h"
 #include <mruby.h>
+#include <SDL3/SDL_platform_defines.h>
+
 
 static mrb_value graphicsUpdate(mrb_state *mrb, mrb_value self){
 	shState->graphics().update();
@@ -49,7 +50,7 @@ static mrb_value graphicsTransition(mrb_state *mrb, mrb_value self){
 	const char *filename = "";
 	mrb_int vague = 40;
 	mrb_get_args(mrb, "|izi", &duration, &filename, &vague);
-	GUARD_EXC( shState->graphics().transition(duration, filename, vague); )
+	shState->graphics().transition(duration, filename, vague);
 	return mrb_nil_value();
 }
 
@@ -128,7 +129,7 @@ void bitmapInitProps(mrb_state *mrb, Bitmap *b, mrb_value self);
 
 static mrb_value graphicsSnapToBitmap(mrb_state *mrb, mrb_value self){
 	Bitmap *result = nullptr;
-	GUARD_EXC( result = shState->graphics().snapToBitmap(); )
+	result = shState->graphics().snapToBitmap();
 	mrb_value obj = wrapObject(mrb, result, BitmapType);
 	bitmapInitProps(mrb, result, obj);
 	return obj;

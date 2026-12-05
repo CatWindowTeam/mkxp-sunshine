@@ -150,7 +150,7 @@ static SDL_GPUShader *createShader(SDL_GPUDevice *device, const unsigned char *c
 
 	SDL_GPUShader *shader = SDL_CreateGPUShader(device, &info);
 	if (!shader)
-		throw Exception(Exception::MKXPError, "Failed to create GPU shader: %s", SDL_GetError());
+		throw Exception("Failed to create GPU shader: ", SDL_GetError());
 
 	return shader;
 }
@@ -1327,11 +1327,11 @@ public:
 		if (!device)
 			device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, false, 0);
 		if (!device)
-			throw Exception(Exception::MKXPError, "Failed to create GPU device: %s", SDL_GetError());
+			throw Exception("Failed to create GPU device: ", SDL_GetError());
 
 		if (!SDL_ClaimWindowForGPUDevice(device, window)){
 			SDL_DestroyGPUDevice(device);
-			throw Exception(Exception::MKXPError, "Failed to claim window for GPU device: %s", SDL_GetError());
+			throw Exception("Failed to claim window for GPU device: ", SDL_GetError());
 		}
 
 		SDL_GPUPresentMode mode = SDL_GPU_PRESENTMODE_VSYNC;

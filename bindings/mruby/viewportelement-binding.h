@@ -20,7 +20,7 @@ static mrb_value viewportElementSetViewport(mrb_state *mrb, mrb_value self){
 	if (!mrb_nil_p(viewportObj))
 		viewport = getPrivateData<Viewport>(mrb, viewportObj, ViewportType);
 
-	GUARD_EXC( ve->setViewport(viewport); )
+	ve->setViewport(viewport);
 	mrb_iv_set(mrb, self, mrb_intern_lit(mrb, "viewport"), viewportObj);
 	return viewportObj;
 }

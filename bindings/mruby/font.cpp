@@ -87,7 +87,7 @@ static mrb_value FontSetName(mrb_state *mrb, mrb_value self){
 		mrb_value propObj; \
 		mrb_get_args(mrb, "o", &propObj); \
 		PropKlass *prop = getPrivateData<PropKlass>(mrb, propObj, PropKlass##Type); \
-		GUARD_EXC( k->set##PropName(*prop); ) \
+		k->set##PropName(*prop); \
 		return propObj; \
 	}
 
@@ -95,14 +95,14 @@ static mrb_value FontSetName(mrb_state *mrb, mrb_value self){
 	static mrb_value Klass##Get##PropName(mrb_state *mrb, mrb_value self){ \
 		Klass *k = getPrivateData<Klass>(mrb, self, Klass##Type); \
 		type value = 0; \
-		GUARD_EXC( value = k->get##PropName(); ) \
+		value = k->get##PropName(); \
 		return value_fun(value); \
 	} \
 	static mrb_value Klass##Set##PropName(mrb_state *mrb, mrb_value self){ \
 		Klass *k = getPrivateData<Klass>(mrb, self, Klass##Type); \
 		arg_type value; \
 		mrb_get_args(mrb, arg_t_s, &value); \
-		GUARD_EXC( k->set##PropName(value); ) \
+		k->set##PropName(value); \
 		return value_fun(value); \
 	}
 

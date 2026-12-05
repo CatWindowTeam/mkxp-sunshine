@@ -120,7 +120,7 @@ def write_perma_flags(filename)
 end
 
 def load(filename)
-  return false if !FileTest.exist?(filename) || $debug
+  return false if !File.exist?(filename) || $debug
   File.open(filename, 'rb') do |file|
     # Read frame count for measuring play time
     Graphics.frame_count = Marshal.load(file)
@@ -189,7 +189,7 @@ end
 
 # TODO: use custom class or etc instead of game variables and game switches
 def read_perma_flags(filename)
-  return false if !FileTest.exist?(filename)
+  return false if !File.exist?(filename)
   perma_flags = nil
   perma_vars = nil
   p_name = nil
@@ -257,11 +257,11 @@ def real_load
 end
 
 def save_exists
-  FileTest.exist?(SAVE_FILE_NAME)
+  File.exist?(SAVE_FILE_NAME)
 end
 
 def fake_save_exists
-  FileTest.exist?(FAKE_SAVE_NAME)
+  File.exist?(FAKE_SAVE_NAME)
 end
 
 def quit_game_bed

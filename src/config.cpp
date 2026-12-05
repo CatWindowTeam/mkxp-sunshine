@@ -1,10 +1,10 @@
+#include <SDL3/SDL_platform_defines.h>
 #include "config.h"
-#include "define.h"
 
 // DJGPP doesn't work with CLI11 so lets just disable it
 Config conf;
 
-#ifndef dos
+#ifndef SDL_PLATFORM_DOS
 	#ifdef NDEBUG
 		#define CLI11_DISABLE_EXTRA_VALIDATORS 1
 	#endif
@@ -81,13 +81,6 @@ Config conf;
 	  		}
 	    }
 	    resolutionOverridden = defScreenW != 640 || defScreenH != 480;
-	    #ifdef STEAM
-	    	/* Override fullscreen config if Big Picture */
-	    	if(const char *env = SDL_getenv("SteamTenfoot")){
-	    		if (!SDL_strcmp(env, "1"))
-	    			fullscreen = true;
-	    	}
-	   	#endif
 	}
 #else
 	void Config::read(int argc, char* argv[]){};

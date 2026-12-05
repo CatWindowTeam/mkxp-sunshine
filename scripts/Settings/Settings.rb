@@ -30,7 +30,7 @@ module Settings
       #Settings::Legacy.load!
       Settings.reset!
 
-      if FileTest.exist?(Settings::FILE_PATH)
+      if File.exist?(Settings::FILE_PATH)
         File.open(Settings::FILE_PATH, "rb") do |f|
           settings = Marshal.load(f) rescue return
           if settings.class == Hash
