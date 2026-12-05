@@ -60,33 +60,33 @@ void main(){
 		sourceInfo.y += 0.2;
 		vec4 sourceColor = lightSourcesColors[i];
 		float dist = distance(mapPoint, sourceInfo.xy) / sourceInfo.w;
-		if (dist >= 1.0){
-			continue;
-		}
-		float shadow0 = rayMarch(mapPoint, sourceInfo.xy);
-		float shadow1 = rayMarch(mapPoint, sourceInfo.xy + vec2(0.0, lightRadius));
-		float shadow2 = rayMarch(mapPoint, sourceInfo.xy - vec2(0.0, lightRadius));
-		float shadow3 = rayMarch(mapPoint, sourceInfo.xy + vec2(lightRadius, 0.0));
-		float shadow4 = rayMarch(mapPoint, sourceInfo.xy - vec2(lightRadius, 0.0));
+		//if (dist >= 1.0){
+		//	continue;
+		//}
+		//float shadow0 = rayMarch(mapPoint, sourceInfo.xy);
+		//float shadow1 = rayMarch(mapPoint, sourceInfo.xy + vec2(0.0, lightRadius));
+		//float shadow2 = rayMarch(mapPoint, sourceInfo.xy - vec2(0.0, lightRadius));
+		//float shadow3 = rayMarch(mapPoint, sourceInfo.xy + vec2(lightRadius, 0.0));
+		//float shadow4 = rayMarch(mapPoint, sourceInfo.xy - vec2(lightRadius, 0.0));
 		//float shadow5 = rayMarch(mapPoint, sourceInfo.xy + vec2( 0.707,  0.707) * lightRadius);
 		//float shadow6 = rayMarch(mapPoint, sourceInfo.xy + vec2(-0.707,  0.707) * lightRadius);
 		//float shadow7 = rayMarch(mapPoint, sourceInfo.xy + vec2( 0.707, -0.707) * lightRadius);
 		//float shadow8 = rayMarch(mapPoint, sourceInfo.xy + vec2(-0.707, -0.707) * lightRadius);
-		float shadow = (
-			shadow0 +
-			shadow1 +
-			shadow2 +
-			shadow3 +
-			shadow4// +
-			//shadow5 +
-			//shadow6 +
-			//shadow7 +
-			//shadow8
-		) / 5.0; // / 9.0;
+		//float shadow = (
+		//	shadow0 +
+		//	shadow1 +
+		//	shadow2 +
+		//	shadow3 +
+		//	shadow4// +
+		//	//shadow5 +
+		//	//shadow6 +
+		//	//shadow7 +
+		//	//shadow8
+		//) / 5.0; // / 9.0;
 		light += sourceInfo.z / powerBase *
 				 sourceColor.rgb *
-				 pow(clamp(1.0 - dist, 0.0, 1.0), sourceColor.a * 2.0) *
-				 shadow;
+				 pow(clamp(1.0 - dist, 0.0, 1.0), sourceColor.a * 2.0)/* *
+				 shadow*/;
 	}
 
 	light += ambientLight / powerBase;
