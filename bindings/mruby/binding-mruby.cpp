@@ -36,6 +36,7 @@
 #include "filesystem.h"
 #include "logger.h"
 #include "sound/audio.h"
+#include "config.h"
 #include <string>
 #include <vector>
 #include "module_rpg.mrb.xxd"
@@ -199,17 +200,104 @@ static void processReset(){
 	shState->graphics().repaintWait(shState->rtData().rqResetFinish, false);
 }
 
-static void runScripts(mrb_state *mrb, mrb_ccontext *cxt, const std::vector<char> &scripts){
-	MRBBindingData *data = getMrbData(mrb);
-	while (true){
-		mrb_load_irep_buf_cxt(mrb, scripts.data(), scripts.size(), cxt);
-		if (!isExceptionOfClass(mrb, data->exc[MrbExcReset]))
+struct ScriptEntry{
+	std::string name;
+	std::string code;
+};
+
+static std::vector<char> readGameFile(const std::string &path){
+	PHYSFS_File *file = PHYSFS_openRead(path.c_str());
+	if(!file)
+		throw std::runtime_error("Unable to open " + path);
+
+	std::vector<char> data(PHYSFS_fileLength(file));
+	PHYSFS_sint64 readSize = PHYSFS_readBytes(file, data.data(), data.size());
+	PHYSFS_close(file);
+	if(readSize != static_cast<PHYSFS_sint64>(data.size()))
+		throw std::runtime_error("Failed to read " + path);
+	return data;
+}
+
+static std::string inflateScript(const std::string &name, const char *data, size_t length){
+	std::string out(0x1000, '\0');
+	while(true){
+		uLongf outLength = out.size();
+		int result = uncompress(reinterpret_cast<Bytef*>(&out[0]), &outLength, reinterpret_cast<const Bytef*>(data), length);
+		if(result == Z_OK){
+			out.resize(outLength);
+			return out;
+		}
+		if(result != Z_BUF_ERROR)
+			throw std::runtime_error("Error decoding script '" + name + "'");
+		out.resize(out.size() * 2);
+	}
+}
+
+static std::vector<ScriptEntry> decodeScriptPack(mrb_state *mrb, const std::vector<char> &pack){
+	mrb_value marshal = mrb_obj_value(mrb_module_get(mrb, "Marshal"));
+	mrb_value array = mrb_funcall(mrb, marshal, "load", 1, mrb_str_new(mrb, pack.data(), pack.size()));
+	if(mrb->exc){
+		showException(mrb);
+		throw std::runtime_error("Failed to read script data");
+	}
+	if(!mrb_array_p(array))
+		throw std::runtime_error("Failed to read script data");
+
+	std::vector<ScriptEntry> scripts;
+	for(mrb_int i = 0; i < RARRAY_LEN(array); ++i){
+		mrb_value script = mrb_ary_entry(array, i);
+		if(!mrb_array_p(script) || RARRAY_LEN(script) < 3)
+			continue;
+
+		mrb_value name = mrb_ary_entry(script, 1);
+		mrb_value code = mrb_ary_entry(script, 2);
+		if(!mrb_string_p(name) || !mrb_string_p(code))
+			continue;
+
+		std::string scriptName(RSTRING_PTR(name), RSTRING_LEN(name));
+		scripts.push_back({scriptName, inflateScript(scriptName, RSTRING_PTR(code), RSTRING_LEN(code))});
+	}
+	return scripts;
+}
+
+static void runScriptPack(mrb_state *mrb, const std::vector<ScriptEntry> &scripts){
+	for(const ScriptEntry &script : scripts){
+		int arena = mrb_gc_arena_save(mrb);
+		mrb_ccontext *cxt = mrb_ccontext_new(mrb);
+		mrb_ccontext_filename(mrb, cxt, script.name.c_str());
+		mrb_load_nstring_cxt(mrb, script.code.data(), script.code.size(), cxt);
+		mrb_ccontext_free(mrb, cxt);
+		mrb_gc_arena_restore(mrb, arena);
+		if(mrb->exc)
+			return;
+	}
+}
+
+static void runScripts(mrb_state *mrb, mrb_ccontext *cxt){
+	const std::string &path = conf.game.scripts;
+	if(!shState->fileSystem().exists(path.c_str()))
+		throw std::runtime_error("Unable to open " + path);
+
+	std::vector<char> data = readGameFile(path);
+	bool bytecode = path.size() >= 4 && path.compare(path.size() - 4, 4, ".mrb") == 0;
+	std::vector<ScriptEntry> scripts;
+	if(!bytecode)
+		scripts = decodeScriptPack(mrb, data);
+
+	MRBBindingData *bindingData = getMrbData(mrb);
+	while(true){
+		if(bytecode)
+			mrb_load_irep_buf_cxt(mrb, data.data(), data.size(), cxt);
+		else
+			runScriptPack(mrb, scripts);
+
+		if(!isExceptionOfClass(mrb, bindingData->exc[MrbExcReset]))
 			break;
 		mrb->exc = nullptr;
 		processReset();
 	}
 
-	if (mrb->exc && !isExceptionOfClass(mrb, data->shudownExc))
+	if(mrb->exc && !isExceptionOfClass(mrb, bindingData->shudownExc))
 		showException(mrb);
 }
 
@@ -230,19 +318,7 @@ static void mrbBindingExecute() {
 			throw std::runtime_error("failed to load RPG module bytecode");
 		}
 
-		if(!shState->fileSystem().exists("Data/Scripts.mrb"))
-			throw std::runtime_error("Unable to open Scripts.mrb");
-
-		PHYSFS_File *scriptsFile = PHYSFS_openRead("Data/Scripts.mrb");
-		NULL_CHECK(scriptsFile);
-
-		std::vector<char> scripts(PHYSFS_fileLength(scriptsFile));
-		PHYSFS_sint64 readSize = PHYSFS_readBytes(scriptsFile, scripts.data(), scripts.size());
-		PHYSFS_close(scriptsFile);
-		if(readSize != static_cast<PHYSFS_sint64>(scripts.size()))
-			throw std::runtime_error("failed to read Scripts.mrb");
-
-		runScripts(mrb, cxt, scripts);
+		runScripts(mrb, cxt);
 	}catch(const std::exception& e) {
 		ErrorMsg("%s", e.what());
 	}catch(const Exception& e) {

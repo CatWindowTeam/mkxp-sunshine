@@ -370,6 +370,8 @@
 			Log("Setting wallpaper to ", path);
 		#endif
 		char gameDir[PATH_MAX];
+		if(!getcwd(gameDir, sizeof(gameDir)))
+			gameDir[0] = '\0';
 
 		std::string gameDirStr(gameDir);
 		std::string concatPath = gameDirStr + path;
