@@ -32,19 +32,16 @@ class Bitmap;
 struct Color;
 struct Tone;
 struct Rect;
-
 struct SpritePrivate;
 
 class Sprite : public ViewportElement, public Flashable, public Disposable{
 public:
 	Sprite(Viewport *viewport = 0);
 	~Sprite();
-
 	int getWidth()  const;
 	int getHeight() const;
 	bool smooth = false;
 	void update();
- 
 	DECL_ATTR( Bitmap,          Bitmap* )
 	DECL_ATTR( SrcRect,         Rect&   )
 	DECL_ATTR( X,               float   )
@@ -74,9 +71,7 @@ public:
 	DECL_ATTR( Obscured,        bool    )
 	DECL_ATTR( Shader,          int     )
 	DECL_ATTR( PerspectiveMode, bool    )
-
 	void initDynAttribs();
-
 private:
 	SpritePrivate *p;
 	void draw();
@@ -84,6 +79,5 @@ private:
 	void defaultSpriteShaderInit(ShaderType effect);
 	void releaseResources();
 	const char *klassName() const { return "sprite"; }
-
 	ABOUT_TO_ACCESS_DISP
 };

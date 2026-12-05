@@ -29,7 +29,6 @@ namespace TileQuads{
 	
 		int fullCount = destDimension / tileDimension;
 		int partSize  = destDimension % tileDimension;
-	
 		return fullCount + (partSize ? 1 : 0);
 	}
 
@@ -77,7 +76,7 @@ namespace TileQuads{
 		FloatRect destRect(ox, oy, sourceRect.w, sourceRect.h);
 	
 		/* Full size quads */
-		for (int y = 0; y < fullCount; ++y){
+		for(int y = 0; y < fullCount; ++y){
 			Vertex *vert = &verts[y*4];
 			Quad::setTexRect(vert, _sourceRect);
 			Quad::setPosRect(vert, destRect);

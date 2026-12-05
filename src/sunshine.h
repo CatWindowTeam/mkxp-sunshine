@@ -3,6 +3,7 @@
 
 class Bitmap;
 inline std::chrono::high_resolution_clock::time_point startTime;
+inline std::chrono::duration<float> elapsedTime;
 
 class Sunshine {
 public:

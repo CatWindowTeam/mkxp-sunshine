@@ -670,18 +670,15 @@ struct TilemapPrivate {
 
 	void bindShader(){
 		IRender &render = shState->render();
-		if (tiles.animated && betterWater){ // it is advisable to check for water in some way ッ
+		if(tiles.animated && betterWater){ // it is advisable to check for water in some way ッ
 			render.useEffect(SHADER_tilemapWater);
 			if(tiles.animated)
 				render.setAniIndex(tiles.frameIdx);
 			
 			render.setOffset(viewpPos);
+			render.setTime(elapsedTime.count());
 
-			auto currentTime = std::chrono::high_resolution_clock::now();
-			std::chrono::duration<float> elapsed = currentTime - startTime;
-			render.setTime(elapsed.count());
-
-			if (shState->sunshine().noiseBitmap())
+			if(shState->sunshine().noiseBitmap())
 				render.setEffectTexture(EffectTexture::Noise, shState->sunshine().noiseBitmap()->getRenderTarget().tex);
 		}else if(tiles.animated){
 			render.useEffect(SHADER_tilemap);

@@ -35,6 +35,9 @@ set(EMBEDDED_INPUT
 	assets/gamecontrollerdb.txt
 	assets/crash.png
 	assets/noise.png
+	assets/niko1.png
+	assets/niko2.png
+	assets/niko3.png
 	assets/the_modded_machine.png
 )
 

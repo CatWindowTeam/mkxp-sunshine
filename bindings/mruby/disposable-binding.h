@@ -58,7 +58,6 @@ static mrb_value disposableDispose(mrb_state *mrb, mrb_value self){
 		return mrb_nil_value();
 
 	disposableDisposeChildren(mrb, self);
-
 	d->dispose();
 	return mrb_nil_value();
 }

@@ -346,7 +346,6 @@ static mrb_value dirPwd(mrb_state *mrb, mrb_value self){
 
 void FileSystemBindingInit(mrb_state *mrb){
 	struct RClass *file = defineDataClass(mrb, "File");
-	struct RClass *fileTest = mrb_define_module(mrb, "FileTest");
 	struct RClass *dir = mrb_define_module(mrb, "Dir");
 
 	mrb_define_method(mrb, file, "initialize", fileInitialize, MRB_ARGS_ARG(1, 1));
@@ -371,9 +370,6 @@ void FileSystemBindingInit(mrb_state *mrb){
 	mrb_define_class_method(mrb, file, "rename", fileRename, MRB_ARGS_REQ(2));
 	mrb_define_class_method(mrb, file, "chmod", fileChmod, MRB_ARGS_REQ(2));
 	mrb_define_class_method(mrb, file, "symlink", fileSymlink, MRB_ARGS_REQ(2));
-
-	mrb_define_module_function(mrb, fileTest, "exist?", fileExist, MRB_ARGS_REQ(1));
-	mrb_define_module_function(mrb, fileTest, "file?", fileIsFile, MRB_ARGS_REQ(1));
 
 	mrb_define_module_function(mrb, dir, "entries", dirEntries, MRB_ARGS_REQ(1));
 	mrb_define_module_function(mrb, dir, "mkdir", dirMkdir, MRB_ARGS_REQ(1));

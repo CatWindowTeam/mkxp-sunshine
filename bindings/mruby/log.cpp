@@ -8,23 +8,6 @@ static const char *valueToString(mrb_state *mrb, mrb_value v){
 	return RSTRING_CSTR(mrb, str);
 }
 
-static std::string callerLocation(mrb_state *mrb){
-	for (const mrb_callinfo *ci = mrb->c->ci; ci >= mrb->c->cibase; --ci){
-		if (!ci->proc || MRB_PROC_CFUNC_P(ci->proc) || !ci->pc)
-			continue;
-
-		const mrb_irep *irep = ci->proc->body.irep;
-		uint32_t offset = static_cast<uint32_t>(ci->pc - irep->iseq);
-		if (offset > 0)
-			--offset;
-
-		const char *path = mrb_debug_get_filename(mrb, irep, offset);
-		if (path)
-			return std::string(path) + ":" + std::to_string(mrb_debug_get_line(mrb, irep, offset));
-	}
-	return "?";
-}
-
 static mrb_value loggerSetLogLevel(mrb_state *mrb, mrb_value self){
 	mrb_int level;
 	mrb_get_args(mrb, "i", &level);
@@ -36,7 +19,7 @@ static mrb_value loggerDebug(mrb_state *mrb, mrb_value self){
 	mrb_value v;
 	mrb_get_args(mrb, "o", &v);
 	if (loglevel >= 4)
-		Log("[DEBUG ", callerLocation(mrb), "] ", valueToString(mrb, v));
+		Debug_Log(valueToString(mrb, v));
 	return v;
 }
 
@@ -44,7 +27,7 @@ static mrb_value loggerInfo(mrb_state *mrb, mrb_value self){
 	mrb_value v;
 	mrb_get_args(mrb, "o", &v);
 	if (loglevel >= 3)
-		Log("[INFO ", callerLocation(mrb), "] ", valueToString(mrb, v));
+		Log(valueToString(mrb, v));
 	return v;
 }
 
@@ -52,7 +35,7 @@ static mrb_value loggerWarn(mrb_state *mrb, mrb_value self){
 	mrb_value v;
 	mrb_get_args(mrb, "o", &v);
 	if (loglevel >= 2)
-		Log("[WARN ", callerLocation(mrb), "] ", valueToString(mrb, v));
+		Warn_Log(valueToString(mrb, v));
 	return v;
 }
 
@@ -60,7 +43,7 @@ static mrb_value loggerError(mrb_state *mrb, mrb_value self){
 	mrb_value v;
 	mrb_get_args(mrb, "o", &v);
 	if (loglevel >= 1)
-		Log("[ERROR ", callerLocation(mrb), "] ", valueToString(mrb, v));
+		Error_Log(valueToString(mrb, v));
 	return v;
 }
 

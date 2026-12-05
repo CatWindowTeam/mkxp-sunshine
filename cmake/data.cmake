@@ -36,7 +36,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 		LINKER:-z,start-stop-gc
 	)
 
-	if(UNSAFE_OPTIMIZATIONS)
+	if(SUNSHINE_UNSAFE_OPTIMIZATIONS)
 		check_option(COPT_UNSAFE
 		  	-fstrub=disable
 		  	-fno-hardcfr-check-exceptions
@@ -44,27 +44,29 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 		  	-fhardcfr-check-noreturn-calls=never
 		  	-fstack-check=no
 		)
-
+	
 		check_option(COPT_UNSAFE_CXX
 		  	-fvtable-verify=none
 		  	-fno-enforce-eh-specs
 		  	-fno-threadsafe-statics
 		)
+
+		if(NOT WIN32)
+			check_option(COPT_UNSAFE_CXX_UNWIND -fno-unwind-tables -fno-asynchronous-unwind-tables)
+			list(APPEND COPT_UNSAFE_CXX ${COPT_UNSAFE_CXX_UNWIND})
+		endif()
 	endif()
 else()
 	check_option(COPT_C
 		-g
 		-pipe
 		-Og
-		-fopt-info-optimized-missed=${CMAKE_BINARY_DIR}/opt.txt
 		-Wduplicated-branches
 		-Wduplicated-cond
-		-fdump-tree-optimized
-		-Wuseless-cast
 	)
 endif()
 
-if(NATIVE)
+if(SUNSHINE_NATIVE)
 	  check_option(COPT_NATIVE
 	    -march=native
 	    -mtune=native
@@ -72,10 +74,18 @@ if(NATIVE)
 	add_compile_options(${COPT_NATIVE})
 endif()
 
-if(LTO)
+if(SUNSHINE_LTO)
 	  check_option(COPT_LTO
 	    -fdevirtualize-at-ltrans
 	    -fwhole-program-vtables
 	    -fvirtual-function-elimination
 	  )
+endif()
+
+if(SUNSHINE_SANITIZERS)
+	check_option(COPT_SANITIZER
+	  -fsanitize=address
+	  -fsanitize-address-use-after-scope
+	  -fsanitize-trap=all
+	)
 endif()

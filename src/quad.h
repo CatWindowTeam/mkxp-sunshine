@@ -63,7 +63,7 @@ struct Quad{
 		IRender &render = activeRender();
 		geom = render.createGeometry(VertexTraits<Vertex>::layout);
 		render.allocGeometry(geom, sizeof(Vertex[4]), GeometryUsage::Dynamic);
-
+		
 		setColor(Vec4(1, 1, 1, 1));
 	}
 

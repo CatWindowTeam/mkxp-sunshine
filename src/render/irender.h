@@ -34,7 +34,7 @@ struct GeometryHandle{
 	Uint32 id;
 
 	explicit GeometryHandle(Uint32 id = 0) : id(id) {}
-
+	
 	bool valid() const { return id != 0; }
 	bool operator==(const GeometryHandle &o) const { return id == o.id; }
 	bool operator!=(const GeometryHandle &o) const { return id != o.id; }
@@ -98,33 +98,26 @@ public:
 	virtual void bindScreenTarget() = 0;
 	virtual void clear() = 0;
 	virtual void readPixels(const RenderTarget &target, int w, int h, void *out) = 0;
-
 	virtual void setViewport(const IntRect &rect) = 0;
 	virtual void pushViewport(const IntRect &rect) = 0;
 	virtual void popViewport() = 0;
 	virtual void refreshViewport() = 0;
-
 	virtual void pushBlend(bool enabled) = 0;
 	virtual void popBlend() = 0;
-
 	virtual void pushBlendMode(BlendType mode) = 0;
 	virtual void popBlendMode() = 0;
 	virtual void setBlendOverride(BlendOverride mode) = 0;
 	virtual void refreshBlendMode() = 0;
-
 	virtual void pushScissorTest(bool enabled) = 0;
 	virtual void popScissorTest() = 0;
-
 	virtual void pushScissorBox(const IntRect &rect) = 0;
 	virtual void saveScissorBox() = 0;
 	virtual void intersectScissorBox(const IntRect &rect) = 0;
 	virtual void popScissorBox() = 0;
 	virtual void setScissorBox(const IntRect &rect) = 0;
 	virtual const IntRect &scissorBox() = 0;
-
 	virtual void pushClearColor(const Vec4 &color) = 0;
 	virtual void popClearColor() = 0;
-
 	virtual GeometryHandle createGeometry(VertexLayout layout) = 0;
 	virtual void destroyGeometry(GeometryHandle geom) = 0;
 	virtual void allocGeometry(GeometryHandle geom, size_t bytes, GeometryUsage usage) = 0;
@@ -132,7 +125,6 @@ public:
 	virtual void uploadGeometryRange(GeometryHandle geom, size_t offset, size_t bytes, const void *data) = 0;
 	virtual void ensureQuadIndices(size_t quadCount) = 0;
 	virtual void drawQuads(GeometryHandle geom, size_t firstQuad, size_t quadCount) = 0;
-
 	virtual void useEffect(ShaderType effect) = 0;
 	virtual void useBlurPass(int pass) = 0;
 	virtual void applyViewportProj() = 0;
@@ -163,14 +155,12 @@ public:
 	virtual void setLightSources(const std::vector<LightSource> &sources) = 0;
 	virtual void setAmbient(float value) = 0;
 	virtual void setScale(float value) = 0;
-
 	virtual void beginBlit(const RenderTarget &target) = 0;
 	virtual void beginBlitScreen(const Vec2i &size) = 0;
 	virtual void blitSource(const RenderTarget &source) = 0;
 	virtual void blitRect(const IntRect &src, const Vec2i &dstPos) = 0;
 	virtual void blitRect(const IntRect &src, const IntRect &dst, bool smooth = false) = 0;
 	virtual void endBlit() = 0;
-
 	virtual void swapWindow(SDL_Window *window) = 0;
 	virtual void suspendContext(SDL_Window *window) = 0;
 	virtual void resumeContext(SDL_Window *window) = 0;

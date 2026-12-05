@@ -68,12 +68,9 @@ inline void raiseMrbExc(mrb_state *mrb, const Exception &exc){
     MrbExcRGSS,
     MrbExcENOENT,
     MrbExcIO,
-    MrbExcMKXP,
     MrbExcType,
     MrbExcArgument,
-    MrbExcPHYSFS,
-    MrbExcSDL,
-    MrbExcMKXP
+    MrbExcEngine
   };
   mrb_raise(mrb, getMrbData(mrb)->exc[map[exc.type]], exc.msg.c_str());
 }

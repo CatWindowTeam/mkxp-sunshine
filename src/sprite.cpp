@@ -33,7 +33,6 @@
 #include <math.h>
 #include <SDL3/SDL_rect.h>
 #include <chrono>
-
 #ifndef M_PI
 	#define M_PI 3.14159265358979323846
 #endif
@@ -135,11 +134,12 @@ struct SpritePrivate{
 		rect.w = clamp<int>(rect.w, 0, bmSize.x-rect.x);
 		rect.h = clamp<int>(rect.h, 0, bmSize.y-rect.y);
 
-		quad.setTexRect(mirrorX ? rect.wFlipped() : rect);
-		quad.setTexRect(mirrorY ? rect.hFlipped() : rect);
+		if(mirrorX) rect = rect.wFlipped();
+		if(mirrorY) rect = rect.hFlipped();
+		quad.setTexRect(rect);
+
 		quad.setPosRect(FloatRect(0, 0, rect.w, rect.h));
 		recomputeBushDepth();
-
 		wave.dirty = true;
 	}
 
@@ -298,7 +298,6 @@ DEF_ATTR_RD_SIMPLE(Sprite, WaveAmp,      int,     p->wave.amp)
 DEF_ATTR_RD_SIMPLE(Sprite, WaveLength,   int,     p->wave.length)
 DEF_ATTR_RD_SIMPLE(Sprite, WaveSpeed,    int,     p->wave.speed)
 DEF_ATTR_RD_SIMPLE(Sprite, WavePhase,    float,   p->wave.phase)
-// 3D shit
 DEF_ATTR_RD_SIMPLE(Sprite, PerspectiveMode, bool,  p->trans.getPerspectiveMode())
 
 DEF_ATTR_SIMPLE(Sprite, BushOpacity,  int,        p->bushOpacity)
@@ -556,16 +555,15 @@ void Sprite::draw(){
 			break;
 		}
 	}
-	auto currentTime = std::chrono::high_resolution_clock::now();
-	std::chrono::duration<float> elapsed = currentTime - startTime;
-	render.setTime(elapsed.count());
+	
+	render.setTime(elapsedTime.count());
 	render.applyViewportProj();
 	if(p->trans.getPerspectiveMode())
 		render.applyPerspectiveProj();
 
 	render.pushBlendMode(p->blendType);
 	p->bitmap->bindTex();
-	if (smooth)
+	if(smooth)
 		render.setTextureSmooth(p->bitmap->getRenderTarget().tex, true);
 
 	if (p->wave.active)
@@ -574,7 +572,7 @@ void Sprite::draw(){
 		p->quad.draw();
 
 	render.popBlendMode();
-	if (smooth)
+	if(smooth)
 		render.setTextureSmooth(p->bitmap->getRenderTarget().tex, false);
 }
 

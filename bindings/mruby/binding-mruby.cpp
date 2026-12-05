@@ -19,6 +19,8 @@
 ** along with mkxp.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <string>
+#include <vector>
 #include <exception>
 #include <mruby.h>
 #include <zlib.h>
@@ -37,8 +39,6 @@
 #include "logger.h"
 #include "sound/audio.h"
 #include "config.h"
-#include <string>
-#include <vector>
 #include "module_rpg.mrb.xxd"
 
 static void mrbBindingExecute();
@@ -54,7 +54,6 @@ ScriptBinding scriptBindingImpl = {
 };
 
 ScriptBinding *scriptBinding = &scriptBindingImpl;
-
 void exceptions_binding(mrb_state *mrb);
 void SunshineBindingInit(mrb_state *mrb);
 void nikoBindingInit(mrb_state *mrb);
@@ -72,7 +71,6 @@ void audioBindingInit(mrb_state *mrb);
 void MarshalBindingInit(mrb_state *mrb);
 void LoggerInit(mrb_state *mrb);
 void SignalConnectionBindingInit(mrb_state *mrb);
-void PhysFS_binding_init(mrb_state *mrb);
 void ModLoaderBindingInit(mrb_state *mrb);
 void shaderBindingInit(mrb_state *mrb);
 void TimeBindingInit(mrb_state *mrb);
@@ -143,7 +141,6 @@ static void mrbBindingInit(mrb_state *mrb){
 	MarshalBindingInit(mrb);
 	LoggerInit(mrb);
 	SignalConnectionBindingInit(mrb);
-	PhysFS_binding_init(mrb);
 	ModLoaderBindingInit(mrb);
 	shaderBindingInit(mrb);
 	TimeBindingInit(mrb);
@@ -323,8 +320,6 @@ static void mrbBindingExecute() {
 		runScripts(mrb, cxt);
 	}catch(const std::exception& e) {
 		ErrorMsg("%s", e.what());
-	}catch(const Exception& e) {
-		ErrorMsg("%s", e.msg.c_str());
 	}
 
 	if (mrb->ud){

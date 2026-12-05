@@ -22,8 +22,7 @@
 #include "scene.h"
 #include "sharedstate.h"
 
-Scene::Scene() {}
-
+Scene::Scene(){}
 Scene::~Scene(){
 	/* Ensure elements don't unlink from a destructed Scene */
 	IntruListLink<SceneElement> *iter;

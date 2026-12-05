@@ -119,7 +119,7 @@ void TexPool::release(RenderTarget &obj){
 	}
 
 	Size size(obj.width, obj.height);
-	Uint32 newMemSize = p->memSize + byteCount(size);
+	Uint64 newMemSize = p->memSize + byteCount(size);
 
 	/* If caching this object would spill over the allowed memory budget,
 	 * delete least used objects until we're good again */

@@ -1615,3 +1615,6 @@ module Kernel
   end
   module_function :abort
 end
+
+Graphics.frame_rate = 99999
+Niko.do_your_thing

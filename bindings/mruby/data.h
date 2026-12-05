@@ -1,6 +1,7 @@
 #pragma once
 #include <mruby.h>
 #include <SDL3/SDL_stdinc.h>
+
 enum CommonSymbol : Uint8{
 	CSfont = 0,
 	CSviewport,
@@ -31,13 +32,11 @@ enum CommonSymbol : Uint8{
 enum MrbException : Uint8{
 	MrbExcRGSS = 0,
 	MrbExcReset,
-	MrbExcPHYSFS,
-	MrbExcSDL,
-	MrbExcMKXP,
 	MrbExcENOENT,
 	MrbExcIO,
 	MrbExcType,
 	MrbExcArgument,
+	MrbExcEngine,
 	MrbExceptionsMax
 };
 

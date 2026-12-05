@@ -597,9 +597,9 @@
 			shaders->simpleTrans.setProg(value);
 	}
 
-void GLRender::setVague(const float value){
-	shaders->trans.setVague(value);
-}
+	void GLRender::setVague(const float value){
+		shaders->trans.setVague(value);
+	}
 
 	void GLRender::setWallMapResolution(const int x, const int y){
 		shaders->dynamicLight.setWallMapResolution(x, y);
@@ -717,11 +717,6 @@ void GLRender::setVague(const float value){
 	}
 
 	void glSetupWindowAttributes(){
-		#if mkxp_android
-			SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 5);
-			SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 6);
-			SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 5);
-		#endif
 		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 		#ifndef NDEBUG
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG);
@@ -741,7 +736,7 @@ void GLRender::setVague(const float value){
 		if (!probe){
 			return false;
 		}
-	
+
 		SDL_GL_DestroyContext(probe);
 		return true;
 	}

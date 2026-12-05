@@ -23,7 +23,7 @@ const static std::size_t N = 46;
 static int renderer_thread(void* data){
 	SDL_Window* win = static_cast<SDL_Window*>(data);
 	SDL_Renderer* ren = SDL_CreateRenderer(win, NULL);
-	SDL_Surface* crash_img = IMG_Load_IO(SDL_IOFromConstMem(assets_the_modded_machine_png, assets_the_modded_machine_png_len), true);
+	SDL_Surface* crash_img = IMG_LoadPNG_IO(SDL_IOFromConstMem(assets_the_modded_machine_png, assets_the_modded_machine_png_len));
 	SDL_Texture* tex = SDL_CreateTextureFromSurface(ren, crash_img);
 	SDL_DestroySurface(crash_img);
 

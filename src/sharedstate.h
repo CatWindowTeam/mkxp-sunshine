@@ -115,7 +115,6 @@ struct SharedState{
 	 * on initialization error */
 	static void initInstance(RGSSThreadData *threadData);
 	static void finiInstance();
-
 private:
 	SharedState(RGSSThreadData *threadData);
 	~SharedState();

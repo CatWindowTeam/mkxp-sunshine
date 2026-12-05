@@ -31,7 +31,6 @@
 #include "etc-internal.h"
 #include "sunshine.h"
 #include "signals/signal.h"
-#include <chrono>
 
 static float fwrap(float value, float range){
 	float res = SDL_fmod(value, range);
@@ -41,7 +40,6 @@ static float fwrap(float value, float range){
 struct PlanePrivate{
 	Bitmap *bitmap;
 	Rect *srcRect;
-
 	NormValue opacity;
 	BlendType blendType;
 	Color *color;
@@ -299,9 +297,7 @@ void Plane::draw(){
 		}
 	}
 	
-	auto currentTime = std::chrono::high_resolution_clock::now();
-	std::chrono::duration<float> elapsed = currentTime - startTime;
-	render.setTime(elapsed.count());
+	render.setTime(elapsedTime.count());
 	render.setTranslation(Vec2i());
 	render.pushBlendMode(p->blendType);
 
