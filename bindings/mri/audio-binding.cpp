@@ -66,7 +66,7 @@ static VALUE rb_audio_stopGroupSounds(int argc, VALUE *argv, VALUE self){
 	int groupId;
 	double fadeOutTime = 0.0f;
 	rb_get_args(argc, argv, "i|f", &groupId, &fadeOutTime);
-	shState->audio().setGroupVolume(groupId, fadeOutTime);
+	shState->audio().stopSoundsInGroup(groupId, fadeOutTime);
 	return Qnil;
 }
 

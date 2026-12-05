@@ -87,7 +87,7 @@ static mrb_value rb_audio_stopGroupSounds(mrb_state *mrb, mrb_value self){
 	mrb_int groupId;
 	double fadeOutTime = 0.0f;
 	mrb_get_args(mrb, "i|f", &groupId, &fadeOutTime);
-	shState->audio().setGroupVolume(groupId, fadeOutTime);
+	shState->audio().stopSoundsInGroup(groupId, fadeOutTime);
 	return mrb_nil_value();
 }
 

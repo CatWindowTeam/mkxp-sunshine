@@ -1604,3 +1604,14 @@ module Kernel
   end
   module_function :caller
 end
+
+class SystemExit < Exception
+end
+
+module Kernel
+  def abort(message = nil)
+    puts message if message
+    raise SystemExit, message || 'exit'
+  end
+  module_function :abort
+end

@@ -297,7 +297,9 @@ static void runScripts(mrb_state *mrb, mrb_ccontext *cxt){
 		processReset();
 	}
 
-	if(mrb->exc && !isExceptionOfClass(mrb, bindingData->shudownExc))
+	if(isExceptionOfClass(mrb, bindingData->shudownExc) || isExceptionOfClass(mrb, mrb_class_get(mrb, "SystemExit")))
+		mrb->exc = nullptr;
+	if(mrb->exc)
 		showException(mrb);
 }
 

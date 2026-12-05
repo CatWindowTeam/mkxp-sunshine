@@ -62,7 +62,6 @@ static mrb_value oneshotExiting(mrb_state *mrb, mrb_value self){
 static mrb_value oneshotShake(mrb_state *mrb, mrb_value self){
 	int absx, absy;
 	SDL_GetWindowPosition(shState->rtData().window, &absx, &absy);
-	int state;
 	SDL_srand(time(NULL));
 	for (int i = 0; i < 60; ++i) {
 		int max = 60 - i;

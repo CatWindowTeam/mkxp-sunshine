@@ -1,6 +1,7 @@
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_filesystem.h>
+#include <SDL3/SDL_timer.h>
 #include <mruby.h>
 #include <physfs.h>
 #include <filesystem>
@@ -9,7 +10,10 @@
 
 struct FileHandle{
 	SDL_IOStream *ops;
+	std::string path;
 };
+
+mrb_value timeFromSDL(mrb_state *mrb, SDL_Time ns);
 
 static void fileHandleFree(mrb_state *mrb, void *ptr){
 	FileHandle *handle = static_cast<FileHandle*>(ptr);
@@ -89,6 +93,7 @@ static mrb_value fileInitialize(mrb_state *mrb, mrb_value self){
 
 	FileHandle *handle = new FileHandle{ nullptr };
 	setPrivateData(self, handle, FileType);
+	handle->path = path;
 	handle->ops = SDL_IOFromFile(path, mode);
 	if (!handle->ops){
 		if (mode[0] == 'r' && !pathExists(path))
@@ -172,6 +177,29 @@ static mrb_value fileClose(mrb_state *mrb, mrb_value self){
 
 static mrb_value fileClosed(mrb_state *mrb, mrb_value self){
 	return mrb_bool_value(!getPrivateData<FileHandle>(mrb, self, FileType)->ops);
+}
+
+static mrb_value modifyTime(mrb_state *mrb, const char *path){
+	SDL_PathInfo info;
+	if (SDL_GetPathInfo(path, &info))
+		return timeFromSDL(mrb, info.modify_time);
+
+	PHYSFS_Stat stat;
+	if (PHYSFS_stat(path, &stat))
+		return timeFromSDL(mrb, SDL_SECONDS_TO_NS(stat.modtime));
+
+	raiseNoEntry(mrb, path);
+	return mrb_nil_value();
+}
+
+static mrb_value fileMtime(mrb_state *mrb, mrb_value self){
+	return modifyTime(mrb, getPrivateData<FileHandle>(mrb, self, FileType)->path.c_str());
+}
+
+static mrb_value fileClassMtime(mrb_state *mrb, mrb_value self){
+	const char *path;
+	mrb_get_args(mrb, "z", &path);
+	return modifyTime(mrb, path);
 }
 
 static mrb_value fileClassRead(mrb_state *mrb, mrb_value self){
@@ -330,6 +358,8 @@ void FileSystemBindingInit(mrb_state *mrb){
 	mrb_define_method(mrb, file, "seek", fileSeek, MRB_ARGS_ARG(1, 1));
 	mrb_define_method(mrb, file, "close", fileClose, MRB_ARGS_NONE());
 	mrb_define_method(mrb, file, "closed?", fileClosed, MRB_ARGS_NONE());
+	mrb_define_method(mrb, file, "mtime", fileMtime, MRB_ARGS_NONE());
+	mrb_define_class_method(mrb, file, "mtime", fileClassMtime, MRB_ARGS_REQ(1));
 
 	mrb_define_class_method(mrb, file, "read", fileClassRead, MRB_ARGS_REQ(1));
 	mrb_define_class_method(mrb, file, "write", fileClassWrite, MRB_ARGS_REQ(2));
