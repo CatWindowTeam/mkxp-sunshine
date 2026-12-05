@@ -736,7 +736,7 @@
 		if (!probe){
 			return false;
 		}
-	
+
 		SDL_GL_DestroyContext(probe);
 		return true;
 	}

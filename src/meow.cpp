@@ -58,6 +58,7 @@ void set_crash_info(const char *fmt, ...){
 // Here we prepare information that we display on crash screen and write in crashdump later
 static std::vector<std::string> prepare_crash_info(){
 	std::vector<std::string> c;
+	c.reserve(7);
 	c.emplace_back("If you're sure that the problem is not with");
 	c.emplace_back("your device, nor with your modifications, nor your ham-fisted setup, please");
 	c.emplace_back("report the bug to the developers.");
@@ -66,6 +67,7 @@ static std::vector<std::string> prepare_crash_info(){
 	c.emplace_back("");
 	c.emplace_back("[LOGS]");
 	c.insert(c.end(), logs.begin(), logs.end());
+	c.reserve(5);
 	c.emplace_back("");
 	c.emplace_back(std::string{"Audio driver: "} + SDL_GetCurrentAudioDriver());
 	c.emplace_back(std::string{"Video Driver: "} + SDL_GetCurrentVideoDriver());
@@ -83,8 +85,11 @@ void crash_screen(SDL_Window* win){
 	static bool skip_crash_screen = false;
 	//creating render, yes i deleted checks
 	SDL_Renderer* ren = SDL_CreateRenderer(win, NULL);
+	NULL_CHECK(ren);
 	SDL_Surface* crash_img = IMG_Load_IO(SDL_IOFromConstMem(assets_crash_png, assets_crash_png_len), true);
+	NULL_CHECK(crash_img);
 	SDL_Texture* tex = SDL_CreateTextureFromSurface(ren, crash_img);
+	NULL_CHECK(tex);
 	SDL_DestroySurface(crash_img);
 
 	static int w = 0;

@@ -53,7 +53,7 @@ class Disposable{
 		Signal<void()> wasDisposed;
 	protected:
 		void guardDisposed() const{
-			if (isDisposed())
+			if(isDisposed())
 				ErrorMsg(Exception::RGSSError, "disposed %s", klassName());
 		}
 	private:

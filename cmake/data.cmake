@@ -44,12 +44,17 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 		  	-fhardcfr-check-noreturn-calls=never
 		  	-fstack-check=no
 		)
-
+	
 		check_option(COPT_UNSAFE_CXX
 		  	-fvtable-verify=none
 		  	-fno-enforce-eh-specs
 		  	-fno-threadsafe-statics
 		)
+
+		if(NOT WIN32)
+			check_option(COPT_UNSAFE_CXX_UNWIND -fno-unwind-tables -fno-asynchronous-unwind-tables)
+			list(APPEND COPT_UNSAFE_CXX ${COPT_UNSAFE_CXX_UNWIND})
+		endif()
 	endif()
 else()
 	check_option(COPT_C
@@ -58,11 +63,10 @@ else()
 		-Og
 		-Wduplicated-branches
 		-Wduplicated-cond
-		-Wuseless-cast
 	)
 endif()
 
-if(NATIVE)
+if(SUNSHINE_NATIVE)
 	  check_option(COPT_NATIVE
 	    -march=native
 	    -mtune=native
@@ -76,4 +80,12 @@ if(SUNSHINE_LTO)
 	    -fwhole-program-vtables
 	    -fvirtual-function-elimination
 	  )
+endif()
+
+if(SUNSHINE_SANITIZERS)
+	check_option(COPT_SANITIZER
+	  -fsanitize=address
+	  -fsanitize-address-use-after-scope
+	  -fsanitize-trap=all
+	)
 endif()

@@ -13,6 +13,7 @@ target_compile_options(sigc-3.0 PRIVATE "${OPTIONS_NATIVE}"
 	"${COPT_C}" "-Wno-template-body"
 	"${COPT_UNSAFE}" "${COPT_LTO}" "${COPT_CXX}"
 	"${COPT_UNSAFE_CXX}" "${COPT_NATIVE}"
+	"${COPT_SANITIZER}"
 )
 
 set(targets 
@@ -39,7 +40,7 @@ foreach(t IN LISTS targets)
     if(TARGET "${t}")
         message(STATUS "Configuring ${t}")
         target_compile_options(${t} PRIVATE "${COPT_NATIVE}" "${COPT_UNSAFE}"
-            								"${COPT_LTO}" "${COPT_C}"
+            								"${COPT_LTO}" "${COPT_C}" "${COPT_SANITIZER}"
             								"$<$<COMPILE_LANGUAGE:CXX>:${COPT_CXX}>"
             								"$<$<COMPILE_LANGUAGE:CXX>:${COPT_UNSAFE_CXX}>")
 		if(SUNSHINE_LTO)

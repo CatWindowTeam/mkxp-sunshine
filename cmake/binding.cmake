@@ -1,5 +1,12 @@
 if(SUNSHINE_BINDING STREQUAL "mruby")
 	add_library(mruby STATIC "${CMAKE_CURRENT_SOURCE_DIR}/external/mruby/mruby.c")
+	set_property(TARGET mruby PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+	target_compile_options(mruby PRIVATE "${OPTIONS_NATIVE}"
+		"${COPT_C}"
+		"${COPT_UNSAFE}" "${COPT_LTO}" "${COPT_CXX}"
+		"${COPT_UNSAFE_CXX}" "${COPT_NATIVE}"
+		"${COPT_SANITIZER}"
+	)
 	target_compile_definitions(mruby PUBLIC MRB_USE_DEBUG_HOOK)
 	set(BINDING_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/external/mruby")
 	set(BINDING_LIBRARY mruby)

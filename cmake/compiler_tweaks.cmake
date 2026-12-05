@@ -3,5 +3,6 @@ target_compile_options(${APP_TARGET} PRIVATE
 	${COPT_UNSAFE}
 	${COPT_UNSAFE_CXX}
 	${COPT_NATIVE} ${COPT_LTO}
+	${COPT_SANITIZER}
 )
 target_link_options(${APP_TARGET} PRIVATE ${LOPT_BASE})

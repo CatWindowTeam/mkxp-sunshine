@@ -563,7 +563,7 @@ void Sprite::draw(){
 
 	render.pushBlendMode(p->blendType);
 	p->bitmap->bindTex();
-	if (smooth)
+	if(smooth)
 		render.setTextureSmooth(p->bitmap->getRenderTarget().tex, true);
 
 	if (p->wave.active)
@@ -572,7 +572,7 @@ void Sprite::draw(){
 		p->quad.draw();
 
 	render.popBlendMode();
-	if (smooth)
+	if(smooth)
 		render.setTextureSmooth(p->bitmap->getRenderTarget().tex, false);
 }
 
