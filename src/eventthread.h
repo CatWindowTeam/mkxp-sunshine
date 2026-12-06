@@ -200,9 +200,6 @@ struct RGSSThreadData{
 	 * that it received the request and isn't stuck */
 	AtomicFlag rqTermAck;
 	/* Set when F12 is pressed */
-	AtomicFlag rqReset;
-	/* Set when F12 is released */
-	AtomicFlag rqResetFinish;
 	/* True if we're currently exiting */
 	AtomicFlag exiting;
 	/* True if exiting is allowed */

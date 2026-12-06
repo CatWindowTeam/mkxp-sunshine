@@ -44,13 +44,11 @@
 
 static void mrbBindingExecute();
 static void mrbBindingTerminate();
-static void mrbBindingReset();
 static void mrbBindingGC();
 
 ScriptBinding scriptBindingImpl = {
     mrbBindingExecute,
     mrbBindingTerminate,
-    mrbBindingReset,
     mrbBindingGC
 };
 
@@ -87,25 +85,6 @@ void tableBindingInit(mrb_state *mrb);
 void etcBindingInit(mrb_state *mrb);
 void fontBindingInit(mrb_state *mrb);
 void bitmapBindingInit(mrb_state *mrb);
-
-const char* stringify_object(mrb_state *mrb, mrb_value *obj) {
-	if (mrb_string_p(*obj))
-		return mrb_string_value_cstr(mrb, obj);
-
-	auto sym = mrb_intern_lit(mrb, "to_s");
-	if (mrb_respond_to(mrb, *obj, sym)) {
-		auto val = mrb_funcall(mrb, *obj, "to_s", 0);
-		if(mrb->exc) {
-			mrb_clear_error(mrb);
-			return nullptr;
-		}
-
-		if (mrb_string_p(*obj))
-			return mrb_string_value_cstr(mrb, &val);
-	}
-
-	return nullptr;
-}
 
 static void initCommonSymbols(mrb_state *mrb){
 	static const char *names[CommonSymbolsMax] = {
@@ -155,12 +134,6 @@ static void mrbBindingInit(mrb_state *mrb){
 	mrb_gc_arena_restore(mrb, arena);
 }
 
-static const char *mrbValueString(mrb_value value){
-	return mrb_string_p(value) ? RSTRING_PTR(value) : 0;
-}
-
-static void checkException(mrb_state *mrb) {}
-
 static bool isExceptionOfClass(mrb_state *mrb, struct RClass *klass){
 	return mrb->exc && mrb_obj_is_kind_of(mrb, mrb_obj_value(mrb->exc), klass);
 }
@@ -188,13 +161,6 @@ static void showException(mrb_state *mrb){
 	}
 
 	throw Exception(location, " : ", name, " occured. ", text);
-}
-
-static void processReset(){
-	shState->graphics().reset();
-	shState->audio().reset();
-	shState->rtData().rqReset.clear();
-	shState->graphics().repaintWait(shState->rtData().rqResetFinish, false);
 }
 
 struct ScriptEntry{
@@ -278,17 +244,9 @@ static void runScripts(mrb_state *mrb, mrb_ccontext *cxt){
 	std::vector<char> data = readGameFile(path);
 	std::vector<ScriptEntry> scripts;
 	scripts = decodeScriptPack(mrb, data);
-
 	MRBBindingData *bindingData = getMrbData(mrb);
-	while(true){
-		runScriptPack(mrb, scripts);
-		
-		if(!isExceptionOfClass(mrb, bindingData->exc[MrbExcReset]))
-			break;
-		mrb->exc = nullptr;
-		processReset();
-	}
 
+	runScriptPack(mrb, scripts);
 	if(isExceptionOfClass(mrb, bindingData->shudownExc) || isExceptionOfClass(mrb, mrb_class_get(mrb, "SystemExit")))
 		mrb->exc = nullptr;
 	if(mrb->exc)
@@ -330,15 +288,8 @@ static void mrbBindingTerminate() {
 		mrb_raise(mrb, ((MRBBindingData*)mrb->ud)->shudownExc, "termination requested");
 }
 
-static void mrbBindingReset(){
-	mrb_state* mrb = static_cast<mrb_state*>(shState->bindingData());
-	if(mrb)
-		mrb_raise(mrb, getMrbData(mrb)->exc[MrbExcReset], "reset requested");
-}
-
 static void mrbBindingGC() {
 	mrb_state* mrb = static_cast<mrb_state*>(shState->bindingData());
 	if(mrb)
 		mrb_full_gc(mrb);
 }
-

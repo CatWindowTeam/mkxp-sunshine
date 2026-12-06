@@ -121,7 +121,6 @@ void EventThread::process(RGSSThreadData &rtData){
 
 	char buffer[128];
 	char pendingTitle[128];
-	bool resetting = false;
 	int winW, winH;
 	int i;
 	int id;
@@ -276,16 +275,8 @@ void EventThread::process(RGSSThreadData &rtData){
 						SDL_SetWindowTitle(win, conf.windowTitle);
 					}
 					break;
-				}else if(event.key.scancode == SDL_SCANCODE_F12){
-					if (!conf.debugMode)
-						break;
-					if (resetting)
-						break;
-					resetting = true;
-					rtData.rqResetFinish.clear();
-					rtData.rqReset.set();
-					break;
 				}
+				
 				if (rtData.acceptingTextInput) {
 					if (event.key.key == SDLK_BACKSPACE && rtData.inputText.length() > 0){
 						rtData.inputText.pop_back();
@@ -297,13 +288,6 @@ void EventThread::process(RGSSThreadData &rtData){
 				keyStates[event.key.scancode] = true;
 				break;
 			case SDL_EVENT_KEY_UP :
-				if (event.key.scancode == SDL_SCANCODE_F12){
-					if (!conf.debugMode)
-						break;
-					resetting = false;
-					rtData.rqResetFinish.set();
-					break;
-				}
 				keyStates[event.key.scancode] = false;
 				break;
 			case SDL_EVENT_GAMEPAD_ADDED:

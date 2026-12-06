@@ -69,7 +69,7 @@ public:
 	/* Repaint screen with static image until exitCond
 	 * is set. Observes reset flag on top of shutdown
 	 * if "checkReset" */
-	void repaintWait(const AtomicFlag &exitCond, bool checkReset = true);
+	void repaintWait(const AtomicFlag &exitCond);
 	TexHandle obscuredTex() const;
 private:
 	Graphics(RGSSThreadData *data, IRender &render);

@@ -246,14 +246,6 @@ void SharedState::checkShutdown(){
 	scriptBinding->terminate();
 }
 
-void SharedState::checkReset(){
-	if (!p->rtData.rqReset)
-		return;
-
-	p->rtData.rqReset.clear();
-	scriptBinding->reset();
-}
-
 Font &SharedState::defaultFont() const{
 	return *p->defaultFont;
 }

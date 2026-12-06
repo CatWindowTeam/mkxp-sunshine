@@ -448,7 +448,6 @@ struct GraphicsPrivate{
 
 	void checkShutDownReset(){
 		shState->checkShutdown();
-		shState->checkReset();
 	}
 
 	void shutdown(){
@@ -610,11 +609,6 @@ void Graphics::transition(unsigned int duration, const char *filename, int vague
 			p->render.popBlend();
 			delete transMap;
 			p->shutdown();
-			return;
-		}if (p->threadData->rqReset){
-			p->render.popBlend();
-			delete transMap;
-			scriptBinding->reset();
 			return;
 		}
 
@@ -840,7 +834,7 @@ bool Graphics::getSmooth() const{
 	return conf.smoothScaling;
 }
 
-void Graphics::repaintWait(const AtomicFlag &exitCond, bool checkReset){
+void Graphics::repaintWait(const AtomicFlag &exitCond){
 	if (exitCond)
 		return;
 
@@ -850,8 +844,6 @@ void Graphics::repaintWait(const AtomicFlag &exitCond, bool checkReset){
 	p->render.blitSource(lastFrame);
 	while (!exitCond){
 		shState->checkShutdown();
-		if (checkReset)
-			shState->checkReset();
 
 		p->render.clear();
 		p->metaBlitBufferFlippedScaled();
