@@ -58,5 +58,4 @@ void ModLoaderBindingInit(mrb_state *mrb){
 	mrb_define_module_function(mrb, klass, "hooks", hooks, MRB_ARGS_OPT(1));
 	mrb_define_const(mrb, klass, "IS_ENABLED", mrb_bool_value(modloader_is_enabled));
 	mrb_define_const(mrb, klass, "COUNT", mrb_fixnum_value(mods_count));
-	mrb_define_const(mrb, klass, "PRELOAD_SCRIPTS_COUNT", mrb_fixnum_value(preloaded_script_count));
 }

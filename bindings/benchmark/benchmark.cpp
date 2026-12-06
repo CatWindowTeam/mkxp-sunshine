@@ -9,7 +9,6 @@
 #include <chrono>
 static void mriBindingExecute();
 static void mriBindingTerminate();
-static void mriBindingReset();
 static void mriBindingGc();
 using namespace std;
 using namespace std::chrono;
@@ -17,7 +16,6 @@ using namespace std::chrono;
 ScriptBinding scriptBindingImpl = {
 	mriBindingExecute,
 	mriBindingTerminate,
-	mriBindingReset,
 	mriBindingGc
 };
 ScriptBinding *scriptBinding = &scriptBindingImpl;
@@ -76,26 +74,25 @@ static void mriBindingExecute(){
 	BENCHMARK( Log_Debug(color.getAlpha()); )
 	BENCHMARK( Log_Debug(color.serialSize()); )
 
-        BENCHMARK( tone.set(0, 0, 0, 0); )
-        BENCHMARK( tone.setRed(1); )
-        BENCHMARK( tone.setGreen(1); )
-        BENCHMARK( tone.setBlue(1); )
-        BENCHMARK( tone.setAlpha(1); )
+	BENCHMARK( tone.set(0, 0, 0, 0); )
+	BENCHMARK( tone.setRed(1); )
+	BENCHMARK( tone.setGreen(1); )
+	BENCHMARK( tone.setBlue(1); )
+	BENCHMARK( tone.setAlpha(1); )
 
-        BENCHMARK( Log_Debug(tone.getRed()); )
-        BENCHMARK( Log_Debug(tone.getGreen()); )
-        BENCHMARK( Log_Debug(tone.getBlue()); )
-        BENCHMARK( Log_Debug(tone.getAlpha()); )
-        BENCHMARK( Log_Debug(tone.serialSize()); )
+	BENCHMARK( Log_Debug(tone.getRed()); )
+	BENCHMARK( Log_Debug(tone.getGreen()); )
+	BENCHMARK( Log_Debug(tone.getBlue()); )
+	BENCHMARK( Log_Debug(tone.getAlpha()); )
+	BENCHMARK( Log_Debug(tone.serialSize()); )
 
 	BENCHMARK( rect.set(0, 0, 0, 0); )
-        BENCHMARK( rect.setX(1); )
-        BENCHMARK( rect.setY(1); )
+	BENCHMARK( rect.setX(1); )
+	BENCHMARK( rect.setY(1); )
 	BENCHMARK( rect.setWidth(1); )
 	BENCHMARK( rect.setHeight(1); )
 	shState->rtData().rqTermAck.set();
 }
 
 static void mriBindingTerminate(){}
-static void mriBindingReset(){}
 static void mriBindingGc(){}

@@ -79,7 +79,7 @@ void ModLoader(SDL_Window* win){
 		}else if (ext == ".rb"){
 			preloadScripts.insert(full);
 			Log("Added preload script ", full);
-			preloaded_script_count++;
+			mods_count++;
 		}
 	}
 

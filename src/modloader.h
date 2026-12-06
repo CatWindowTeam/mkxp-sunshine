@@ -6,5 +6,4 @@
 void ModLoader(SDL_Window* win);
 inline bool modloader_is_enabled = false;
 inline unsigned int mods_count = 0;
-inline unsigned int preloaded_script_count = 0;
 inline tsl::robin_set<std::string> preloadScripts;
