@@ -61,7 +61,7 @@ class Window_SaveFile < Window_Base
       hour = @total_sec / 60 / 60
       min = @total_sec / 60 % 60
       sec = @total_sec % 60
-      time_string = sprintf("%02d:%02d:%02d", hour, min, sec)
+      time_string = "#{hour}:#{min}:#{sec}" 
       self.contents.font.color = normal_color
       self.contents.draw_text(4, 8, 600, 32, time_string, 2)
       # Draw timestamp

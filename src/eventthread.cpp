@@ -128,7 +128,7 @@ void EventThread::process(RGSSThreadData &rtData){
 	std::map<int, SDL_Gamepad*>::iterator gcit;
 	SDL_GetWindowSize(win, &winW, &winH);
 	SDL_GetWindowPosition(win, &rtData.ethread->winX, &rtData.ethread->winY);
-	while (true) {
+	while(true) {
 		if(!SDL_WaitEvent(&event))[[unlikely]]{
 			Error_Log("Event error: ", SDL_GetError());
 			break;

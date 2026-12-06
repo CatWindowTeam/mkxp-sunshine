@@ -32,10 +32,9 @@ begin
   end
   save unless $game_switches[99] || ($game_system.map_interpreter.running? || !$scene.is_a?(Scene_Map))
 rescue Errno::ENOENT => e
-  Sunshine.SetCrashScreenData "#{e.message}"
-  puts "#{e.message}"
+  Logger.error "#{e.message}"
 rescue StandardError => e
-  puts "#{e.class}: #{e.message}"
+  Logger.error "#{e.class}: #{e.message}"
   e.backtrace.each do |line|
     puts line
   end

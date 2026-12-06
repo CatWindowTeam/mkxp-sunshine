@@ -35,7 +35,7 @@ void Scene::insert(SceneElement &element){
 	IntruListLink<SceneElement> *iter;
 	for (iter = elements.begin(); iter != elements.end(); iter = iter->next){
 		SceneElement *e = iter->data;
-		if (element < *e){
+		if(element < *e){
 			elements.insertBefore(element.link, *iter);
 			return;
 		}

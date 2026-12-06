@@ -39,7 +39,7 @@ class Window_DebugRight < Window_Selectable
       if name == nil
         name = ''
       end
-      id_text = sprintf("%04d:", @top_id+i)
+      id_text = "#{@top_id+i}:"
       width = self.contents.text_size(id_text).width
       self.contents.draw_text(4, i * 32, width, 32, id_text)
       self.contents.draw_text(12 + width, i * 32, 296 - width, 32, name)

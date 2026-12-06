@@ -95,10 +95,8 @@ class Scene_Title
     Graphics.transition(40)
     # Main loop
     while true
-      # Update game screen
-      Graphics.update
-      # Update input information
-      Input.update
+      # Update game screen and input information
+      Sunshine.update
       # only for legacy funcs
       Audio.update
       # Frame update

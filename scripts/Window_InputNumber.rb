@@ -87,7 +87,7 @@ class Window_InputNumber < Window_Base
   def refresh
     self.contents.clear
     self.contents.font.color = normal_color
-    s = sprintf("%0*d", @digits_max, @number)
+    s = "#{"0" * ([0, @digits_max - @number.to_s.length].max)}#{@number}"
     if($game_switches[179] == true)
       (0...@digits_max).each do |i|
         case i

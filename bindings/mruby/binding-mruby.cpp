@@ -262,10 +262,7 @@ static void runScriptPack(mrb_state *mrb, const std::vector<ScriptEntry> &script
 		int arena = mrb_gc_arena_save(mrb);
 		mrb_ccontext *cxt = mrb_ccontext_new(mrb);
 		mrb_ccontext_filename(mrb, cxt, script.name.c_str());
-
 		mrb_load_irep_buf_cxt(mrb, script.code.data(), script.code.size(), cxt);
-		//mrb_load_nstring_cxt(mrb, script.code.data(), script.code.size(), cxt);
-
 		mrb_ccontext_free(mrb, cxt);
 		mrb_gc_arena_restore(mrb, arena);
 		if(mrb->exc)
@@ -285,7 +282,7 @@ static void runScripts(mrb_state *mrb, mrb_ccontext *cxt){
 	MRBBindingData *bindingData = getMrbData(mrb);
 	while(true){
 		runScriptPack(mrb, scripts);
-
+		
 		if(!isExceptionOfClass(mrb, bindingData->exc[MrbExcReset]))
 			break;
 		mrb->exc = nullptr;

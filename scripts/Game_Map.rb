@@ -109,7 +109,7 @@ class Game_Map
     # Clear old light
     $light.clear_lights_no_signal
     # Load map from file and set @map
-    @map = load_data(sprintf("Data/Map%03d.rxdata", @map_id))
+    @map = load_data("Data/Map#{"0" * ([0, 3 - @map_id.to_s.length].max)}#{@map_id}.rxdata")
     # set tile set information in opening instance variables
     tileset = $data_tilesets[@map.tileset_id]
     if @map.tileset_id > 0

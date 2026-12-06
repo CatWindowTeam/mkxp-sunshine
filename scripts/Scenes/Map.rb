@@ -65,10 +65,8 @@ class Scene_Map
     Graphics.transition
     # Main loop
     while true
-      # Update game screen
-      Graphics.update
-      # Update input information
-      Input.update
+      # Update game screen and input information
+      Sunshine.update
       # only for legacy funcs
       Audio.update
       # Frame update
@@ -112,14 +110,8 @@ class Scene_Map
   def update
     if $game_temp.igt_timer_visible && Graphics.frame_count
       total_sec = Graphics.frame_count.to_f / Graphics.frame_rate
-      time_string = sprintf("%02d:%02d:%02d.%03d",
-                            total_sec / 3600,
-                            total_sec / 60 % 60,
-                            total_sec % 60,
-                            total_sec * 1000 % 1000)
-
       @in_game_timer.bitmap.fill_rect(0, 0, 140, 30, Color.new(0, 0, 0, 128))
-      @in_game_timer.bitmap.draw_text(8, 0, 132, 30, time_string)
+      @in_game_timer.bitmap.draw_text(8, 0, 132, 30, "#{total_sec / 3600}:#{total_sec / 60 % 60}:#{total_sec % 60}.#{total_sec * 1000 % 1000}")
     end
   
     if Input.quit?

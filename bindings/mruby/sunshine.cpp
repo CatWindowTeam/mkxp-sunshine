@@ -1,10 +1,17 @@
 #include <SDL3/SDL_platform_defines.h>
 #include <SDL3/SDL_revision.h>
 #include <mruby.h>
+#include "input.h"
 #include "config.h"
-#include "sunshine.h"
+#include "graphics.h"
 #include "sharedstate.h"
-#include "meow.h"
+
+// use one ruby call instead multiple for update
+static mrb_value SunshineUpdate(mrb_state *mrb, mrb_value self){
+	shState->graphics().update();
+	shState->input().update();
+	return mrb_nil_value();
+}
 
 void SunshineBindingInit(mrb_state *mrb){
     struct RClass *m = mrb_define_module(mrb, "Sunshine");
@@ -13,6 +20,8 @@ void SunshineBindingInit(mrb_state *mrb){
 	mrb_define_const(mrb, m, "RENDERER", mrb_str_new_cstr(mrb, conf.renderer.c_str()));
 	mrb_define_const(mrb, m, "RENDER_API", mrb_str_new_cstr(mrb, shState->render().apiName()));
 
+	mrb_define_module_function(mrb, m, "update", SunshineUpdate, MRB_ARGS_NONE());
+	
 	//detect unsupported platform
 	#ifdef defined(SDL_PLATFORM_VITA) || defined(SDL_PLATFORM_HAIKU) || \
 			defined(SDL_PLATFORM_EMSCRIPTEN) || defined(SDL_PLATFORM_UNIX) || \

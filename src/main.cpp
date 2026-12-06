@@ -94,6 +94,10 @@ int main(int argc, char *argv[]){
 		SDL_SetMainReady();
 	#endif
 
+	// - why...?
+	// - meow
+	std::cin.tie(nullptr);
+
 	//src/memory.cpp
 	initMemoryFunctions();
 

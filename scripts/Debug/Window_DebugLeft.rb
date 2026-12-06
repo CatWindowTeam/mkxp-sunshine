@@ -26,12 +26,10 @@ class Window_DebugLeft < Window_Selectable
     @item_max = @switch_max + @variable_max
     self.contents = Bitmap.new(width - 32, @item_max * 32)
     (0...@switch_max).each do |i|
-      text = sprintf("S [%04d-%04d]", i*10+1, i*10+10)
-      self.contents.draw_text(4, i * 32, 152, 32, text)
+      self.contents.draw_text(4, i * 32, 152, 32, "S [#{i*10+1}-#{i*10+10}]")
     end
     (0...@variable_max).each do |i|
-      text = sprintf("V [%04d-%04d]", i*10+1, i*10+10)
-      self.contents.draw_text(4, (@switch_max + i) * 32, 152, 32, text)
+      self.contents.draw_text(4, (@switch_max + i) * 32, 152, 32, "V [#{i*10+1}-#{i*10+10}]")
     end
   end
   #--------------------------------------------------------------------------
