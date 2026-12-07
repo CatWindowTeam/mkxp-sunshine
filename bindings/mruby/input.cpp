@@ -13,11 +13,6 @@
 
 void initGamepadBinding(mrb_state *mrb, struct RClass *inputModule);
 
-static mrb_value inputUpdate(mrb_state *mrb, mrb_value self){
-	shState->input().update();
-	return mrb_nil_value();
-}
-
 static mrb_value inputSetMouseEnabled(mrb_state *mrb, mrb_value self){
 	mrb_bool value;
 	mrb_get_args(mrb, "b", &value);
@@ -260,8 +255,7 @@ static buttonCodes[] = {
 void inputBindingInit(mrb_state *mrb){
 	struct RClass *module = mrb_define_module(mrb, "Input");
 	initGamepadBinding(mrb, module);
-
-	mrb_define_module_function(mrb, module, "update", inputUpdate, MRB_ARGS_NONE());
+	
 	mrb_define_module_function(mrb, module, "mouse_enabled=", inputSetMouseEnabled, MRB_ARGS_REQ(1));
 	mrb_define_module_function(mrb, module, "mouse_enabled?", inputGetMouseEnabled, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "gamepad_enabled=", inputSetGamepadEnabled, MRB_ARGS_REQ(1));

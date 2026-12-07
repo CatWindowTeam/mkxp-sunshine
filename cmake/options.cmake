@@ -9,7 +9,7 @@ macro(option_with_define NAME DESC DEFAULT_STATE)
 endmacro()
 
 # Options
-option(NATIVE "Use native instructions,for local use only" OFF)
+option(SUNSHINE_NATIVE "Use native instructions,for local use only" OFF)
 option_with_define(RENDER_GL_MKXP_OPENGL_ES2 "In gl-mkxp, use OpenGLL ES2 isntead of Desktop OpenGL" OFF)
 set(SUNSHINE_VERSION_STRING "0.2.0" CACHE STRING "Version string")
 set(SUNSHINE_BINDING "ruby" CACHE STRING "Binding to use")

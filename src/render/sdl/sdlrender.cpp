@@ -1,4 +1,3 @@
-#define RENDER_SIMPLE 
 #ifdef RENDER_SIMPLE
 #include "sdlrender.h"
 #include "render/backends.h"
@@ -59,7 +58,7 @@ SDLRender::SDLRender(const Config &conf, SDL_Renderer *renderer)
 	if (maxTexSize <= 0 || SDL_strcmp(SDL_GetRendererName(renderer), "software") == 0)
 		maxTexSize = std::max(maxTexSize, 16384);
 
-	apiNameStr = rendererName ? SDL_GetRendererName(renderer) : "unknown";
+	apiNameStr = SDL_GetRendererName(renderer);
 	reverseSubtract = apiNameStr != "opengl" && apiNameStr != "software";
 	setActiveRender(this);
 }
