@@ -1356,12 +1356,6 @@ private:
 	SDL_Window *window;
 };
 
-Uint64 gpuWindowFlags(){
-	return 0;
-}
-
-void gpuSetupWindowAttributes(){}
-
 bool gpuProbe(SDL_Window *window){
 #ifdef SUNSHINE_GPU_SHADERS
 	if (!SDL_GPUSupportsShaderFormats(SDL_GPU_SHADERFORMAT_SPIRV, 0))

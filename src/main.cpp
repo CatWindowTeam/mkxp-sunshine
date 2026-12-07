@@ -32,6 +32,12 @@
 #include <SDL3_ttf/SDL_ttf.h>
 #include <physfs.h>
 #include <unistd.h>
+#include <chrono>
+#include <filesystem>
+#include <exception>
+#include <fstream>
+#include <memory>
+#include <string>
 #ifdef SDL_PLATFORM_WINDOWS
 	#include <windows.h>
 #endif
@@ -40,7 +46,6 @@
 #include "eventthread.h"
 #include "exception.h"
 #include "i18n.h"
-#include "icon.png.xxd"
 #include "meow.h"
 #include "modloader.h"
 #include "portable.h"
@@ -50,12 +55,7 @@
 #ifdef SUNSHINE_PROFILER
 	#include "profiler.h"
 #endif
-#include <chrono>
-#include <filesystem>
-#include <exception>
-#include <fstream>
-#include <memory>
-#include <string>
+#include "icon.png.xxd"
 #ifdef STEAM
 	#include "steamshim/steamshim_child.h"
 #else
@@ -72,7 +72,7 @@ static int rgssThreadFun(void *userdata){
 	try{
 		SDL_Window *win = threadData->window;
 		std::unique_ptr<IRenderContext> renderContext;
-		renderContext.reset(createRenderContext(win));
+		renderContext.reset(createRenderContext(win, conf.renderer));
 		SharedState::initInstance(threadData);
 
 		/* Start script execution */
@@ -152,40 +152,22 @@ int main(int argc, char *argv[]){
     	return 1;
   	}
 
- 	SDL_Window *win = 0;
- 	std::string windowError;
- 	const std::vector<std::string> backends = renderBackendOrder();
-  	for(size_t i = 0; i < backends.size() && !win; ++i) {
-    	conf.renderer = backends[i];
-    	SDL_GL_ResetAttributes();
-    	setupRenderWindowAttributes();
+	SDL_GL_ResetAttributes();
 
-    	Uint64 winFlags = renderWindowFlags() | SDL_WINDOW_INPUT_FOCUS | SDL_WINDOW_HIGH_PIXEL_DENSITY;
-    	SDL_Window *candidate = SDL_CreateWindow(conf.windowTitle, conf.defScreenW, conf.defScreenH, winFlags);
-    	if(!candidate){
-			windowError = SDL_GetError();
-		    Warn_Log("cannot create window for backend ", backends[i], " - ", windowError);
-      		continue;
-    	}
-
-    	if(probeRenderBackend(candidate)){
-      		win = candidate;
-      		Log("Render backend: ", backends[i]);
-    	}else{
-			windowError = SDL_GetError();
-			Warn_Log("Render backend unavailable: ", backends[i], " - ", windowError);
-			SDL_DestroyWindow(candidate);
-			SDL_FlushEvents(SDL_EventType::SDL_EVENT_FIRST, SDL_EventType::SDL_EVENT_LAST);
-    	}
-  	}
-
-  	if(!win){
-    	WarnMsg("No usable render backend: %s", windowError.c_str());
-    	MIX_Quit();
-    	TTF_Quit();
-    	SDL_Quit();
-    	return 1;
-  	}
+	// Setup render backend selected by config
+	setupRenderWindowAttributes(conf.renderer);
+    SDL_Window *win = SDL_CreateWindow(conf.windowTitle, conf.defScreenW, conf.defScreenH, renderWindowFlags(conf.renderer) | SDL_WINDOW_INPUT_FOCUS | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    if(!win){
+    	throw Exception(SDL_GetError());
+    }
+    
+    if(probeRenderBackend(win, conf.renderer)){
+		Log("Render backend: ", conf.renderer);
+    }else{
+		Warn_Log("Render backend unavailable: ", conf.renderer, " - ", SDL_GetError());
+		SDL_DestroyWindow(win);
+		return 1;
+    }
 
 	try{
   		if(!EventThread::allocUserEvents())[[unlikely]]{

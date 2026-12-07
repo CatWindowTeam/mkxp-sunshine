@@ -994,11 +994,13 @@ private:
 	SDL_Renderer *renderer;
 };
 
-Uint64 sdlWindowFlags(){
-	return 0;
-}
+bool sdlProbe(SDL_Window *window){
+	SDL_Renderer *probe = SDL_CreateRenderer(window, 0);
+	if(!probe)
+		return false;
 
-void sdlSetupWindowAttributes(){
+	SDL_DestroyRenderer(probe);
+	return true;
 }
 
 IRenderContext *createSDLRenderContext(SDL_Window *window){
@@ -1007,14 +1009,5 @@ IRenderContext *createSDLRenderContext(SDL_Window *window){
 
 IRender *createSDLRender(const Config &conf){
 	return new SDLRender(conf, createdRenderer);
-}
-
-bool sdlProbe(SDL_Window *window){
-	SDL_Renderer *probe = SDL_CreateRenderer(window, 0);
-	if(!probe)
-		return false;
-
-	SDL_DestroyRenderer(probe);
-	return true;
 }
 #endif

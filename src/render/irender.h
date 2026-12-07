@@ -171,12 +171,11 @@ public:
 	virtual ~IRenderContext() {}
 };
 
-Uint64 renderWindowFlags();
-void setupRenderWindowAttributes();
-std::vector<std::string> renderBackendOrder();
-bool probeRenderBackend(SDL_Window *window);
-IRenderContext *createRenderContext(SDL_Window *window);
+Uint64 renderWindowFlags(std::string &backend_name);
+void setupRenderWindowAttributes(std::string &backend_name);
+bool probeRenderBackend(SDL_Window *window, std::string &backend_name);
+IRenderContext *createRenderContext(SDL_Window *window, std::string &backend_name);
 
-IRender *createRender();
+IRender *createRender(std::string &backend_name);
 IRender &activeRender();
 void setActiveRender(IRender *render);

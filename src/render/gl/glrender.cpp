@@ -712,10 +712,6 @@
 		#endif
 	};
 
-	Uint64 glWindowFlags(){
-		return SDL_WINDOW_OPENGL;
-	}
-
 	void glSetupWindowAttributes(){
 		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 		#ifndef NDEBUG
@@ -727,7 +723,7 @@
 		return new GLRenderContext(window);
 	}
 
-	IRender *createGLRender(const Config &){
+	IRender *createGLRender(){
 		return new GLRender();
 	}
 

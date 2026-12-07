@@ -82,7 +82,7 @@ struct SharedStatePrivate{
 	      fileSystem(),
 	      eThread(*threadData->ethread),
 	      rtData(*threadData),
-	      render(createRender()),
+	      render(createRender(conf.renderer)),
 	      graphics(threadData, *render),
 	      input(*threadData),
 	      audio(*threadData),

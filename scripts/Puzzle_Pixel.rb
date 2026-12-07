@@ -7,20 +7,6 @@ CORRECT_PIXEL_PUZZLE = [X,O,O,O,X,
                         X,O,O,O,X,
                         X,X,O,X,X]
 
-
-BLANK_PXL_PZZLE = [X,X,X,X,X,X,X,X,X,X,X,
-                   X,X,X,X,X,X,X,X,X,X,X,
-                   X,X,X,X,X,X,X,X,X,X,X,
-                   X,X,X,X,X,X,X,X,X,X,X,
-                   X,X,X,X,X,X,X,X,X,X,X,
-                   X,X,X,X,X,X,X,X,X,X,X,
-                   X,X,X,X,X,X,X,X,X,X,X,
-                   X,X,X,X,X,X,X,X,X,X,X,
-                   X,X,X,X,X,X,X,X,X,X,X,
-                   X,X,X,X,X,X,X,X,X,X,X,
-                   X,X,X,X,X,X,X,X,X,X,X]
-
-
 S1_PXL_PZZLE =    [X,X,X,X,X,O,X,X,X,X,X,
                    X,X,X,X,X,O,X,X,X,X,X,
                    X,X,X,X,X,O,X,X,X,X,X,
