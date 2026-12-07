@@ -1,3 +1,4 @@
+#define RENDER_SIMPLE 
 #ifdef RENDER_SIMPLE
 #include "sdlrender.h"
 #include "render/backends.h"
@@ -44,81 +45,6 @@ static float fractPart(float v){
 	return v - floorf(v);
 }
 
-static void rgbToHsv(float r, float g, float b, float &h, float &s, float &v){
-	const float mx = std::max(r, std::max(g, b));
-	const float mn = std::min(r, std::min(g, b));
-	const float d = mx - mn;
-
-	v = mx;
-	s = d / (mx + 1.0e-10f);
-	h = 0;
-
-	if (d == 0)
-		return;
-
-	if (mx == r)
-		h = fmodf((g - b) / d + 6.0f, 6.0f);
-	else if (mx == g)
-		h = (b - r) / d + 2.0f;
-	else
-		h = (r - g) / d + 4.0f;
-
-	h /= 6.0f;
-}
-
-static float hsvChannel(float h, float s, float v, float offset){
-	const float p = fabsf(fractPart(h + offset) * 6.0f - 3.0f);
-	return v * (1.0f - s + s * clamp01(p - 1.0f));
-}
-
-static void hsvToRgb(float h, float s, float v, float &r, float &g, float &b){
-	r = hsvChannel(h, s, v, 1.0f);
-	g = hsvChannel(h, s, v, 2.0f / 3.0f);
-	b = hsvChannel(h, s, v, 1.0f / 3.0f);
-}
-
-static Uint8 toByte(float v){
-	return (Uint8)(clamp01(v) * 255.0f + 0.5f);
-}
-
-static void applyHue(std::vector<Uint8> &px, float hueAdjust){
-	for (size_t i = 0; i < px.size(); i += 4){
-		float h, s, v, r, g, b;
-		rgbToHsv(px[i] / 255.0f, px[i+1] / 255.0f, px[i+2] / 255.0f, h, s, v);
-		hsvToRgb(h + hueAdjust, s, v, r, g, b);
-		px[i] = toByte(r);
-		px[i+1] = toByte(g);
-		px[i+2] = toByte(b);
-	}
-}
-
-static void applyGray(std::vector<Uint8> &px, float amount){
-	for (size_t i = 0; i < px.size(); i += 4){
-		const float luma = 0.299f * px[i] + 0.587f * px[i+1] + 0.114f * px[i+2];
-
-		for (int c = 0; c < 3; ++c)
-			px[i+c] = toByte((px[i+c] + (luma - px[i+c]) * amount) / 255.0f);
-	}
-}
-
-static void applyBlur(const std::vector<Uint8> &src, std::vector<Uint8> &dst, int w, int h, bool vertical){
-	for (int y = 0; y < h; ++y){
-		for (int x = 0; x < w; ++x){
-			const int xa = vertical ? x : std::max(x - 1, 0);
-			const int xb = vertical ? x : std::min(x + 1, w - 1);
-			const int ya = vertical ? std::max(y - 1, 0) : y;
-			const int yb = vertical ? std::min(y + 1, h - 1) : y;
-			const Uint8 *a = &src[((size_t) ya * w + xa) * 4];
-			const Uint8 *m = &src[((size_t) y * w + x) * 4];
-			const Uint8 *b = &src[((size_t) yb * w + xb) * 4];
-			Uint8 *out = &dst[((size_t) y * w + x) * 4];
-
-			for (int c = 0; c < 4; ++c)
-				out[c] = (Uint8) ((a[c] + m[c] + b[c] + 1) / 3);
-		}
-	}
-}
-
 SDLRender::SDLRender(const Config &conf, SDL_Renderer *renderer)
     : StatefulRender(conf),
       renderer(renderer),
@@ -133,9 +59,7 @@ SDLRender::SDLRender(const Config &conf, SDL_Renderer *renderer)
 	if (maxTexSize <= 0 || SDL_strcmp(SDL_GetRendererName(renderer), "software") == 0)
 		maxTexSize = std::max(maxTexSize, 16384);
 
-	const char *rendererName = SDL_GetRendererName(renderer);
-	apiNameStr = rendererName ? rendererName : "unknown";
-
+	apiNameStr = rendererName ? SDL_GetRendererName(renderer) : "unknown";
 	reverseSubtract = apiNameStr != "opengl" && apiNameStr != "software";
 	setActiveRender(this);
 }
@@ -167,7 +91,6 @@ void SDLRender::createSdlTexture(SdlTexture &tex, int w, int h){
 	tex.width = w;
 	tex.height = h;
 	tex.texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, w, h);
-
 	if (!tex.texture){
 		Log("cannot create texture ", w, " ", h, " - ", SDL_GetError());
 		return;
@@ -404,30 +327,6 @@ void SDLRender::readTexture(SdlTexture &tex, std::vector<Uint8> &out){
 	SDL_DestroySurface(conv);
 }
 
-SDL_Texture *SDLRender::processTexture(SdlTexture &src, int effect, const EffectUniforms &u){
-	std::vector<Uint8> px;
-	readTexture(src, px);
-
-	if (effect == SHADER_hue){
-		applyHue(px, u.hueAdjust);
-	}else if (effect == SHADER_gray){
-		applyGray(px, u.gray);
-	}else if (effect == SHADER_sprite || effect == SHADER_plane){
-		applyGray(px, u.tone.w);
-	}else if (effect == SHADER_blur){
-		std::vector<Uint8> out(px.size());
-		applyBlur(px, out, src.width, src.height, blurPass != 0);
-		px.swap(out);
-	}
-
-	SDL_Texture *tex = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, src.width, src.height);
-	if (!tex)
-		return 0;
-
-	SDL_UpdateTexture(tex, 0, px.data(), src.width * 4);
-	return tex;
-}
-
 void SDLRender::readPixels(const RenderTarget &rt, int w, int h, void *out){
 	SdlTexture *tex = texture(rt.fbo.id);
 	if (!tex)
@@ -475,8 +374,7 @@ void SDLRender::uploadGeometryRange(GeometryHandle geom, size_t offset, size_t b
 	memcpy(&buf[offset], data, bytes);
 }
 
-void SDLRender::ensureQuadIndices(size_t){
-}
+void SDLRender::ensureQuadIndices(size_t){}
 
 static SDL_BlendMode approxSubtractBlend(){
 	return SDL_ComposeCustomBlendMode(SDL_BLENDFACTOR_ZERO, SDL_BLENDFACTOR_ONE_MINUS_SRC_COLOR, SDL_BLENDOPERATION_ADD,
@@ -658,9 +556,9 @@ void SDLRender::drawQuads(GeometryHandle geom, size_t firstQuad, size_t quadCoun
 
 	size_t stride = 0;
 	switch (g.layout){
-	case VertexLayout::Simple : stride = sizeof(SVertex); break;
-	case VertexLayout::Color  : stride = sizeof(CVertex); break;
-	case VertexLayout::Full   : stride = sizeof(Vertex);  break;
+		case VertexLayout::Simple : stride = sizeof(SVertex); break;
+		case VertexLayout::Color  : stride = sizeof(CVertex); break;
+		case VertexLayout::Full   : stride = sizeof(Vertex);  break;
 	}
 
 	const bool isTransition = effect == SHADER_trans || effect == SHADER_simpleTrans;
@@ -684,29 +582,21 @@ void SDLRender::drawQuads(GeometryHandle geom, size_t firstQuad, size_t quadCoun
 	const float *mat = 0;
 
 	switch (effect){
-	case SHADER_simpleSprite :
-	case SHADER_alphaSprite :
-	case SHADER_sprite :
-	case SHADER_worldMachine :
-	case SHADER_crt :
-		spritePos = true;
-		mat = u.spriteMat;
-		translated = false;
-		break;
-
-	case SHADER_simpleMatrix :
-		spritePos = true;
-		mat = u.matrix;
-		translated = false;
-		break;
-
-	case SHADER_flatColor :
-	case SHADER_blur :
-		translated = false;
-		break;
-
-	default :
-		break;
+		case SHADER_simpleSprite :
+		case SHADER_alphaSprite :
+		case SHADER_sprite :
+			spritePos = true;
+			mat = u.spriteMat;
+			translated = false;
+			break;
+		case SHADER_simpleMatrix :
+			spritePos = true;
+			mat = u.matrix;
+			translated = false;
+			break;
+		case SHADER_flatColor :
+		default:
+			break;
 	}
 
 	Vertices &v = scratch;
@@ -779,39 +669,26 @@ void SDLRender::drawQuads(GeometryHandle geom, size_t firstQuad, size_t quadCoun
 			case SHADER_flatColor :
 				color = fcolor(u.color.x, u.color.y, u.color.z, u.color.w);
 				break;
-
 			case SHADER_simpleColor :
 				color = fcolor(vcolor.x, vcolor.y, vcolor.z, vcolor.w);
 				break;
-
 			case SHADER_flashMap :
 				color = fcolor(vcolor.x * u.opacity, vcolor.y * u.opacity, vcolor.z * u.opacity, 1.0f);
 				break;
-
 			case SHADER_simpleAlpha :
 			case SHADER_simpleMatrix :
 				color = fcolor(1, 1, 1, vcolor.w);
 				break;
-
 			case SHADER_alphaSprite :
 			case SHADER_blt :
 				color = fcolor(1, 1, 1, u.opacity);
 				break;
-
 			case SHADER_plane :
 				color = applyColorKeep(fcolor(1, 1, 1, u.opacity), u);
 				break;
-
 			case SHADER_sprite :
 				color = applyColorKeep(fcolor(u.modulate.x, u.modulate.y, u.modulate.z, u.modulate.w * u.opacity), u);
 				break;
-
-			case SHADER_worldMachine :
-			case SHADER_crt :
-			case SHADER_water :
-				color = fcolor(u.modulate.x, u.modulate.y, u.modulate.z, u.modulate.w * u.opacity);
-				break;
-
 			default :
 				break;
 			}
@@ -851,19 +728,6 @@ void SDLRender::drawQuads(GeometryHandle geom, size_t firstQuad, size_t quadCoun
 	}
 
 	const bool grayed = (effect == SHADER_sprite || effect == SHADER_plane) && u.tone.w > 0;
-	const bool cpuEffect = effect == SHADER_hue || effect == SHADER_gray || effect == SHADER_blur || grayed;
-	SdlTexture processed;
-
-	if (cpuEffect){
-		processed.texture = processTexture(*bound, effect, u);
-		if (!processed.texture)
-			return;
-
-		processed.width = bound->width;
-		processed.height = bound->height;
-		processed.smooth = bound->smooth;
-		bound = &processed;
-	}
 
 	const SDL_BlendMode mode = blendMode(effect == SHADER_blt);
 	submit(bound, v, mode, false);
@@ -876,11 +740,6 @@ void SDLRender::drawQuads(GeometryHandle geom, size_t firstQuad, size_t quadCoun
 			v.list[i].color = additiveColor(v.list[i].color, u);
 
 		submit(bound, v, SDL_BLENDMODE_ADD, false);
-	}
-
-	if (cpuEffect){
-		flush();
-		SDL_DestroyTexture(processed.texture);
 	}
 }
 
@@ -977,11 +836,9 @@ public:
 
 		renderer = SDL_CreateRendererWithProperties(props);
 		SDL_DestroyProperties(props);
-
 		if(!renderer)
 			throw Exception("Failed to create SDL renderer: ", SDL_GetError());
 
-		Log("Driver: ", SDL_GetRendererName(renderer));
 		createdRenderer = renderer;
 	}
 

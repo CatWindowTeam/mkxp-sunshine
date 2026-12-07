@@ -1156,5 +1156,6 @@ void Bitmap::releaseResources(){
 		SDL_DestroySurface(p->megaSurface);
 	else
 		shState->texPool().release(p->target);
+
 	delete p;
 }

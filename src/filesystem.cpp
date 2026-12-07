@@ -172,12 +172,12 @@ static size_t SDL_RWopsWrite(void *userdata, const void *ptr, size_t size, SDL_I
 }
 
 static bool SDL_RWopsClose(void *userdata){
-	PHYSFS_File *f = sdlPHYS(userdata);
-	if (!f)
-		return -1;
+    PHYSFS_File *f = sdlPHYS(userdata);
+    if (!f)
+        return -1;
 
-	int result = PHYSFS_close(f);
-	return (result == 0);
+    int result = PHYSFS_close(f);
+    return (result == 0);
 }
 
 // dummy function because i have NO IDEA if this function optional.

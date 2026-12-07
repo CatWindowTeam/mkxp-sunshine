@@ -1,7 +1,5 @@
 #include <physfs.h>
 #include <SDL3/SDL_stdinc.h>
-//в пизду я ебал на английском писать, карчое принуждаем тут все библиотеки юзать SDL_malloc потому что он гарантирует очистку всех ресурсов при выходе а ещё что бы
-//всё было +- стандартизировано и работало вместе
 
 static void* physfsMalloc(PHYSFS_uint64 size){
     return SDL_malloc((size_t)size);
