@@ -27,9 +27,6 @@
 #include "input.h"
 #include "sound/audio.h"
 #include "oneshot.h"
-#ifdef STEAM
-	#include "steam.h"
-#endif
 #include "render/irender.h"
 #include "texpool.h"
 #include "font.h"
@@ -59,9 +56,6 @@ struct SharedStatePrivate{
 	Audio audio;
 	Oneshot oneshot;
 	Sunshine sunshine;
-	#ifdef STEAM
-		Steam steam;
-	#endif
 
 	SharedFontState fontState;
 	Font *defaultFont;
@@ -158,9 +152,6 @@ GSATT(Input&, input)
 GSATT(Audio&, audio)
 GSATT(Oneshot&, oneshot)
 GSATT(Sunshine&, sunshine)
-#ifdef STEAM
-	GSATT(Steam&, steam)
-#endif
 IRender &SharedState::render() const{
 	return *p->render;
 }

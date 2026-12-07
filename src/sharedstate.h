@@ -39,9 +39,6 @@ class Input;
 class Audio;
 class Oneshot;
 class Sunshine;
-#ifdef STEAM
-	class Steam;
-#endif
 class TexPool;
 class Font;
 class SharedFontState;
@@ -81,10 +78,6 @@ struct SharedState{
 	Audio &audio() const;
 	Oneshot &oneshot() const;
 	Sunshine &sunshine() const;
-	#ifdef STEAM
-		Steam &steam() const;
-	#endif
-
 	IRender &render() const;
 	TexPool &texPool() const;
 	SharedFontState &fontState() const;

@@ -56,12 +56,7 @@
 	#include "profiler.h"
 #endif
 #include "icon.png.xxd"
-#ifdef STEAM
-	#include "steamshim/steamshim_child.h"
-#else
-	#include "gamecontrollerdb.txt.xxd"
-#endif
-
+#include "gamecontrollerdb.txt.xxd"
 // avoid LSP server errors
 #ifndef VERSION_STRING
 	#define VERSION_STRING "Unknown"
@@ -130,14 +125,6 @@ int main(int argc, char *argv[]){
     	WarnMsg("Error initializing SDL: %s", SDL_GetError());
     	return 1;
   	}
-
-	#ifdef STEAM
-  		if(!STEAMSHIM_init())[[unlikely]]{
-    		WarnMsg("Could not initialize Steamworks API");
-    		SDL_Quit();
-    		return 1;
-  		}
-	#endif
 
   	if(TTF_Init() == false)[[unlikely]]{
 		WarnMsg("Error initializing SDL_ttf: %s", SDL_GetError());
@@ -256,12 +243,10 @@ int main(int argc, char *argv[]){
     		refreshRate = mode->refresh_rate;
 
   		RGSSThreadData rtData(&eventThread, win, mixer, refreshRate);
-		#ifndef STEAM
-  			/* Add controller bindings from embedded controller DB */
-  			SDL_IOStream *controllerDB = SDL_IOFromConstMem(assets_gamecontrollerdb_txt, assets_gamecontrollerdb_txt_len);
-  			SDL_AddGamepadMappingsFromIO(controllerDB, 1);
-		#endif
 
+		/* Add controller bindings from embedded controller DB */
+		SDL_AddGamepadMappingsFromIO(SDL_IOFromConstMem(assets_gamecontrollerdb_txt, assets_gamecontrollerdb_txt_len), 1);
+		
   		int winW, winH;
   		SDL_GetWindowSize(win, &winW, &winH);
   		rtData.windowSizeMsg.post(Vec2i(winW, winH));
@@ -339,8 +324,5 @@ int main(int argc, char *argv[]){
   	MIX_Quit();
   	TTF_Quit();
   	SDL_Quit();
-	#ifdef STEAM
-  		STEAMSHIM_deinit();
-	#endif
   	return 0;
 }
