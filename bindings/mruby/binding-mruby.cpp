@@ -171,13 +171,13 @@ struct ScriptEntry{
 static std::vector<char> readGameFile(const std::string &path){
 	PHYSFS_File *file = PHYSFS_openRead(path.c_str());
 	if(!file)
-		throw std::runtime_error("Unable to open " + path);
+		throw Exception("Unable to open ", path);
 
 	std::vector<char> data(PHYSFS_fileLength(file));
 	PHYSFS_sint64 readSize = PHYSFS_readBytes(file, data.data(), data.size());
 	PHYSFS_close(file);
 	if(readSize != static_cast<PHYSFS_sint64>(data.size()))
-		throw std::runtime_error("Failed to read " + path);
+		throw Exception("Failed to read ", path);
 	return data;
 }
 
@@ -191,7 +191,7 @@ static std::string inflateScript(const std::string &name, const char *data, size
 			return out;
 		}
 		if(result != Z_BUF_ERROR)
-			throw std::runtime_error("Error decoding script '" + name + "'");
+			throw Exception("Error decoding script ", name);
 		out.resize(out.size() * 2);
 	}
 }
@@ -201,10 +201,10 @@ static std::vector<ScriptEntry> decodeScriptPack(mrb_state *mrb, const std::vect
 	mrb_value array = mrb_funcall(mrb, marshal, "load", 1, mrb_str_new_static(mrb, pack.data(), pack.size()));
 	if(mrb->exc){
 		showException(mrb);
-		throw std::runtime_error("Failed to read script data");
+		throw Exception("Failed to read script data");
 	}
 	if(!mrb_array_p(array))
-		throw std::runtime_error("Failed to read script data");
+		throw Exception("Failed to read script data");
 
 	std::vector<ScriptEntry> scripts;
 	for(mrb_int i = 0; i < RARRAY_LEN(array); ++i){
@@ -239,7 +239,7 @@ static void runScriptPack(mrb_state *mrb, const std::vector<ScriptEntry> &script
 static void runScripts(mrb_state *mrb, mrb_ccontext *cxt){
 	const std::string &path = conf.game.scripts;
 	if(!shState->fileSystem().exists(path.c_str()))
-		throw std::runtime_error("Unable to open " + path);
+		throw Exception("Unable to open ", path);
 
 	std::vector<char> data = readGameFile(path);
 	std::vector<ScriptEntry> scripts;
@@ -256,25 +256,27 @@ static void runScripts(mrb_state *mrb, mrb_ccontext *cxt){
 static void mrbBindingExecute() {
 	mrb_state *mrb = mrb_open();
 	shState->setBindingData(mrb);
-
 	mrb_ccontext *cxt = mrb_ccontext_new(mrb);
-	mrb->ud = SDL_calloc(1, sizeof(MRBBindingData));
-	if(!mrb->ud)
-		throw Exception("failed to allocate binding data");
+	try{
+		mrb->ud = SDL_calloc(1, sizeof(MRBBindingData));
+		if(!mrb->ud)
+			throw Exception("failed to allocate binding data");
 
-	mrbBindingInit(mrb);
-	mrb_load_irep_buf_cxt(mrb, module_rpg_mrb, module_rpg_mrb_len, cxt);
-	if(mrb->exc){
-		showException(mrb);
-		throw Exception("failed to load RPG module bytecode");
-	}
+		mrbBindingInit(mrb);
+		mrb_load_irep_buf_cxt(mrb, module_rpg_mrb, module_rpg_mrb_len, cxt);
+		if(mrb->exc){
+			showException(mrb);
+			throw Exception("failed to load RPG module bytecode");
+		}
 	
-	runScripts(mrb, cxt);
-	if (mrb->ud){
-		SDL_free(mrb->ud);
-		mrb->ud = nullptr;
+		runScripts(mrb, cxt);
+		if(mrb->ud){
+			SDL_free(mrb->ud);
+			mrb->ud = nullptr;
+		}
+	}catch(std::exception &e){
+		shState->rtData().rgssErrorMsg = e.what();
 	}
-
 	mrb_ccontext_free(mrb, cxt);
 	shState->rtData().rqTermAck.set();
 	shState->setBindingData(nullptr);
