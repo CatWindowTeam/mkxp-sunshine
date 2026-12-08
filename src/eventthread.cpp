@@ -55,7 +55,6 @@ enum : Uint8 {
 	REQUEST_WINMOVETO,
 	REQUEST_MESSAGEBOX,
 	REQUEST_SETCURSORVISIBLE,
-	REQUEST_VSYNC,
 	UPDATE_FPS,
 	UPDATE_SCREEN_RECT,
 	EVENT_COUNT
@@ -310,9 +309,6 @@ void EventThread::process(RGSSThreadData &rtData){
 			default:
 				/* Handle user events */
 				switch(event.type - usrIdStart){
-					case REQUEST_VSYNC:
-						SDL_GL_SetSwapInterval(event.user.code);
-						break;
 					case REQUEST_SETFULLSCREEN :
 						setFullscreen(win, static_cast<bool>(event.user.code));
 						if (!fullscreen)
@@ -418,13 +414,6 @@ void EventThread::requestFullscreenMode(bool mode){
 	SDL_Event event;
 	event.type = usrIdStart + REQUEST_SETFULLSCREEN;
 	event.user.code = static_cast<Sint32>(mode);
-	SDL_PushEvent(&event);
-}
-
-void EventThread::requestVsync(int interval){
-	SDL_Event event;
-	event.type = usrIdStart + REQUEST_VSYNC;
-	event.user.code = interval;
 	SDL_PushEvent(&event);
 }
 

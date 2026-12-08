@@ -26,7 +26,7 @@ module Settings
 				:light_snap             => true,
 				:water                  => true,
 				:scaling_mode           => 0,
-				:vsync                  => 0,
+				:vsync                  => true,
 				:max_firefly_count      => 30,
 				:max_shrimp_count       => 0,
 				:footprints             => true,
@@ -241,10 +241,9 @@ class Window_Settings
 				:icons => [[2, 2]],
 			},
 			{
-				:type => :enum,
-				:name => "Vsync mode",
+				:type => :bool,
+				:name => "Vsync",
 				:parameter => :vsync,
-				:values => ["Normal", "Adaptive", "Disabled"],
 				:icons => [[2, 3]],
 			},
 			{

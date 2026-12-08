@@ -57,6 +57,7 @@
 		void swapWindow(SDL_Window *window);
 		void suspendContext(SDL_Window *window);
 		void resumeContext(SDL_Window *window);
+		void setVsync(bool value);
 	private:
 		struct Vertices{
 			std::vector<SDL_Vertex> list;

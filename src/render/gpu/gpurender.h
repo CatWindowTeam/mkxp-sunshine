@@ -142,7 +142,7 @@ public:
 	void ensureQuadIndices(size_t quadCount);
 	void drawQuads(GeometryHandle geom, size_t firstQuad, size_t quadCount);
 
-
+	
 	void beginBlit(const RenderTarget &target);
 	void beginBlitScreen(const Vec2i &size);
 	void blitSource(const RenderTarget &source);
@@ -153,6 +153,8 @@ public:
 	void swapWindow(SDL_Window *window);
 	void suspendContext(SDL_Window *window);
 	void resumeContext(SDL_Window *window);
+
+	void setVsync(bool value);
 
 private:
 	struct FlushState;

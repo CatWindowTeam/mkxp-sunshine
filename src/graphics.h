@@ -55,7 +55,7 @@ public:
 	void resizeScreen(int width, int height, bool emitSignal = true);
 	void moveScreen(int x, int y);
 	void reset();
-	void setVsync(int value);
+	void setVsync(bool value);
 
 	/* Non-standard extension */
 	DECL_ATTR( Fullscreen, bool  )

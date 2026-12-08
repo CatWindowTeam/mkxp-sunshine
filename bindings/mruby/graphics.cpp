@@ -105,8 +105,8 @@ static mrb_value graphicsWait(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value graphicsSetVsync(mrb_state *mrb, mrb_value self){
-	mrb_int vsync;
-	mrb_get_args(mrb, "i", &vsync);
+	mrb_bool vsync;
+	mrb_get_args(mrb, "b", &vsync);
 	shState->graphics().setVsync(vsync);
 	return mrb_nil_value();
 }

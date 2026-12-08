@@ -25,6 +25,10 @@ module Settings
       def fullscreen(value)
         Graphics.fullscreen = $console = value
       end
+
+	  def vsync(value)
+		Graphics.vsync_mode=value
+	  end
       
       def resolution(value)
         if (!Graphics::RESOLUTION_OVERRIDDEN)
@@ -52,11 +56,6 @@ module Settings
 
       def scaling_mode(value)
         Graphics.smooth = value != 0
-      end
-
-      VSYNC_MODES = [1, -1, 0]
-      def vsync(value)
-        Graphics.vsync_mode = VSYNC_MODES[value]
       end
 
       # ----------------------------------------------- UI -----------------------------------------------

@@ -151,6 +151,10 @@ void SDLRender::setTextureSmooth(TexHandle handle, bool smooth){
 		tex->smooth = smooth;
 }
 
+void SDLRender::setVsync(bool value){
+	SDL_SetRenderVSync(renderer, value ? 1 : 0);
+}
+
 void SDLRender::setTextureRepeat(TexHandle handle, bool repeat){
 	boundTexture = handle.id;
 	if (SdlTexture *tex = texture(handle.id))
@@ -831,8 +835,7 @@ public:
 	SDLRenderContext(SDL_Window *window){
 		SDL_PropertiesID props = SDL_CreateProperties();
 		SDL_SetPointerProperty(props, SDL_PROP_RENDERER_CREATE_WINDOW_POINTER, window);
-		SDL_SetNumberProperty(props, SDL_PROP_RENDERER_CREATE_PRESENT_VSYNC_NUMBER, conf.syncToRefreshrate ? 1 : 0);
-
+		
 		renderer = SDL_CreateRendererWithProperties(props);
 		SDL_DestroyProperties(props);
 		if(!renderer)

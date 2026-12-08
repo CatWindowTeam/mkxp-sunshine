@@ -1315,6 +1315,25 @@ void GPURender::swapWindow(SDL_Window *){
 	renderStatsEndSwap();
 }
 
+void GPURender::setVsync(bool value){
+	SDL_GPUPresentMode mode = SDL_GPU_PRESENTMODE_VSYNC;
+
+	if(value){
+		if(SDL_WindowSupportsGPUPresentMode(device, window, SDL_GPU_PRESENTMODE_MAILBOX)){
+			mode = SDL_GPU_PRESENTMODE_MAILBOX;
+		}else if(SDL_WindowSupportsGPUPresentMode(device, window, SDL_GPU_PRESENTMODE_VSYNC)){
+			mode = SDL_GPU_PRESENTMODE_VSYNC;
+		}
+	}else{
+		if(SDL_WindowSupportsGPUPresentMode(device, window, SDL_GPU_PRESENTMODE_IMMEDIATE)){
+			mode = SDL_GPU_PRESENTMODE_IMMEDIATE;
+		}
+	}
+
+
+	SDL_SetGPUSwapchainParameters(device, window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode);
+}
+
 void GPURender::suspendContext(SDL_Window *){}
 void GPURender::resumeContext(SDL_Window *){}
 static SDL_GPUDevice *probedDevice = 0;
@@ -1335,12 +1354,13 @@ public:
 		}
 
 		SDL_GPUPresentMode mode = SDL_GPU_PRESENTMODE_VSYNC;
-		if(!conf.syncToRefreshrate && SDL_WindowSupportsGPUPresentMode(device, window, SDL_GPU_PRESENTMODE_IMMEDIATE))
+		if(SDL_WindowSupportsGPUPresentMode(device, window, SDL_GPU_PRESENTMODE_IMMEDIATE)){
 			mode = SDL_GPU_PRESENTMODE_IMMEDIATE;
+		}
 
 		SDL_SetGPUSwapchainParameters(device, window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode);
 
-		Log("driver: ", SDL_GetGPUDeviceDriver(device));
+		Log("SDL GPU API driver: ", SDL_GetGPUDeviceDriver(device));
 		createdDevice = device;
 		createdWindow = window;
 	}

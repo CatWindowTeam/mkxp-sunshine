@@ -810,8 +810,8 @@ void Graphics::setFullscreen(bool value){
 	p->threadData->ethread->requestFullscreenMode(value);
 }
 
-void Graphics::setVsync(int value){
-	p->threadData->ethread->requestVsync(value);
+void Graphics::setVsync(bool value){
+	p->render.setVsync(value);
 }
 
 void Graphics::setSmooth(bool value){

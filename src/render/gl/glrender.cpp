@@ -10,6 +10,7 @@
 		#include "gl-debug.h"
 	#endif
 	#include "quad.h"
+	#include "logger.h"
 	#include "vertex.h"
 	#include "shader.h"
 	#include <assert.h>
@@ -673,6 +674,17 @@
 		SDL_GL_MakeCurrent(window, static_cast<SDL_GLContext>(context));
 	}
 
+	void GLRender::setVsync(bool value){
+		if(value){
+			//if adaptive VSync unavible, we use default vsync
+			if(!SDL_GL_SetSwapInterval(-1)){
+				SDL_GL_SetSwapInterval(1);
+			}
+		}else{
+			SDL_GL_SetSwapInterval(0);
+		}
+	}
+
 	class GLRenderContext final : public IRenderContext{
 	public:
 		GLRenderContext(SDL_Window *window) : context(SDL_GL_CreateContext(window)){
@@ -713,7 +725,6 @@
 	};
 
 	void glSetupWindowAttributes(){
-		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 		#ifndef NDEBUG
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG);
 		#endif

@@ -155,6 +155,7 @@ public:
 	virtual void setLightSources(const std::vector<LightSource> &sources) = 0;
 	virtual void setAmbient(float value) = 0;
 	virtual void setScale(float value) = 0;
+	virtual void setVsync(bool value) = 0;
 	virtual void beginBlit(const RenderTarget &target) = 0;
 	virtual void beginBlitScreen(const Vec2i &size) = 0;
 	virtual void blitSource(const RenderTarget &source) = 0;

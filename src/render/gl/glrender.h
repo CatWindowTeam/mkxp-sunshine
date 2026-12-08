@@ -102,6 +102,7 @@
 		void swapWindow(SDL_Window *window);
 		void suspendContext(SDL_Window *window);
 		void resumeContext(SDL_Window *window);
+		void setVsync(bool value);
 	private:
 		void beginBlitTo(FboHandle fbo, const Vec2i &size);
 		struct Geometry{
