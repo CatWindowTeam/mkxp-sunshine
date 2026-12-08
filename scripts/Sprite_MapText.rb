@@ -55,6 +55,7 @@ class Sprite_MapText < Sprite
   def correctX(xDelta)
     #do nothing
   end
+  
   def correctY(yDelta)
     #do nothing
   end

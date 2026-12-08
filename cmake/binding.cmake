@@ -1,8 +1,6 @@
 if(SUNSHINE_BINDING STREQUAL "ruby")
-	set(mruby_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/external/mruby/mruby.c")
-#	set_source_files_properties(${mruby_SOURCES} PROPERTIES LANGUAGE CXX)	
-	add_library(mruby STATIC ${mruby_SOURCES})
-	if(SUNSHINE_LTO)
+	add_library(mruby STATIC "${CMAKE_CURRENT_SOURCE_DIR}/external/mruby/mruby.c")
+	if(SUNSHINE_LTO_ENABLED)
 		set_property(TARGET mruby PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
 	endif()
 	target_compile_options(mruby PRIVATE "${COPT_NATIVE}" "${COPT_UNSAFE}" "${COPT_LTO}" "${COPT_C}" "${COPT_SANITIZER}")
@@ -24,6 +22,11 @@ if(SUNSHINE_BINDING STREQUAL "ruby")
 	)
 	
 	ProcessWithXXDIn(${CMAKE_CURRENT_BINARY_DIR} EMBEDDED_SOURCE "module_rpg.mrb" ".")
+
+	# xScripts.rxdata
+	if(SUNSHINE_BUILD_XSCRIPTS)
+		add_subdirectory(scripts)
+	endif()
 elseif(SUNSHINE_BINDING STREQUAL "cruby")
 	message(FATAL_ERROR "MRI binding is deprecated")
 elseif(SUNSHINE_BINDING STREQUAL "benchmark")

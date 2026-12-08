@@ -40,7 +40,7 @@
 		if(gl.DebugMessageCallback){
 			gl.DebugMessageCallback(arbDebugFunc, p);
 		}else{
-			Log("No OpenGL debug extensions found");
+			Warn_Log("No OpenGL debug extensions found");
 		}
 	}
 

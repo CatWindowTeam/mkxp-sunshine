@@ -45,17 +45,8 @@ class Scene_Title
     @menu.x = Graphics.width - MENU_X
     @menu.y = Graphics.height - MENU_Y
     redraw_menu
-    
-    @debug = Sprite.new(@viewport)
-    @debug.x = 5
-    @debug.y = 5
-    @debug.z += 1
-    @debug.visible = Settings[:debug_text_scene_title] || false
-    @debug.bitmap = Bitmap.new(400, ENTRY_HEIGHT * 6)
-    redraw_debug
 
     Language.register_text_sprite(self.class.name + "_contents", @menu)
-    Language.register_text_sprite(self.class.name + "_debug", @debug)
 
     # Make cursor graphic
     @cursor = Sprite.new(@viewport)
@@ -111,18 +102,11 @@ class Scene_Title
     Graphics.freeze
     # Dispose of title graphic
     @update_connection.disconnect
-
     @background.dispose
-
     @menu.bitmap.dispose
     @menu.dispose
-
     @cursor.bitmap.dispose
     @cursor.dispose
-
-    @debug.bitmap.dispose
-    @debug.dispose
-
     @viewport.dispose
 
     @window_settings_title.dispose
@@ -143,19 +127,6 @@ class Scene_Title
     @menu.bitmap.draw_text(0, ENTRY_HEIGHT * 3, 150, 24, tr("...")) if $game_switches[160] && $game_switches[152]
   end
 
-  def redraw_debug
-    if !@debug
-      return
-    end
-
-    @debug.bitmap.clear
-    @debug.bitmap.draw_text(0, ENTRY_HEIGHT, 400, ENTRY_HEIGHT, "SunshineEngine v#{Sunshine::VERSION}")
-    if ModLoader::IS_ENABLED
-      @debug.bitmap.draw_text(0, ENTRY_HEIGHT * 2, 400, ENTRY_HEIGHT, tr("Mods loaded: ") + ModLoader::COUNT.to_s)
-      @debug.bitmap.draw_text(0, ENTRY_HEIGHT * 3, 400, ENTRY_HEIGHT, tr("PreloadScripts loaded: ") + ModLoader::PRELOAD_SCRIPTS_COUNT.to_s)
-    end
-  end
-
   def redraw_bgs
     @background.redraw_bgs
     
@@ -165,8 +136,6 @@ class Scene_Title
 
   # Frame Update
   def update
-    @debug.visible = Settings[:debug_text_scene_title] || false # if undefined don't render
-
     return if @background.update
     
     if Input.trigger?(Input::F8)
@@ -278,7 +247,6 @@ class Scene_Title
 
   def redraw
     redraw_menu
-    redraw_debug
     @window_settings_title&.redraw_all
   end
 end

@@ -22,19 +22,14 @@ class Spriteset_Map
     @update_connection = Graphics.viewport_resized do |w, h|
       @viewport.rect.width = w
       @viewport.rect.height = h
-
       @viewport_bg.rect.width = w
       @viewport_bg.rect.height = h
-
       @viewport_pics.rect.width = w
       @viewport_pics.rect.height = h
-
       @viewport_particles.rect.width = w
       @viewport_particles.rect.height = h
-
       @viewport_lights.rect.width = w
       @viewport_lights.rect.height = h
-
       @viewport_flash.rect.width = w
       @viewport_flash.rect.height = h
     end
@@ -103,8 +98,6 @@ class Spriteset_Map
     end
     # Make timer sprite
     @timer_sprite = Sprite_Timer.new
-    # debug hud
-    @debug_sprite = Sprite_Debug.new
     # Make dynamic light
     @dynamic_light = DynamicLight.new(@viewport_lights)
     # Panorama animation timer
@@ -155,8 +148,6 @@ class Spriteset_Map
     @particles.dispose if @particles
     # Dispose of timer sprite
     @timer_sprite.dispose
-    #debug hud
-    @debug_sprite.dispose
     # Dispose of viewports
     @viewport.dispose
     @viewport_pics.dispose
@@ -426,8 +417,6 @@ class Spriteset_Map
     @particles.update if @particles
     # Update timer sprite
     @timer_sprite.update
-    # Update debug sprite
-    @debug_sprite.update
     # Set screen color tone and shake position
     @viewport.tone = $game_screen.tone + $game_map.ambient
     @viewport.origin_x = $game_screen.shake

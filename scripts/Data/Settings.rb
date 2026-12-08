@@ -63,8 +63,6 @@ module Settings
 				:log_level	            => 3,
 				:debug                  => false,
 				:debug_character        => false,
-				:debug_text_scene_title => true,
-				:debug_text             => false,
 				:debug_picture_names    => false,
 				:debug_lightmap         => false,
 			}
@@ -749,12 +747,6 @@ class Window_Settings
 				:type => :bool,
 				:name => "Show debug character",
 				:parameter => :debug_character,
-				:icons => [[1, 0]],
-			},
-			{
-				:type => :bool,
-				:name => "Show debug text",
-				:parameter => :debug_text,
 				:icons => [[1, 0]],
 			},
 			{

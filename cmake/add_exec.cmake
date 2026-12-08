@@ -28,3 +28,5 @@ else()
 		${EMBEDDED_SOURCE}
 	)
 endif()
+
+set(SUNSHINE_LTO_TARGETS ${APP_TARGET})

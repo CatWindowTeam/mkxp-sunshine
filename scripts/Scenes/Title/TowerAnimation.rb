@@ -431,26 +431,19 @@ class Scene_Title
     def dispose_tower
       return if tower_disposed?
       @black.dispose
-
       @atlas.dispose
-      
       @floor.dispose
         
       @wall_right.dispose
       @wall_center.dispose
       @wall_left.dispose
-        
       @mirror_wall_right.dispose
       @mirror_wall_center.dispose
       @mirror_wall_left.dispose
-        
       @pedestal.dispose
-        
       @lamp.dispose
       @lamp_light.dispose
-        
-      @base_bitmap.dispose
-        
+      @base_bitmap.dispose       
       @front_wall_right.dispose
       @front_wall_center.dispose
       @front_wall_left.dispose

@@ -6,7 +6,10 @@ endif()
 if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
+
 set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Debug Release)
+set(SUNSHINE_LTO_ENABLED OFF)
+
 project(oneshot C CXX)
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/xxd.cmake)
@@ -15,12 +18,11 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/data.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/options.cmake)
 include(CheckIPOSupported)
 
-# LTO
 if(SUNSHINE_LTO)
 	check_ipo_supported(RESULT ipo_supported OUTPUT ipo_error LANGUAGES CXX)
 	if(NOT MinGW)
 		if(ipo_supported)
-	    	set_property(TARGET ${APP_TARGET} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+	    	set(SUNSHINE_LTO_ENABLED ON)
 		else()
 	    	message(FATAL_ERROR "IPO/LTO is not supported: ${ipo_error}")
 		endif()
@@ -41,11 +43,6 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/platform.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/compiler_tweaks.cmake)
 # meow
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps.cmake)
-
-# xScripts.rxdata
-if(SUNSHINE_BUILD_XSCRIPTS)
-	add_subdirectory(scripts)
-endif()
 
 message(STATUS "")
 message(STATUS "----------------------------")

@@ -44,12 +44,10 @@
 
 static void mrbBindingExecute();
 static void mrbBindingTerminate();
-static void mrbBindingGC();
 
 ScriptBinding scriptBindingImpl = {
     mrbBindingExecute,
-    mrbBindingTerminate,
-    mrbBindingGC
+    mrbBindingTerminate
 };
 
 ScriptBinding *scriptBinding = &scriptBindingImpl;
@@ -288,10 +286,4 @@ static void mrbBindingTerminate() {
 	mrb_state* mrb = static_cast<mrb_state*>(shState->bindingData());
 	if(mrb)
 		mrb_raise(mrb, ((MRBBindingData*)mrb->ud)->shudownExc, "termination requested");
-}
-
-static void mrbBindingGC() {
-	mrb_state* mrb = static_cast<mrb_state*>(shState->bindingData());
-	if(mrb)
-		mrb_full_gc(mrb);
 }

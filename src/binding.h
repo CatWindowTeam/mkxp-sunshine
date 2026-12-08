@@ -31,8 +31,6 @@ struct ScriptBinding{
 	 * function will perform a longjmp instead of returning,
 	 * so be careful about any variables with local storage */
 	void (*terminate) (void);
-	// Call Garbage collector of binding
-	void (*gc) (void);
 };
 
 /* VTable defined in the binding source */

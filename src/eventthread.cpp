@@ -242,9 +242,6 @@ void EventThread::process(RGSSThreadData &rtData){
 				if (!EventThread::gamepadEnabled)
 					continue;
 				break;
-			case SDL_EVENT_LOW_MEMORY:
-				scriptBinding->gc();
-				break;
 			case SDL_EVENT_QUIT:
 			case SDL_EVENT_WINDOW_DESTROYED:
 				if(rtData.allowExit){

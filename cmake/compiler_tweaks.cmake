@@ -6,3 +6,7 @@ target_compile_options(${APP_TARGET} PRIVATE
 	${COPT_SANITIZER}
 )
 target_link_options(${APP_TARGET} PRIVATE ${LOPT_BASE})
+
+if(SUNSHINE_LTO_ENABLED)
+	set_property(TARGET ${APP_TARGET} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+endif()

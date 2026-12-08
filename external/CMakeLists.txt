@@ -7,15 +7,6 @@ add_subdirectory("${CMAKE_SOURCE_DIR}/external/SDL_ttf" EXCLUDE_FROM_ALL)
 add_subdirectory("${CMAKE_SOURCE_DIR}/external/SDL_net" EXCLUDE_FROM_ALL)
 add_subdirectory("${CMAKE_SOURCE_DIR}/external/sigc" EXCLUDE_FROM_ALL)
 
-# -Wno-template-body for compatibility with latest GCC
-# TODO: move -Wno-template-body to libsigc++
-target_compile_options(sigc-3.0 PRIVATE "${OPTIONS_NATIVE}"
-	"${COPT_C}" "-Wno-template-body"
-	"${COPT_UNSAFE}" "${COPT_LTO}" "${COPT_CXX}"
-	"${COPT_UNSAFE_CXX}" "${COPT_NATIVE}"
-	"${COPT_SANITIZER}"
-)
-
 set(targets 
 	SDL3_net-static
 	SDL3_image-static
@@ -34,6 +25,7 @@ set(targets
 	harfbuzz
 	plutosvg
 	FLAC
+	sigc-3.0
 )
 
 foreach(t IN LISTS targets)
@@ -43,10 +35,16 @@ foreach(t IN LISTS targets)
             								"${COPT_LTO}" "${COPT_C}" "${COPT_SANITIZER}"
             								"$<$<COMPILE_LANGUAGE:CXX>:${COPT_CXX}>"
             								"$<$<COMPILE_LANGUAGE:CXX>:${COPT_UNSAFE_CXX}>")
-		if(SUNSHINE_LTO)
+		if(SUNSHINE_LTO_ENABLED)
+			message(STATUS "Configuring LTO for ${t}")
 			set_property(TARGET ${t} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
 		endif()
     else()
         message(WARNING "${t} not found, skip")
     endif()
 endforeach()
+
+
+# -Wno-template-body for compatibility with latest GCC
+# TODO: move -Wno-template-body to libsigc++
+target_compile_options(sigc-3.0 PRIVATE "-Wno-template-body")
