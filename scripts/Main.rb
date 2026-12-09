@@ -12,13 +12,11 @@ begin
   $console = Graphics.fullscreen
   Graphics.frame_rate = 60
   Font.default_size = 20
-  #debug shit 
-  Input.set_led(255, 150, 30)
   # Registering parameters
   Settings.reset!
   # Load persistent data
   Persistent.load
-
+  
   # Prepare for transition
   Graphics.freeze
   # Make scene object (title screen)
