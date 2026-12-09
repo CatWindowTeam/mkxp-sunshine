@@ -37,37 +37,6 @@ class Game_Party
     end
   end
   #--------------------------------------------------------------------------
-  # * Battle Test Party Setup
-  #--------------------------------------------------------------------------
-  def setup_battle_test_members
-    @actors = []
-    $data_system.test_battlers.each do |battler|
-      actor = $game_actors[battler.actor_id]
-      actor.level = battler.level
-      gain_weapon(battler.weapon_id, 1)
-      gain_armor(battler.armor1_id, 1)
-      gain_armor(battler.armor2_id, 1)
-      gain_armor(battler.armor3_id, 1)
-      gain_armor(battler.armor4_id, 1)
-      actor.equip(0, battler.weapon_id)
-      actor.equip(1, battler.armor1_id)
-      actor.equip(2, battler.armor2_id)
-      actor.equip(3, battler.armor3_id)
-      actor.equip(4, battler.armor4_id)
-      actor.recover_all
-      @actors.push(actor)
-    end
-    @items = {}
-    (1...$data_items.size).each do |i|
-      if $data_items[i].name != ""
-        occasion = $data_items[i].occasion
-        if occasion == 0 or occasion == 1
-          @items[i] = 99
-        end
-      end
-    end
-  end
-  #--------------------------------------------------------------------------
   # * Refresh Party Members
   #--------------------------------------------------------------------------
   def refresh

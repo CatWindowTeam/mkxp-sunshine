@@ -1542,9 +1542,6 @@ module RPG
       @actor_collapse_se = RPG::AudioFile.new("", 80)
       @enemy_collapse_se = RPG::AudioFile.new("", 80)
       @words = RPG::System::Words.new
-      @test_battlers = []
-      @test_troop_id = 1
-      @start_map_id = 1
       @start_x = 0
       @start_y = 0
       @battleback_name = ""
@@ -1574,9 +1571,6 @@ module RPG
     attr_accessor :actor_collapse_se
     attr_accessor :enemy_collapse_se
     attr_accessor :words
-    attr_accessor :test_battlers
-    attr_accessor :test_troop_id
-    attr_accessor :start_map_id
     attr_accessor :start_x
     attr_accessor :start_y
     attr_accessor :battleback_name
@@ -1603,15 +1597,13 @@ module Kernel
     e.backtrace || []
   end
   module_function :caller
-end
 
-class SystemExit < Exception
-end
-
-module Kernel
   def abort(message = nil)
     puts message if message
     raise SystemExit, message || 'exit'
   end
   module_function :abort
+end
+
+class SystemExit < Exception
 end
