@@ -743,6 +743,7 @@ class Window_Settings
 				:icons => [[1, 0]],
 				:parameter => :debug
 			},
+			<% if DEBUG %>
 			{
 				:type => :bool,
 				:name => "Show debug character",
@@ -761,6 +762,7 @@ class Window_Settings
 				:parameter => :debug_lightmap,
 				:icons => [[1, 0]],
 			},
+			<% end %>
 			:sep,
 			{
 				:type => :key,

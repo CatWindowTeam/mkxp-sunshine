@@ -1,5 +1,6 @@
 class DynamicLight
   def initialize(viewport)
+  	<% if DEBUG %>
     @debug_sprite = Sprite.new(viewport)
     @debug_sprite.bitmap = Bitmap.new(1, 1)
     @debug_sprite.bitmap.fill_rect(0,0,1,1,Color.new(255,255,255))
@@ -7,6 +8,7 @@ class DynamicLight
     @debug_sprite.scale_y = Graphics.height
     @debug_sprite.visible = false
     @debug_sprite.order = -1
+	<% end %>
 
     @light_sprite = LightMap.new(viewport)
     @light_sprite.wallmap = Bitmap.new($game_map.width * 32, $game_map.height * 32)
@@ -22,11 +24,13 @@ class DynamicLight
         end
       end
     end
-    
+
+    <% if DEBUG %>
     @update_connection = Graphics.viewport_resized do |w, h|
       @debug_sprite.scale_x = w
       @debug_sprite.scale_y = h
     end
+    <% end %>
     
     if $light == nil
       return
@@ -45,17 +49,23 @@ class DynamicLight
   end
 
   def dispose
+  	<% if DEBUG %>
     @update_connection.disconnect
+    <% end %>
     @light_sprite.wallmap.dispose
     @light_sprite.dispose
+    <% if DEBUG %>
     @debug_sprite.bitmap.dispose
     @debug_sprite.dispose
+    <% end %>
   end
 
   def update
     # dont render light if its disabled or not awaked
     @light_sprite.visible = Settings[:light] && $light.awaked
+    <% if DEBUG %>
     @debug_sprite.visible = Settings[:debug_lightmap] && @light_sprite.visible
+    <% end %>
     if !@light_sprite.visible
       return
     end

@@ -12,14 +12,16 @@ class Sprite_Character
     @light_sprite.blend_type = 1
     @character = character
     @lightmap_exists = File.exist?("Graphics/Lightmaps/#{@character.character_name}.png")
-    #@debug_sprite = Sprite.new(viewport)
-    #@debug_sprite.bitmap = Bitmap.new(32, 32)
-    #@debug_sprite.bitmap.fill_rect(0, 0, 32, 32, Color.new(255, 0, 0))
-    #@debug_sprite.bitmap.fill_rect(8, 8, 16, 16, Color.new(0, 0, 255))
-    #@debug_sprite.order = 10000
-    #@text_sprite = Sprite.new(viewport)
-    #@text_sprite.bitmap = Bitmap.new(Graphics.width, 24)
-    #@text_sprite.bitmap.font.size = 12
+    <% if DEBUG %>
+    @debug_sprite = Sprite.new(viewport)
+    @debug_sprite.bitmap = Bitmap.new(32, 32)
+    @debug_sprite.bitmap.fill_rect(0, 0, 32, 32, Color.new(255, 0, 0))
+    @debug_sprite.bitmap.fill_rect(8, 8, 16, 16, Color.new(0, 0, 255))
+    @debug_sprite.order = 10000
+    @text_sprite = Sprite.new(viewport)
+    @text_sprite.bitmap = Bitmap.new(Graphics.width, 24)
+    @text_sprite.bitmap.font.size = 12
+    <% end %>
     update
   end
   #--------------------------------------------------------------------------
@@ -37,25 +39,29 @@ class Sprite_Character
     @light_sprite.mirror_x = @sprite.mirror_x = @character.mirror_x
     @light_sprite.mirror_y = @sprite.mirror_y = @character.mirror_y
 
-    #@debug_sprite.visible = Settings[:debug_text]
-    #@debug_sprite.x = @character.x * 32 - $game_map.display_x / 4
-    #@debug_sprite.y = @character.y * 32 - $game_map.display_y / 4
+	<% if DEBUG %>
+    @debug_sprite.visible = Settings[:debug_text]
+    @debug_sprite.x = @character.x * 32 - $game_map.display_x / 4
+    @debug_sprite.y = @character.y * 32 - $game_map.display_y / 4
+    <% end %>
     
     dir = (@character.direction - 2) / 2
-    #if Settings[:debug_text] && (@last_char_name != character.character_name || dir != @old_dir) 
-    #  @text_sprite.bitmap.clear
-    #  @text_sprite.bitmap.draw_text(0, 0, 256, 12, "#{dir == 0 ? "↓" : dir == 1 ? "←" : dir == 2 ? "→" : "↑"} #{@character.character_name}")
-    #  @last_char_name = @character.character_name
-    #  @old_dir = dir
-    #elsif !Settings[:debug_text] && @last_char_name != "мямямя :3"
-    #  @text_sprite.bitmap.clear
-    #  @last_char_name = "мямямя :3"
-    #end
-    #if Settings[:debug_text]
-    #  @text_sprite.x = @character.screen_x
-    #  @text_sprite.y = @character.screen_y
-    #  @text_sprite.order = 100
-    #end
+    <% if DEBUG %>
+    if Settings[:debug_text] && (@last_char_name != character.character_name || dir != @old_dir) 
+      @text_sprite.bitmap.clear
+      @text_sprite.bitmap.draw_text(0, 0, 256, 12, "#{dir == 0 ? "↓" : dir == 1 ? "←" : dir == 2 ? "→" : "↑"} #{@character.character_name}")
+      @last_char_name = @character.character_name
+      @old_dir = dir
+    elsif !Settings[:debug_text] && @last_char_name != "мямямя :3"
+      @text_sprite.bitmap.clear
+      @last_char_name = "мямямя :3"
+    end
+    if Settings[:debug_text]
+      @text_sprite.x = @character.screen_x
+      @text_sprite.y = @character.screen_y
+      @text_sprite.order = 100
+    end
+    <% end %>
     
     # Update sprites
     @sprite.update
@@ -200,10 +206,12 @@ class Sprite_Character
     @light_sprite.dispose
     @sprite = nil
     @light_sprite = nil
-    #if @text_sprite && !@text_sprite.disposed?
-	#	@text_sprite.dispose
-	#	@text_sprite = nil
-    #end
+    <% if DEBUG %>
+    if @text_sprite && !@text_sprite.disposed?
+		@text_sprite.dispose
+		@text_sprite = nil
+    end
+    <% end %>
   end
 
   def disposed?
