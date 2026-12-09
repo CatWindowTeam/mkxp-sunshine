@@ -37,52 +37,11 @@ class Persistent
   attr_reader :lang
   @@file_name = nil
   def initialize
-    steam_lang = nil
-    oneshot_lang = nil
-    
-    begin
-      if defined?(Steam) && defined?(Steam::LANG)
-        steam_lang = Steam::LANG
-      end
-    rescue
-      steam_lang = nil
-    end
-    
-    begin
-      if defined?(Oneshot) && defined?(Oneshot::LANG)
-        oneshot_lang = Oneshot::LANG
-      end
-    rescue
-      oneshot_lang = nil
-    end
-    
-    lang_code = nil
-    if steam_lang && steam_lang.to_s.length > 0
-      lang_code = steam_lang
-    elsif oneshot_lang && oneshot_lang.to_s.length > 0
-      lang_code = oneshot_lang
-    else
-      lang_code = 'en'
-    end
-    
-    begin
-      self.lang = LanguageCode.new(lang_code)
-    rescue
-      # Fallback
-      self.lang = LanguageCode.new('en')
-    end
+    self.lang = LanguageCode.new('en')
     
     begin
       if File.exist?("zh_CN.ver")
         self.lang = LanguageCode.new("zh_CN")
-      end
-    rescue
-      # ignore
-    end
-    
-    begin
-      if defined?(Steam) && !Steam.enabled?
-        self.lang = LanguageCode.new("en")
       end
     rescue
       # ignore
@@ -98,14 +57,8 @@ class Persistent
     else
       @lang = LanguageCode.new(val)
     end
-    
-    begin
-      if defined?(Language)
-        Language.set(@lang)
-      end
-    rescue => e
-      print("error: " + e.message)
-    end
+
+    Language.set(@lang)
   end
   
   def langcode
@@ -137,11 +90,7 @@ class Persistent
   
   def initialize_file_name
     begin
-      if defined?(Oneshot) && defined?(Oneshot::SAVE_PATH)
-        @@file_name = Oneshot::SAVE_PATH + '/persistent.dat'
-      else
-        @@file_name = './persistent.dat'
-      end
+      @@file_name = Oneshot::SAVE_PATH + '/persistent.dat'
     rescue
       @@file_name = './persistent.dat'
     end
@@ -164,11 +113,7 @@ class Persistent
       file_name = nil
       
       begin
-        if defined?(Oneshot) && defined?(Oneshot::SAVE_PATH)
-          file_name = Oneshot::SAVE_PATH + '/persistent.dat'
-        else
-          file_name = './persistent.dat'
-        end
+        file_name = Oneshot::SAVE_PATH + '/persistent.dat'
       rescue
         file_name = './persistent.dat'
       end
