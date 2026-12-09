@@ -49,13 +49,7 @@ void renderStatsEndSwap(){
 		return;
 
 	const double f = frames;
-	char line[256];
-	SDL_snprintf(line, sizeof(line), "[RS] fps %d | draws %d | verts %d | uploads %.1f (%d KB) | cpu %.2f ms | swap %.2f ms",
-	         (int) (f * 1e9 / (now - windowStart)),
-	         (int) (totalDraws / f), (int) (totalVertices / f),
-	         totalUploads / f, (int) (totalUploadBytes / f / 1024),
-	         workNs / f / 1e6, swapNs / f / 1e6);
-	Log(line);
+	Log("FPS ", (int)(f * 1e9 / (now - windowStart)), " | draw calls ", totalDraws / f, " | verts ", totalVertices / f, " | uploads ", totalUploads / f, " | CPU ", totalUploadBytes / f / 1024, " | swap ", workNs / f / 1e6, swapNs / f / 1e6);
 
 	windowStart = now;
 	frames = 0;

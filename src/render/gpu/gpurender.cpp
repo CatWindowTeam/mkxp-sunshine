@@ -1317,7 +1317,6 @@ void GPURender::swapWindow(SDL_Window *){
 
 void GPURender::setVsync(bool value){
 	SDL_GPUPresentMode mode = SDL_GPU_PRESENTMODE_VSYNC;
-
 	if(value){
 		if(SDL_WindowSupportsGPUPresentMode(device, window, SDL_GPU_PRESENTMODE_MAILBOX)){
 			mode = SDL_GPU_PRESENTMODE_MAILBOX;
@@ -1329,8 +1328,7 @@ void GPURender::setVsync(bool value){
 			mode = SDL_GPU_PRESENTMODE_IMMEDIATE;
 		}
 	}
-
-
+	
 	SDL_SetGPUSwapchainParameters(device, window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode);
 }
 
