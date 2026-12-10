@@ -63,12 +63,6 @@ check_option_c(OPTIONS_RELEASE
 	-fhardcfr-check-noreturn-calls=never
 	-fstack-check=no
 	-fmerge-all-constants
-	-fgraphite
-	-floop-block
-	-fgraphite-identity
-	-floop-nest-optimize
-	-floop-parallelize-all
-	-floop-interchange
 )
 
 set(targets SDL3_net-static SDL3_image-static SDL3-static ${PROJECT_NAME})
