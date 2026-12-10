@@ -45,7 +45,6 @@
 #include "logger.h"
 #include "eventthread.h"
 #include "exception.h"
-#include "i18n.h"
 #include "meow.h"
 #include "modloader.h"
 #include "portable.h"
@@ -103,7 +102,6 @@ int main(int argc, char *argv[]){
   	SDL_SetHint("SDL_HINT_INVALID_PARAM_CHECKS", "1");
 
   	startTime = std::chrono::high_resolution_clock::now();
-  	loadLanguageMetadata();
  	SDL_SetHint("SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS", "0");
  	SDL_SetAppMetadata("Oneshot: Sunshine", VERSION_STRING, "meow.catwindowteam.sunshine");
 	#if unix_like
@@ -313,8 +311,6 @@ int main(int argc, char *argv[]){
 
   		/* Clean up any remainin events */
   		eventThread.cleanup();
-  		unloadLocale();
-  		unloadLanguageMetadata();
   		MIX_DestroyMixer(mixer);
   	}catch(std::exception &e){
   		crash_screen(win, e.what());

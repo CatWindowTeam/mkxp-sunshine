@@ -11,7 +11,6 @@ public:
 	~Sunshine();
 	void loadNoise();
 	Bitmap* noiseBitmap() const;
-
 private:
 	Bitmap* noise;
 };
