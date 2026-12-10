@@ -32,7 +32,7 @@ elseif(VITA)
 elseif(TERMUX)
 	# Termux support still broken.
     #https://github.com/termux/termux-packages/blob/master/x11-packages/sdl3/build.sh
-    set(PLATFORM_LIBRARIES android-shmem)
+    target_link_libraries(${APP_TARGET} PRIVATE android-shmem)
     #patch SDL3 sources for Termux
     execute_process(COMMAND find external/SDL -type f -exec sed -i -e "s/\\([^A-Za-z0-9_]__ANDROID\\)\\(__[^A-Za-z0-9_]\\)/\\1_NO_TERMUX\\2/g" -e "s/\\([^A-Za-z0-9_]__ANDROID\\)__$/\\1_NO_TERMUX__/g" "{}" + WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
@@ -40,7 +40,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
 	target_compile_definitions(${APP_TARGET} PRIVATE UNICODE)
 	target_link_libraries(${APP_TARGET} PRIVATE secur32 shlwapi winmm mingw32)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
-    set(PLATFORM_LIBRARIES log)
+	target_link_libraries(${APP_TARGET} PRIVATE log)
     if(TERMUX)
 		detect_de_pkgs()
     endif()
