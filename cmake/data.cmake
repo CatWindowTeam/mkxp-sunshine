@@ -9,16 +9,9 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 	    -ffp-contract=fast
 	    -fdelete-dead-exceptions
 	    -fmerge-all-constants
-	    # Graphite
-        -fgraphite
-	    -floop-block
-	    -fgraphite-identity
-	    -floop-nest-optimize
-	    -floop-parallelize-all
-	    -floop-interchange
 	    ${EXTRA_COPT}
 	)
-
+	
 	check_option(COPT_CXX
 	    -fno-rtti
 	)
@@ -51,6 +44,18 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 		  	-fno-threadsafe-statics
 		)
 
+		if(SUNSHINE_GCC_GRAPHITE)
+			check_option(COPT_GRAPHITE
+        		-fgraphite
+			    -floop-block
+			    -fgraphite-identity
+			    -floop-nest-optimize
+			    -floop-parallelize-all
+			    -floop-interchange
+			)
+			list(APPEND COPT_C ${COPT_GRAPHITE})
+		endif()
+	
 		if(NOT WIN32)
 			check_option(COPT_UNSAFE_CXX_UNWIND -fno-unwind-tables -fno-asynchronous-unwind-tables)
 			list(APPEND COPT_UNSAFE_CXX ${COPT_UNSAFE_CXX_UNWIND})
