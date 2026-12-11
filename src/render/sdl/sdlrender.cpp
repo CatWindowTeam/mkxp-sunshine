@@ -40,22 +40,10 @@ static SDL_FColor additiveColor(SDL_FColor c, const EffectUniforms &u){
 	return c;
 }
 
-static float fractPart(float v){
-	return v - floorf(v);
-}
-
-SDLRender::SDLRender(const Config &conf, SDL_Renderer *renderer)
-    : StatefulRender(conf),
-      renderer(renderer),
-      target(0),
-      maxTexSize(0),
-      stateValid(false),
-      appliedTarget(0),
-      appliedClipOn(false)
-{
+SDLRender::SDLRender(const Config &conf, SDL_Renderer *renderer) : StatefulRender(conf), renderer(renderer), target(0), maxTexSize(0), stateValid(false), appliedTarget(0), appliedClipOn(false){
 	SDL_PropertiesID props = SDL_GetRendererProperties(renderer);
 	maxTexSize = (int) SDL_GetNumberProperty(props, SDL_PROP_RENDERER_MAX_TEXTURE_SIZE_NUMBER, 4096);
-	if (maxTexSize <= 0 || SDL_strcmp(SDL_GetRendererName(renderer), "software") == 0)
+	if(maxTexSize <= 0 || SDL_strcmp(SDL_GetRendererName(renderer), "software") == 0)
 		maxTexSize = std::max(maxTexSize, 16384);
 
 	apiNameStr = SDL_GetRendererName(renderer);
