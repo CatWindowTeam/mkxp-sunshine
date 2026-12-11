@@ -19,13 +19,20 @@
 ** along with mkxp.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <SDL3/SDL_platform_defines.h>
+#include <SDL3/SDL_iostream.h>
 #include <string>
 #include <vector>
 #include <exception>
 #include <mruby.h>
+#ifdef SDL_PLATFORM_DOS
+	#include <sys/types.h>
+	#include <unistd.h>
+	#define offset_t long long
+	#define off_t long
+#endif
 #include <zlib.h>
 #include <physfs.h>
-#include <SDL3/SDL_iostream.h>
 #include "SDL3/SDL_stdinc.h"
 #include "exception.h"
 #include "binding.h"

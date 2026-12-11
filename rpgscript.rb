@@ -66,9 +66,9 @@ scripts = []
 final.each do |path|
   name = path.delete_suffix('.rb').sub(/^#{Regexp.escape(scripts_dir)}\/?/, '')
 
-  preprocess = Tempfile.create
+  preprocess = Tempfile.create(["#{name}-"])
   preprocess.syswrite(ERB.new(File.read(path)).result(binding))
-  Tempfile.create(['script-', '.mrb']) do |tmp|
+  Tempfile.create(['', '.mrb']) do |tmp|
     tmp.close
 
     unless system('mrbc', '-g', '-o', tmp.path, preprocess.path)

@@ -609,8 +609,7 @@ void Sprite::defaultSpriteShaderInit(ShaderType effect){
 
 	/* When both flashing and effective color are set,
 	 * the one with higher alpha will be blended */
-	const Vec4 *blend = (flashing && flashColor.w > p->color->norm.w) ?
-		                 &flashColor : &p->color->norm;
+	const Vec4 *blend = (flashing && flashColor.w > p->color->norm.w) ? &flashColor : &p->color->norm;
 
 	render.setColor(*blend);
 	render.setModulate(p->modulate->norm);

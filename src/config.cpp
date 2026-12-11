@@ -39,9 +39,6 @@ Config conf;
 		a.add_option("--fixedAspectRatio", fixedAspectRatio, "Preserve game screen aspect ratio, as opposed to stretch-to-fill");
 		a.add_option("--width", defScreenW, "Window width");
 		a.add_option("--height", defScreenH, "Window height");
-		#ifdef SUNSHINE_PROFILER
-			a.add_option("--profiler", profiler, "Embeded in engine profiler");
-		#endif
 		a.add_option("--syncToRefreshrate", syncToRefreshrate, "Use a fixed framerate that is approx. equal to the "
 																"native screen refresh rate. This is different from "
 																"'fixedFramerate' because the actual frame rate is "

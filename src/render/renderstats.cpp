@@ -49,7 +49,13 @@ void renderStatsEndSwap(){
 		return;
 
 	const double f = frames;
-	Log("FPS ", (int)(f * 1e9 / (now - windowStart)), " | draw calls ", totalDraws / f, " | verts ", totalVertices / f, " | uploads ", totalUploads / f, " | CPU ", totalUploadBytes / f / 1024, " | swap ", workNs / f / 1e6, swapNs / f / 1e6);
+	Log("FPS ", (int)(f * 1e9 / (now - windowStart)),
+		" draw calls ", (int)(totalDraws / f),
+		" verts ", (int)(totalVertices / f),
+		" uploads ", totalUploads / f,
+		" CPU ", totalUploadBytes / f / 1024,
+		" swap ", swapNs / f / 1e6,
+		" work ", workNs / f / 1e6);
 
 	windowStart = now;
 	frames = 0;

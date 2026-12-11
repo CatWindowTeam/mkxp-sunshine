@@ -51,9 +51,6 @@
 #include "sharedstate.h"
 #include "sunshine.h"
 #include "memory.h"
-#ifdef SUNSHINE_PROFILER
-	#include "profiler.h"
-#endif
 #include "icon.png.xxd"
 #include "gamecontrollerdb.txt.xxd"
 // avoid LSP server errors
@@ -266,14 +263,6 @@ int main(int argc, char *argv[]){
   		/* Start RGSS thread */
   		SDL_Thread *rgssThread = SDL_CreateThread(rgssThreadFun, "rgss", &rtData);
 
-		// profiller thread
-  		#ifdef SUNSHINE_PROFILER
-  			SDL_Thread *profilerThread = nullptr;
-  			if(conf.profiler){
-				profilerThread = SDL_CreateThread(profiler_thread, "profiler", &rtData);
-			}
-  		#endif
-
   		/* Start event processing */
   		eventThread.process(rtData);
   		/* Request RGSS thread to stop */
@@ -297,13 +286,6 @@ int main(int argc, char *argv[]){
   		}else{
     		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, conf.windowTitle, "The RGSS script seems to be stuck and Sunshine will now force quit", win);
   		}
-
-		// profiller thread
-  		#ifdef SUNSHINE_PROFILER
-  			if(conf.profiler){
-				SDL_WaitThread(profilerThread, 0);
-			}
-  		#endif
 		
   		if(!rtData.rgssErrorMsg.empty()) {
     		throw Exception(rtData.rgssErrorMsg);

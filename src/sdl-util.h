@@ -29,23 +29,6 @@ struct AtomicFlag{
 		mutable SDL_AtomicInt atom;
 };
 
-inline bool readFileSDL(const char *path, std::string &out){
-	SDL_IOStream *f = SDL_IOFromFile(path, "rb");
-	if (!f)
-		return false;
-
-	long size = SDL_GetIOSize(f);
-	size_t back = out.size();
-
-	out.resize(back+size);
-	size_t read = SDL_ReadIO(f, &out[back], size);
-	SDL_CloseIO(f);
-	if (read != (size_t) size)
-		out.resize(back+read);
-
-	return true;
-}
-
 template<size_t bufSize = 248, size_t pbSize = 8>
 class SDLRWBuf : public std::streambuf{
 public:

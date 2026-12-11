@@ -13,6 +13,7 @@ target_include_directories(${APP_TARGET}
 							${CMAKE_BINARY_DIR}/external/sigc
 							${CMAKE_SOURCE_DIR}
 							${CMAKE_BINARY_DIR}
+							${BINDING_INCLUDE}
 )
 
 target_link_libraries(${APP_TARGET} PRIVATE
@@ -24,4 +25,5 @@ target_link_libraries(${APP_TARGET} PRIVATE
 	ZLIB::ZLIBSTATIC
 	PhysFS::PhysFS
 	sigc-3.0
+	${BINDING_LIBRARY}
 )

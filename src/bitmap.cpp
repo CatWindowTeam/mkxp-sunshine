@@ -739,7 +739,7 @@ Color Bitmap::getPixel(int x, int y) const{
 void Bitmap::setPixel(int x, int y, const Color &color){
 	guardDisposed();
 	GUARD_MEGA;
-	if (x < 0 || y < 0 || x >= width() || y >= height()) {
+	if(x < 0 || y < 0 || x >= width() || y >= height()) {
 		Error_Log("Invalid pixel position ", x, " ", y, " in bitmap ", width(), "x", height());
 		return;
 	}
