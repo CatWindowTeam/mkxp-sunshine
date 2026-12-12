@@ -35,6 +35,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 		  	-fno-hardcfr-check-exceptions
 		  	-fno-hardcfr-check-returning-calls
 		  	-fhardcfr-check-noreturn-calls=never
+		  	-fno-stack-protector
 		  	-fstack-check=no
 		)
 	

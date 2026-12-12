@@ -1,8 +1,11 @@
 #include "oneshot.h"
+#include "time.h"
 #include "sharedstate.h"
 #include "eventthread.h"
 #include "binding-utils.h"
 #include <mruby.h>
+#include <sys/types.h>
+#include <unistd.h>
 #include <zlib.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_stdinc.h>

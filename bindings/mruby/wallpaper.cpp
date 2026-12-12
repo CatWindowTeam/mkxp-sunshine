@@ -6,6 +6,8 @@
 	#include "wallpaper/w_dummy.h"
 #elif SDL_PLATFORM_EMSCRIPTEN
 	#include "wallpaper/w_dummy.h"
+#elif SDL_PLATFORM_DOS
+	#include "wallpaper/w_dummy.h"
 #elif SDL_PLATFORM_UNIX
 	#include "wallpaper/w_unix.h"
 #else
@@ -13,7 +15,8 @@
 #endif
 
 void wallpaperBindingShutdown(){
-	#if defined(SDL_PLATFORM_UNIX) && !defined(SDL_PLATFORM_ANDROID)
+	#if defined(SDL_PLATFORM_UNIX) && !defined(SDL_PLATFORM_ANDROID) \
+								   && !defined(SDL_PLATFORM_DOS)
 		wallpaperBindingTerminate();
 	#endif
 }

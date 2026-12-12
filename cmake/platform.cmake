@@ -29,6 +29,9 @@ if(EMSCRIPTEN)
     target_link_options(app PRIVATE"--preload-file=${EMSCRIPTEIN_ASSETS_PATH}")
 elseif(VITA)
 	target_link_libraries(${APP_TARGET} PRIVATE webp sharpyuv)
+elseif(DJGPP)
+	set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
+	add_compile_options(-Wno-attributes)
 elseif(TERMUX)
 	# Termux support still broken.
     #https://github.com/termux/termux-packages/blob/master/x11-packages/sdl3/build.sh

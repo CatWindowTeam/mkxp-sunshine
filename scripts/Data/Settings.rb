@@ -60,7 +60,6 @@ module Settings
 				:gamepad_deadzone       => 5,
 
 				# ------------ Debug ------------
-				:log_level	            => 3,
 				:debug                  => false,
 				:debug_character        => false,
 				:debug_picture_names    => false,
@@ -730,13 +729,6 @@ class Window_Settings
 			},
 		],
 		"Debug" => [
-			{
-				:type => :enum,
-				:name => "Log Level",
-				:parameter => :log_level,
-				:values => ["Fatal Error", "Error", "Warning", "Info", "Debug"],
-				:icons => [[1, 0]],
-			},
 			{
 				:type => :bool,
 				:name => "Debug mode",

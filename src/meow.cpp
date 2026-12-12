@@ -46,8 +46,8 @@ void crash_screen(SDL_Window* win, const char* crash_message){
 	std::vector<std::string> cd;
 	cd.reserve(7);
 	cd.emplace_back("If you're sure that the problem is not with");
-	cd.emplace_back("your device, nor with your modifications, nor your ham-fisted setup, please");
-	cd.emplace_back("report the bug to the developers.");
+	cd.emplace_back("your device, nor with your modifications, nor your ham-fisted setup,");
+	cd.emplace_back("please report the bug to the developers.");
 	cd.emplace_back(std::string{"VERSION: "} + VERSION_STRING);
 	cd.emplace_back(std::string{"MSG: "} + crash_message);
 	cd.emplace_back("");

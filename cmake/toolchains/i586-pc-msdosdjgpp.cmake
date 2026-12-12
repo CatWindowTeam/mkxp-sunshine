@@ -1,5 +1,7 @@
 # from SDL3
 set(CMAKE_SYSTEM_NAME DOS)
+set(CMAKE_SYSTEM_VERSION 1)
+set(CMAKE_SYSTEM_PROCESSOR i386)
 set(DJGPP TRUE)
 
 # CMake's Platform/DOS.cmake assumes OpenWatcom naming conventions (no prefix,

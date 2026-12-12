@@ -1,15 +1,14 @@
-//TODO: rewrite it to SDL3 only solution
-
+//TODO: rewrite it
 #include <mruby.h>
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_time.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_platform_defines.h>
+#include <ctime>
+#include <time.h>
+#include <string>
 #include "logger.h"
 #include "binding-utils.h"
-#include <ctime>
-#include <string>
-
 static SDL_DateTime dt;
 static SDL_Time ticks;
 
@@ -48,17 +47,19 @@ static SDL_Time currentTime(){
 static SDL_Time secondsToNs(mrb_state *mrb, mrb_value seconds){
 	if (mrb_integer_p(seconds))
 		return SDL_SECONDS_TO_NS(mrb_integer(seconds));
+
 	return static_cast<SDL_Time>(mrb_as_float(mrb, seconds) * SDL_NS_PER_SECOND);
 }
 
 static struct tm localTime(SDL_Time ns){
 	time_t seconds = static_cast<time_t>(ns / SDL_NS_PER_SECOND);
 	struct tm result{};
-	#ifdef SDL_PLATFORM_WINDOWS
-		localtime_s(&result, &seconds);
-	#else
-		localtime_r(&seconds, &result);
-	#endif
+	result.tm_year = dt.year;
+	result.tm_mon  = dt.month - 1;
+	result.tm_mday = dt.day;
+	result.tm_hour = dt.hour;
+	result.tm_min  = dt.minute;
+	result.tm_sec  = dt.second;
 	return result;
 }
 
@@ -150,7 +151,7 @@ TIME_FIELD(sec, local.tm_sec)
 TIME_FIELD(wday, local.tm_wday)
 TIME_FIELD(yday, local.tm_yday + 1)
 
-static void timeClassInit(mrb_state *mrb){
+void TimeBindingInit(mrb_state *mrb){
 	struct RClass *klass = defineDataClass(mrb, "Time");
 	mrb_include_module(mrb, klass, mrb_module_get(mrb, "Comparable"));
 	mrb_define_class_method(mrb, klass, "now", timeNow, MRB_ARGS_NONE());
@@ -174,22 +175,13 @@ static void timeClassInit(mrb_state *mrb){
 	mrb_define_method(mrb, klass, "sec", time_sec, MRB_ARGS_NONE());
 	mrb_define_method(mrb, klass, "wday", time_wday, MRB_ARGS_NONE());
 	mrb_define_method(mrb, klass, "yday", time_yday, MRB_ARGS_NONE());
-}
-
-void TimeBindingInit(mrb_state *mrb){
-	timeClassInit(mrb);
-	struct RClass *m = mrb_define_module(mrb, "CTime");
-	mrb_define_module_function(mrb, m, "month", get_month, MRB_ARGS_NONE());
-	mrb_define_module_function(mrb, m, "day", get_day, MRB_ARGS_NONE());
-	mrb_define_module_function(mrb, m, "hour", get_hours, MRB_ARGS_NONE());
-	mrb_define_module_function(mrb, m, "at", timeAt, MRB_ARGS_ARG(1, 1));
 	if (!SDL_GetCurrentTime(&ticks)){
-		Log("SDL_GetCurrentTime failed: ", SDL_GetError());
+		Error_Log("SDL_GetCurrentTime failed: ", SDL_GetError());
 		return;
 	}
 
 	if (!SDL_TimeToDateTime(ticks, &dt, true)){
-		Log("SDL_TimeToDateTime failed: ", SDL_GetError());
+		Error_Log("SDL_TimeToDateTime failed: ", SDL_GetError());
 		return;
 	}
 }

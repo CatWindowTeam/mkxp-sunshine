@@ -80,11 +80,6 @@ module Settings
       def skip_text(value)
         $game_switches[253] = value != 0
       end
-
-	  def log_level(value)
-		Logger.log_level=value
-	  end
-	
       # --------------------------------------------- End :3 ---------------------------------------------
     end
   end
