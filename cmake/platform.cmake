@@ -23,6 +23,7 @@ macro(detect_de_pkgs)
 endmacro()
 
 set(UNIX_SYSTEMS Linux FreeBSD OpenBSD NetBSD)
+set(ENABLE_JOURNAL ON)
 
 if(EMSCRIPTEN)
     set_target_properties(${APP_TARGET} PROPERTIES SUFFIX ".html")
@@ -31,9 +32,12 @@ if(EMSCRIPTEN)
     # this can make game slower, but SunshineEngine depends on it 
     target_compile_options(${APP_TARGET} PRIVATE -sDISABLE_EXCEPTION_CATCHING=0 -sFORCE_FILESYSTEM)
     add_compile_options(-fexceptions)
+    set(ENABLE_JOURNAL OFF)
 elseif(VITA)
+	set(ENABLE_JOURNAL OFF)
 	target_link_libraries(${APP_TARGET} PRIVATE webp sharpyuv)
 elseif(DOS)
+	set(ENABLE_JOURNAL OFF)
 	set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
 	add_compile_options(-Wno-attributes -Wno-incompatible-pointer-types)
 	# for ZLIB
@@ -56,4 +60,10 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
     endif()
 elseif(CMAKE_SYSTEM_NAME IN_LIST UNIX_SYSTEMS)
     detect_de_pkgs()
+endif()
+
+
+if(NOT ENABLE_JOURNAL)
+	target_compile_definitions(${APP_TARGET} PRIVATE SUNSHINE_JOURNAL_DISABLE)
+	set(SDLNET_STUB_ONLY ON)
 endif()
