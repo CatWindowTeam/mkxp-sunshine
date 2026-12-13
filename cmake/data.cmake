@@ -76,8 +76,6 @@ else()
 		-g
 		-pipe
 		-Og
-		-Wduplicated-branches
-		-Wduplicated-cond
 	)
 endif()
 

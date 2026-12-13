@@ -26,7 +26,7 @@ set(UNIX_SYSTEMS Linux FreeBSD OpenBSD NetBSD)
 
 if(EMSCRIPTEN)
     set_target_properties(${APP_TARGET} PROPERTIES SUFFIX ".html")
-    target_link_options(${APP_TARGET} PRIVATE --preload-file=${EMSCRIPTEIN_ASSETS_PATH})
+    target_link_options(${APP_TARGET} PRIVATE --embed-file "${EMSCRIPTEIN_ASSETS_PATH}")
     target_link_options(${APP_TARGET} PRIVATE "--shell-file ${CMAKE_CURRENT_SOURCE_DIR}/misc/shell.html")
     # this can make game slower, but SunshineEngine depends on it 
     target_compile_options(${APP_TARGET} PRIVATE -sDISABLE_EXCEPTION_CATCHING=0 -sFORCE_FILESYSTEM)

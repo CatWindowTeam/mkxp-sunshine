@@ -21,7 +21,7 @@ struct Config {
     const char* windowTitle = "Oneshot: Sunshine";
 
     bool syncToRefreshrate = false;
-    std::string renderer = "gl-mkxp";
+    std::string renderer = "simple";
     bool renderStats = false;
     bool subImageFix = false;
     bool enableBlitting = true;

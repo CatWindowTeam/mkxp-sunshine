@@ -5,7 +5,9 @@ RUE_TEXT = "put me in the big portal"
 SUPPORTED_DE = ["cinnamon", "mate", "kde", "xfce", "gnome", "lxde", "lxqt"]
 
 def april_fools?
-  ((CTime.month == 4 && CTime.day == 1) or Settings[:enforce_april_fools])
+  #todo rewrite Time class
+  now = Time.now
+  ((now.month == 4 && now.day == 1) or Settings[:enforce_april_fools])
 end
 
 module Script
@@ -702,7 +704,7 @@ def watcher_tell_time
   if Settings[:streamer_privacy]
 	hour = 0
   else
-	hour = CTime.hour
+	hour = Time.hour
   end
   if hour >= 6 && hour < 12
     Script.tmp_v1 = 0
@@ -717,7 +719,7 @@ end
 
 def plight_start_timer
   # TODO: test and fix this bullshit
-  $game_oneshot.plight_timer = CTime.at(0)
+  $game_oneshot.plight_timer = Time.at(0)
 end
 
 def plight_update_timer
