@@ -101,34 +101,34 @@ int main(int argc, char *argv[]){
   	startTime = std::chrono::high_resolution_clock::now();
  	SDL_SetHint("SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS", "0");
  	SDL_SetAppMetadata("Oneshot: Sunshine", VERSION_STRING, "meow.catwindowteam.sunshine");
-	#if unix_like
+	#if SDL_PLATFORM_UNIX
   		SDL_SetHint("SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR", "0");
   		SDL_SetHint("SDL_HINT_VIDEO_X11_ENABLE_XSYNC_EXT", "1");
-	#elif windows
+	#elif SDL_PLATFORM_WINDOWS
   		SDL_SetHint("SDL_HINT_WINDOWS_RAW_KEYBOARD", "1");
   		SDL_SetHint("SDL_HINT_WINDOWS_RAW_KEYBOARD_EXCLUDE_HOTKEYS", "1");
-	#elif mkxp_android
+	#elif SDL_PLATFORM_ANDROID
   		SDL_SetHint("SDL_HINT_ANDROID_ALLOW_PERSISTENT_FOLDER_ACCESS", "1");
   		SDL_SetHint("SDL_HINT_TOUCH_MOUSE_EVENTS", "1");
   		SDL_SetHint("SDL_HINT_MOUSE_TOUCH_EVENTS", "1");
-	#elif dos
+	#elif SDL_PLATFORM_DOS
   		SDL_SetHint("SDL_HINT_DOS_ALLOW_DIRECT_FRAMEBUFFER", "1");
 	#endif
 
 	/* initialize SDL first */
 	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD) == false)[[unlikely]]{
-    	WarnMsg("Error initializing SDL: %s", SDL_GetError());
+    	WarnMsg("SDL: %s", SDL_GetError());
     	return 1;
   	}
 
   	if(TTF_Init() == false)[[unlikely]]{
-		WarnMsg("Error initializing SDL_ttf: %s", SDL_GetError());
+		WarnMsg("SDL_ttf: %s", SDL_GetError());
     	SDL_Quit();
     	return 1;
   	}
 
   	if(MIX_Init() == false)[[unlikely]]{
-    	WarnMsg("Error initializing SDL_mixer: %s", SDL_GetError());
+    	WarnMsg("SDL_mixer: %s", SDL_GetError());
     	TTF_Quit();
     	SDL_Quit();
     	return 1;
@@ -174,13 +174,11 @@ int main(int argc, char *argv[]){
 	  		}
 		#endif
 
-		#ifndef SDL_PLATFORM_DOS
-  			if(!conf.gameFolder.empty()){
-    			if(chdir(conf.gameFolder.c_str()) != 0)[[unlikely]]{
-      				throw Exception("Unable to switch into gameFolder ", conf.gameFolder);
-    			}
-  			}
-		#endif
+  		if(!conf.gameFolder.empty()){
+    		if(chdir(conf.gameFolder.c_str()) != 0)[[unlikely]]{
+      			throw Exception("Unable to switch into gameFolder ", conf.gameFolder);
+    		}
+  		}
 
 		/* OSX and Windows have their own native ways of
 		 * dealing with icons; don't interfere with them */
@@ -193,7 +191,7 @@ int main(int argc, char *argv[]){
 		#endif
 
 		// TODO: rewrite this shit
-		#ifndef SDL_PLATFORM_ANDROID
+		#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_DOS) || defined(SDL_PLATFORM_EMSCRIPTEN)
   			std::string path;
   			if(!conf.gameFolder.empty()) {
     			if(conf.gameFolder == ".") {

@@ -73,7 +73,7 @@ static mrb_value nikoStart(mrb_state *mrb, mrb_value self){
 
 void nikoBindingInit(mrb_state *mrb){
 	struct RClass *m = mrb_define_module(mrb, "Niko");
-	#ifdef SDL_PLATFORM_ANDROID
+	#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_DOS)
 		mrb_define_module_function(mrb, m, "do_your_thing", nikoStart_dummy, MRB_ARGS_NONE());
 	#else
 		//if(SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0){

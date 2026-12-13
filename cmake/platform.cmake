@@ -26,12 +26,18 @@ set(UNIX_SYSTEMS Linux FreeBSD OpenBSD NetBSD)
 
 if(EMSCRIPTEN)
     set_target_properties(${APP_TARGET} PROPERTIES SUFFIX ".html")
-    target_link_options(app PRIVATE"--preload-file=${EMSCRIPTEIN_ASSETS_PATH}")
+    target_link_options(${APP_TARGET} PRIVATE --preload-file=${EMSCRIPTEIN_ASSETS_PATH})
+    target_link_options(${APP_TARGET} PRIVATE "--shell-file ${CMAKE_CURRENT_SOURCE_DIR}/misc/shell.html")
+    # this can make game slower, but SunshineEngine depends on it 
+    target_compile_options(${APP_TARGET} PRIVATE -sDISABLE_EXCEPTION_CATCHING=0 -sFORCE_FILESYSTEM)
+    add_compile_options(-fexceptions)
 elseif(VITA)
 	target_link_libraries(${APP_TARGET} PRIVATE webp sharpyuv)
-elseif(DJGPP)
+elseif(DOS)
 	set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
-	add_compile_options(-Wno-attributes)
+	add_compile_options(-Wno-attributes -Wno-incompatible-pointer-types)
+	# for ZLIB
+	set_property(TARGET ${APP_TARGET} PROPERTY CXX_EXTENSIONS ON)
 elseif(TERMUX)
 	# Termux support still broken.
     #https://github.com/termux/termux-packages/blob/master/x11-packages/sdl3/build.sh
@@ -43,6 +49,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
 	target_compile_definitions(${APP_TARGET} PRIVATE UNICODE)
 	target_link_libraries(${APP_TARGET} PRIVATE secur32 shlwapi winmm mingw32)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
+	# if we even need this?
 	target_link_libraries(${APP_TARGET} PRIVATE log)
     if(TERMUX)
 		detect_de_pkgs()

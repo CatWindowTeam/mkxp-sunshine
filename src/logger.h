@@ -5,6 +5,10 @@
 #include <utility>
 #include <vector>
 #include "meow.h"
+#include <SDL3/SDL_platform_defines.h>
+#ifdef SDL_PLATFORM_EMSCRIPTEN
+	#include <emscripten/console.h>
+#endif
 #ifdef SUNSHINE_COLORED_TERMINAL_OUTPUT
 	#include "rang.hpp"
 #endif
@@ -16,10 +20,14 @@ void Debug_Log(Args&&... args){
 		buf << "[DBG] ";
 	    (buf << ... << args) << '\n';
     	auto message = buf.str();
-    	#ifdef SUNSHINE_COLORED_TERMINAL_OUTPUT
-    		std::cout << rang::fgB::cyan << message << rang::fg::reset;
-    	#else
-    		std::cout << message;
+		#ifdef SDL_PLATFORM_EMSCRIPTEN
+			emscripten_console_log(message.c_str());
+		#else
+    		#ifdef SUNSHINE_COLORED_TERMINAL_OUTPUT
+    			std::cout << rang::fgB::cyan << message << rang::fg::reset;
+    		#else
+    			std::cout << message;
+    		#endif
     	#endif
     	logs.push_back(std::move(message));
     #endif
@@ -32,7 +40,11 @@ void Log(Args&&... args){
     (buf << ... << args) << '\n';
     auto message = buf.str();
 
-	std::cout << message;
+	#ifdef SDL_PLATFORM_EMSCRIPTEN
+		emscripten_console_log(message.c_str());
+	#else
+		std::cout << message;
+	#endif
     logs.push_back(std::move(message));
 }
 
@@ -44,10 +56,14 @@ void Warn_Log(Args&&... args){
     (buf << ... << args) << '\n';
     auto message = buf.str();
 
-	#ifdef SUNSHINE_COLORED_TERMINAL_OUTPUT
-		std::cout << rang::fgB::yellow << message << rang::fg::reset;
+	#ifdef SDL_PLATFORM_EMSCRIPTEN
+		emscripten_console_warn(message.c_str());
 	#else
-    	std::cout << message;
+		#ifdef SUNSHINE_COLORED_TERMINAL_OUTPUT
+			std::cout << rang::fgB::yellow << message << rang::fg::reset;
+		#else
+    		std::cout << message;
+    	#endif
     #endif
     logs.push_back(std::move(message));
 }
@@ -59,11 +75,15 @@ void Error_Log(Args&&... args){
 	
     (buf << ... << args) << '\n';
     auto message = buf.str();
-
-	#ifdef SUNSHINE_COLORED_TERMINAL_OUTPUT
-		std::cout << rang::fgB::red << message << rang::fg::reset;
+    
+	#ifdef SDL_PLATFORM_EMSCRIPTEN
+		emscripten_console_error(message.c_str());
 	#else
-    	std::cout << message;
+		#ifdef SUNSHINE_COLORED_TERMINAL_OUTPUT
+			std::cout << rang::fgB::red << message << rang::fg::reset;
+		#else
+    		std::cout << message;
+    	#endif
     #endif
     logs.push_back(std::move(message));
 }

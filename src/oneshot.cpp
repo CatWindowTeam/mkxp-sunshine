@@ -131,6 +131,8 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 		p->os = "vita";
 	#elif SDL_PLATFORM_DOS
 		p->os = "dos";
+	#elif SDL_PLATFORM_EMSCRIPTEN
+		p->os = "web";
 	#endif
 
 	//username
@@ -156,7 +158,7 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 		}
 		p->journal = "_______.exe";
 	#elif SDL_PLATFORM_DOS
-		p->journal = "_______.COM";
+		p->journal = "_______.com";
 		p->userName = "Player";
 	#elif SDL_PLATFORM_UNIX
 		// Get user's name
@@ -184,7 +186,9 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 	#elif SDL_PLATFORM_VITA
 		const char* path = "ux0:/data/Sunshine";
 	#elif SDL_PLATFORM_DOS
-		const char* path = "C:\\";
+		const char* path = SDL_GetCurrentDirectory();
+	#elif SDL_PLATFORM_EMSCRIPTEN
+		const char* path = "/";
 	#else
 		const char* path = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
 		if(path == nullptr){

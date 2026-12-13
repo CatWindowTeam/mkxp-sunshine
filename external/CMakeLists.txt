@@ -1,8 +1,9 @@
 add_subdirectory("${CMAKE_SOURCE_DIR}/external/ZLIB" EXCLUDE_FROM_ALL)
-add_library(ZLIB::ZLIB ALIAS zlibstatic)
-set(ZLIB_LIBRARY zlibstatic)
-set(ZLIB_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/ZLIB")
-
+if(DOS)
+    target_compile_options(zlibstatic PRIVATE -U_LARGEFILE64_SOURCE)
+    target_compile_options(zlibstatic INTERFACE -U_LARGEFILE64_SOURCE)
+    target_compile_options(zlibstatic PUBLIC -U_LARGEFILE64_SOURCE)
+endif()
 add_subdirectory("${CMAKE_SOURCE_DIR}/external/PhysFS" EXCLUDE_FROM_ALL)
 add_subdirectory("${CMAKE_SOURCE_DIR}/external/SDL" EXCLUDE_FROM_ALL)
 add_subdirectory("${CMAKE_SOURCE_DIR}/external/SDL_mixer" EXCLUDE_FROM_ALL)

@@ -1,5 +1,5 @@
 # shared compiler and linker options
-if(CMAKE_BUILD_TYPE STREQUAL "Release")
+if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
 	check_option(COPT_C
 	    -O3
 	    -fno-ident
@@ -21,13 +21,17 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 		LINKER:--gc-sections
 		LINKER:--no-copy-dt-needed-entries
 		LINKER:--icf=safe
-		LINKER:--strip-all
 		LINKER:--relax
 		LINKER:--build-id=none
 		LINKER:--as-needed
 		LINKER:--no-whole-archive
 		LINKER:-z,start-stop-gc
 	)
+
+	if(NOT CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+		check_linker_option(LOPT_BASE_STRIP_DEBUG LINKER:--strip-all)
+		list(APPEND LOPT_BASE ${LOPT_BASE_STRIP_DEBUG})
+	endif()
 
 	if(SUNSHINE_UNSAFE_OPTIMIZATIONS)
 		check_option(COPT_UNSAFE
@@ -44,23 +48,28 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 		  	-fno-enforce-eh-specs
 		  	-fno-threadsafe-statics
 		)
+	endif()
 
-		if(SUNSHINE_GCC_GRAPHITE)
-			check_option(COPT_GRAPHITE
-        		-fgraphite
-			    -floop-block
-			    -fgraphite-identity
-			    -floop-nest-optimize
-			    -floop-parallelize-all
-			    -floop-interchange
-			)
-			list(APPEND COPT_C ${COPT_GRAPHITE})
-		endif()
+	if(SUNSHINE_GCC_GRAPHITE)
+		check_option(COPT_GRAPHITE
+       		-fgraphite
+		    -floop-block
+		    -fgraphite-identity
+		    -floop-nest-optimize
+		    -floop-parallelize-all
+		    -floop-interchange
+		)
+		list(APPEND COPT_C ${COPT_GRAPHITE})
+	endif()
 	
-		if(NOT WIN32)
-			check_option(COPT_UNSAFE_CXX_UNWIND -fno-unwind-tables -fno-asynchronous-unwind-tables)
-			list(APPEND COPT_UNSAFE_CXX ${COPT_UNSAFE_CXX_UNWIND})
-		endif()
+	if(NOT WIN32 AND NOT DOS AND NOT CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+		check_option(COPT_UNSAFE_CXX_UNWIND -fno-unwind-tables -fno-asynchronous-unwind-tables)
+		list(APPEND COPT_UNSAFE_CXX ${COPT_UNSAFE_CXX_UNWIND})
+	endif()
+	
+	if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+		check_option(COPT_RELEASE_DEBUG -g)
+		list(APPEND COPT_C ${COPT_RELEASE_DEBUG})
 	endif()
 else()
 	check_option(COPT_C

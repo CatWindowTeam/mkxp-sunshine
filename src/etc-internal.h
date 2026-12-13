@@ -22,8 +22,9 @@
 #pragma once
 #include "util.h"
 #include <SDL3/SDL_rect.h>
-
-constexpr float PI = 3.14159265358979323846f;
+#ifndef PI
+	constexpr float PI = 3.14159265358979323846f;
+#endif 
 
 struct Vec2{
 	float x, y;

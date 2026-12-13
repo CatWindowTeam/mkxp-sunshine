@@ -16,7 +16,10 @@
 
 void wallpaperBindingShutdown(){
 	#if defined(SDL_PLATFORM_UNIX) && !defined(SDL_PLATFORM_ANDROID) \
-								   && !defined(SDL_PLATFORM_DOS)
+								   && !defined(SDL_PLATFORM_DOS) \
+								   && !defined(SDL_PLATFORM_EMSCRIPTEN)
+					
+								   
 		wallpaperBindingTerminate();
 	#endif
 }

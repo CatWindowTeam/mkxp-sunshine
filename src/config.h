@@ -48,6 +48,10 @@ struct Config {
     	std::string customDataPath;
     	std::string commonDataPath = "ux0:/data/Sunshine";
     	std::string gameFolder = "ux0:/data/Sunshine";
+    #elif SDL_PLATFORM_EMSCRIPTEN
+    	std::string customDataPath;
+    	std::string commonDataPath;
+    	std::string gameFolder = "/";
     #else
     	std::string customDataPath;
     	std::string commonDataPath;
