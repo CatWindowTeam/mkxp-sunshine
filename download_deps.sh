@@ -1,3 +1,2 @@
 #!/bin/sh
-git submodule update --init --recursive --single-branch
-git submodule foreach --recursive git pull
+git submodule update --init --recursive --progress --depth 1 --remote
