@@ -3,7 +3,7 @@
 git submodule update --init --single-branch --depth 1 --remote
 
 function download(){
-	local root="$(ped)"
+	local root="$(pwd)"
 	local path="$1"
 	cd $path
 	cat .gitmodules | \
@@ -15,7 +15,12 @@ function download(){
 		url=$3
 		read line; set -- $line
     		branch=$3
-		git clone --filter=blob:none $url $path -b $branch --recursive --depth 1 --single-branch --no-tags
+		echo "$path"
+		if [ -d "$path" ]; then
+			git -C "$path" pull
+		else
+  			git clone --filter=blob:none $url $path -b $branch --recursive --depth 1 --single-branch --no-tags --also-filter-submodules
+		fi
 	done
 	cd $root
 }
