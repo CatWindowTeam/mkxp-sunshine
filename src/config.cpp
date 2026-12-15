@@ -10,7 +10,7 @@ Config conf;
 	#endif
 	#include "meow.h"
 	#include "logger.h"
-	#include "CLI/CLI.hpp"
+	#include <CLI/CLI.hpp>
 	#include <SDL3/SDL_filesystem.h>
 	#include <SDL3/SDL_system.h>
 	#include <SDL3/SDL_stdinc.h>

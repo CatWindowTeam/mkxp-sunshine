@@ -1,3 +1,44 @@
+set(SUNSHINE_LTO_ENABLED OFF)
+set(EMBEDDED_INPUT
+	shader/common.h
+	shader/transSimple.frag
+	shader/trans.frag
+	shader/hue.frag
+	shader/sprite.frag
+	shader/worldMachine.frag
+	shader/water.frag
+	shader/crt.frag
+	shader/tilemapWater.frag
+	shader/plane.frag
+	shader/gray.frag
+	shader/bitmapBlit.frag
+	shader/flatColor.frag
+	shader/simple.frag
+	shader/simpleColor.frag
+	shader/simpleAlpha.frag
+	shader/simpleAlphaUni.frag
+	shader/dynamicLight.frag
+	shader/flashMap.frag
+	shader/obscured.frag
+	shader/minimal.vert
+	shader/simple.vert
+	shader/simpleColor.vert
+	shader/sprite.vert
+	shader/tilemap.vert
+	shader/blur.frag
+	shader/blurH.vert
+	shader/blurV.vert
+	shader/simpleMatrix.vert
+	assets/icon.png
+	assets/crash.png
+	assets/noise.png
+	assets/niko1.png
+	assets/niko2.png
+	assets/niko3.png
+	assets/the_modded_machine.png
+)
+
+
 # shared compiler and linker options
 if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
 	check_option(COPT_C
@@ -9,11 +50,14 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
 	    -ffp-contract=fast
 	    -fdelete-dead-exceptions
 	    -fmerge-all-constants
+	    -fno-math-errno
 	    ${EXTRA_COPT}
 	)
 	
 	check_option(COPT_CXX
 	    -fno-rtti
+	    -fstrict-enums
+	    -fimplicit-constexpr
 	)
 
 	check_linker_option(LOPT_BASE

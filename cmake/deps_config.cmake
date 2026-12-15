@@ -1,3 +1,150 @@
+FetchContent_Declare(
+    fetch_sdl
+    URL https://github.com/libsdl-org/SDL/archive/refs/tags/release-3.4.22.tar.gz
+)
+
+FetchContent_Declare(
+    fetch_sdl_image
+    URL https://github.com/libsdl-org/SDL_image/archive/refs/tags/release-3.4.10.tar.gz
+)
+
+FetchContent_Declare(
+    fetch_sdl_net
+    URL https://github.com/libsdl-org/SDL_net/archive/refs/tags/release-3.2.0.tar.gz
+)
+
+FetchContent_Declare(
+    fetch_rang
+    GIT_REPOSITORY https://github.com/agauniyal/rang.git
+    GIT_SHALLOW TRUE
+    GIT_TAG master
+    GIT_PROGRESS TRUE
+)
+
+FetchContent_Declare(
+    fetch_sigc
+    GIT_REPOSITORY https://github.com/libsigcplusplus/libsigcplusplus
+    GIT_SHALLOW TRUE
+    GIT_TAG master
+    GIT_PROGRESS TRUE
+)
+
+FetchContent_Declare(
+    fetch_physfs
+    GIT_REPOSITORY https://github.com/icculus/physfs.git
+    GIT_SHALLOW TRUE
+    GIT_TAG main
+    GIT_PROGRESS TRUE
+)
+
+FetchContent_Declare(
+    fetch_zlib
+    GIT_REPOSITORY https://github.com/madler/zlib.git
+    GIT_SHALLOW TRUE
+    GIT_TAG develop
+    GIT_PROGRESS TRUE
+)
+
+FetchContent_Declare(
+    fetch_sdl_mixer
+    GIT_REPOSITORY https://github.com/libsdl-org/SDL_mixer.git
+    GIT_SUBMODULES_RECURSE TRUE
+    GIT_SHALLOW TRUE
+    GIT_TAG main
+    GIT_PROGRESS TRUE
+)
+
+FetchContent_Declare(
+    fetch_sdl_ttf
+    GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git
+    GIT_SUBMODULES_RECURSE TRUE
+    GIT_SHALLOW TRUE
+    GIT_TAG main
+    GIT_PROGRESS TRUE
+)
+
+FetchContent_Declare(
+    fetch_robin_map
+    GIT_REPOSITORY https://github.com/Tessil/robin-map
+    GIT_SHALLOW TRUE
+    GIT_TAG master
+    GIT_PROGRESS TRUE
+)
+
+FetchContent_Declare(
+    fetch_cli
+    GIT_REPOSITORY https://github.com/CLIUtils/CLI11
+    GIT_SHALLOW TRUE
+    GIT_TAG main
+    GIT_PROGRESS TRUE
+)
+
+FetchContent_Declare(
+    fetch_spirtv_cross
+    GIT_REPOSITORY https://github.com/KhronosGroup/SPIRV-Cross.git
+    GIT_SHALLOW TRUE
+    GIT_TAG main
+    GIT_PROGRESS TRUE
+)
+
+set(fetch_deps_list
+	fetch_rang
+	fetch_sigc
+	fetch_physfs
+	fetch_zlib
+	fetch_sdl
+	fetch_sdl_image
+	fetch_sdl_ttf
+	fetch_sdl_mixer
+	fetch_sdl_net
+	fetch_robin_map
+	fetch_cli
+	fetch_spirtv_cross
+)
+
+set(targets
+	SDL3_net-static
+	SDL3_image-static
+	SDL3-static
+	SDL3_ttf-static
+	SDL3_mixer-static
+	zlibstatic
+	physfs-static
+	wavpack
+	ogg
+	compat
+	freetype
+	libmpg123
+	vorbisfile
+	vorbis
+	harfbuzz
+	plutosvg
+	plutovg
+	vorbisenc
+	FLAC
+	sigc-3.0
+	getopt
+	utf8
+	grabbag
+	mruby
+	spirv_cross_core
+	spirv-cross-glsl
+	${APP_TARGET}
+)
+
+set(targets_unity
+	sigc-3.0
+	getopt
+	utf8
+	grabbag
+	plutosvg
+	harfbuzz
+	vorbisfile
+	compat
+	ogg
+	SDL3_net-static
+)
+
 # configuration for all deps
 set(BUILD_SHARED_LIBS OFF)
 set(BUILD_TESTING OFF)
@@ -142,3 +289,16 @@ set(SIGCPP_STATIC ON CACHE BOOL "Build Static library?")
 set(SIGCPP_EXAMPLES OFF CACHE BOOL "Build examples")
 set(SIGCPP_TESTS OFF CACHE BOOL "Build tests")
 set(SIGCXX_DISABLE_DEPRECATED ON CACHE BOOL "Disable deprecated")
+#spirv-cross
+set(SPIRV_CROSS_STATIC ON)
+set(SPIRV_CROSS_SHARED OFF)
+set(SPIRV_CROSS_CLI OFF)
+set(SPIRV_CROSS_ENABLE_TESTS OFF)
+set(SPIRV_CROSS_ENABLE_GLSL ON)
+set(SPIRV_CROSS_ENABLE_HLSL OFF)
+set(SPIRV_CROSS_ENABLE_MSL OFF)
+set(SPIRV_CROSS_ENABLE_CPP ON)
+set(SPIRV_CROSS_ENABLE_REFLECT OFF)
+set(SPIRV_CROSS_ENABLE_UTIL OFF)
+set(SPIRV_CROSS_ENABLE_C_API OFF)
+set(SPIRV_CROSS_SKIP_INSTALL OFF)

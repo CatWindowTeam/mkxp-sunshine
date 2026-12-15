@@ -1,12 +1,17 @@
 if(SUNSHINE_BINDING STREQUAL "ruby")
-	add_library(mruby STATIC "${CMAKE_CURRENT_SOURCE_DIR}/external/mruby/mruby.c")
-	if(SUNSHINE_LTO_ENABLED)
-		set_property(TARGET mruby PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
-	endif()
-	target_compile_options(mruby PRIVATE "${COPT_NATIVE}" "${COPT_UNSAFE}" "${COPT_LTO}" "${COPT_C}" "${COPT_SANITIZER}")
+	FetchContent_Declare(
+	    fetch_mruby_amalgam
+	    GIT_REPOSITORY https://forgejo.xatacraft.ru/niko/mruby-amalgam.git
+	    GIT_SHALLOW TRUE
+	    GIT_TAG main
+	    GIT_PROGRESS TRUE
+	)
+	FetchContent_MakeAvailable(fetch_mruby_amalgam)
+	FetchContent_GetProperties(fetch_mruby_amalgam SOURCE_DIR MRUBY_AMALGAM_SRC)
+	add_library(mruby STATIC "${MRUBY_AMALGAM_SRC}/mruby.c")
 	target_compile_definitions(mruby PRIVATE MRB_UTF8_STRING MRB_MAIN_PROFILE MRB_NO_STDIO)
 	set(BINDING_LIBRARY mruby)
-	set(BINDING_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/external/mruby")
+	set(BINDING_INCLUDE "${MRUBY_AMALGAM_SRC}")
 	
 	file(GLOB_RECURSE BINDING_HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/bindings/mruby/*.h*")
 	file(GLOB_RECURSE BINDING_SOURCE CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/bindings/mruby/*.c*")

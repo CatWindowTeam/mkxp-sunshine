@@ -1,50 +1,22 @@
+file(DOWNLOAD
+	"https://raw.githubusercontent.com/mdqinc/SDL_GameControllerDB/refs/heads/master/gamecontrollerdb.txt"
+    "${CMAKE_CURRENT_BINARY_DIR}/gamecontrollerdb.txt"
+    TLS_VERIFY ON
+    STATUS download_status
+)
+
+Symbol_ProcessWithXXD(EMBEDDED_SOURCE "${CMAKE_CURRENT_BINARY_DIR}/gamecontrollerdb.txt" ${CMAKE_CURRENT_BINARY_DIR} "gamecontrollerdb")
+
 # recursive search instead of hardcored list
 file(GLOB_RECURSE MAIN_HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h*")
 file(GLOB_RECURSE MAIN_SOURCE CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c*")
-set(EMBEDDED_INPUT
-	shader/common.h
-	shader/transSimple.frag
-	shader/trans.frag
-	shader/hue.frag
-	shader/sprite.frag
-	shader/worldMachine.frag
-	shader/water.frag
-	shader/crt.frag
-	shader/tilemapWater.frag
-	shader/plane.frag
-	shader/gray.frag
-	shader/bitmapBlit.frag
-	shader/flatColor.frag
-	shader/simple.frag
-	shader/simpleColor.frag
-	shader/simpleAlpha.frag
-	shader/simpleAlphaUni.frag
-	shader/dynamicLight.frag
-	shader/flashMap.frag
-	shader/obscured.frag
-	shader/minimal.vert
-	shader/simple.vert
-	shader/simpleColor.vert
-	shader/sprite.vert
-	shader/tilemap.vert
-	shader/blur.frag
-	shader/blurH.vert
-	shader/blurV.vert
-	shader/simpleMatrix.vert
-	assets/icon.png
-	assets/gamecontrollerdb.txt
-	assets/crash.png
-	assets/noise.png
-	assets/niko1.png
-	assets/niko2.png
-	assets/niko3.png
-	assets/the_modded_machine.png
-)
 
+# Windows shit:3
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     list(APPEND MAIN_SOURCE assets/resources.rc)
 endif()
 
+# embeds
 foreach(item ${EMBEDDED_INPUT})
 	ProcessWithXXD(EMBEDDED_SOURCE ${item} ${CMAKE_CURRENT_BINARY_DIR})
 endforeach()

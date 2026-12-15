@@ -29,7 +29,8 @@ module RPG
     end
     def self.face(filename)
       filename = filename.downcase
-      if ($game_temp.message_face != nil && ((Time.month == 4 && Time.day == 1) or Settings[:enforce_april_fools]) && filename.start_with?("niko"))
+      now = Time.now
+      if ($game_temp.message_face != nil && ((now.month == 4 && now.day == 1) or Settings[:enforce_april_fools]) && filename.start_with?("niko"))
         filename = "af"
       end	  
       if $game_switches[160] && filename.start_with?("niko")
