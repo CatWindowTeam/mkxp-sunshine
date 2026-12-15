@@ -17,6 +17,7 @@ cmake_dependent_option(SUNSHINE_LTO "Use LTO optimization" ON "NOT WIN32" OFF)
 option(SUNSHINE_BUILD_XSCRIPTS "Build xScripts.rxdata" ON)
 option(SUNSHINE_GCC_GRAPHITE "Use GCC Graphite" ON)
 option(SUNSHINE_SANITIZERS "Enable sanitizers" OFF)
+option(SUNSHINE_UNITY_BUILD "Use CMake Unity builds" OFF)
 set(SUNSHINE_ASSETS_PATH "SunshineAssets" CACHE STRING "Path to SunshineAssets")
 set(SUNSHINE_EMSCRIPTEIN_ASSETS "/dev/null" CACHE STRING "Emscriptein port assets")
 option(SUNSHINE_ONESHOT_EXTENSIONS_XFCE "Support for wallpaper setter for xfce4, libxfconf required " ON)
@@ -30,7 +31,7 @@ if(SUNSHINE_PROFILER)
 	add_definitions(-DSDL_TRACK_ALLOCATION_COUNT)
 endif()
 if(SUNSHINE_UNSAFE_OPTIMIZATIONS)
-	#SDL/src/stdlib/SDL_malloc.c
+	#external/SDL/src/stdlib/SDL_malloc.c
 	add_definitions(-DINSECURE)
 endif()
 

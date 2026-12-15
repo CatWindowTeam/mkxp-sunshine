@@ -36,6 +36,19 @@ set(targets
 	grabbag
 )
 
+set(targets_unity
+	sigc-3.0
+	getopt
+	utf8
+	grabbag
+	plutosvg
+	harfbuzz
+	vorbisfile
+	compat
+	ogg
+	SDL3_net-static
+)
+
 foreach(t IN LISTS targets)
     if(TARGET "${t}")
         message(STATUS "Configuring ${t}")
@@ -51,6 +64,21 @@ foreach(t IN LISTS targets)
         message(WARNING "${t} not found, skip")
     endif()
 endforeach()
+
+foreach(t IN LISTS targets_unity)
+    if(TARGET "${t}")
+        message(STATUS "Configuring unity build for ${t}")
+		if(SUNSHINE_UNITY_BUILD)
+			set_property(TARGET ${t} PROPERTY UNITY_BUILD TRUE)
+			set_property(TARGET ${t} PROPERTY UNITY_BUILD_BATCH_SIZE 0)
+			set_property(TARGET ${t} PROPERTY SKIP_UNITY_BUILD_INCLUSION TRUE)
+		endif()       
+    else()
+        message(WARNING "${t} not found, skip")
+    endif()
+endforeach()
+
+
 
 
 # -Wno-template-body for compatibility with latest GCC
