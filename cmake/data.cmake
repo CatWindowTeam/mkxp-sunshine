@@ -38,7 +38,6 @@ set(EMBEDDED_INPUT
 	assets/the_modded_machine.png
 )
 
-
 # shared compiler and linker options
 if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
 	check_option(COPT_C
@@ -48,9 +47,11 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
 	    -ffunction-sections
 	    -fdata-sections
 	    -ffp-contract=fast
+	    -fno-math-errno
+	    -fno-signed-zeros
+	    -fexcess-precision=fast
 	    -fdelete-dead-exceptions
 	    -fmerge-all-constants
-	    -fno-math-errno
 	    ${EXTRA_COPT}
 	)
 	
