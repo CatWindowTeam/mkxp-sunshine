@@ -87,6 +87,15 @@ FetchContent_Declare(
     GIT_PROGRESS TRUE
 )
 
+FetchContent_Declare(
+    fetch_sdl_shadercross
+    GIT_REPOSITORY https://github.com/libsdl-org/SDL_shadercross.git
+    GIT_SUBMODULES_RECURSE TRUE
+    GIT_SHALLOW TRUE
+    GIT_TAG main
+    GIT_PROGRESS TRUE
+)
+
 set(fetch_deps_list
 	fetch_rang
 	fetch_sigc
@@ -100,6 +109,7 @@ set(fetch_deps_list
 	fetch_robin_map
 	fetch_cli
 	fetch_spirtv_cross
+	fetch_sdl_shadercross
 )
 
 set(targets
