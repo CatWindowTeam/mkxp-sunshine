@@ -32,9 +32,6 @@ class Window_Settings
         @viewport.rect.height = h
         @bg.scale_x = w
         @bg.scale_y = h
-        #@bg.bitmap.dispose
-        #@bg.bitmap = Bitmap.new(w, h)
-        #@bg.bitmap.fill_rect(0, 0, w, h, Color.new(0, 0, 0, 196))
         @title.x = (w - @title.bitmap.width) / 2
         init_content
       else
@@ -48,7 +45,6 @@ class Window_Settings
 
 	  @left_hold_timer = 0.0
 	  @right_hold_timer = 0.0
-
 	  @up_hold_timer = 0.0
 	  @down_hold_timer = 0.0
 

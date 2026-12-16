@@ -23,19 +23,18 @@
 #include <string>
 #include <vector>
 #include <exception>
+#include <filesystem>
 #include <mruby.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include "zlib.h"
+#include <zlib.h>
 #include <physfs.h>
 #include "SDL3/SDL_stdinc.h"
 #include "exception.h"
 #include "binding.h"
 #include "graphics.h"
-#include "meow.h"
 #include "sharedstate.h"
 #include "eventthread.h"
-#include "util.h"
 #include "data.h"
 #include "binding-utils.h"
 #include "filesystem.h"
@@ -253,7 +252,7 @@ static void runScripts(mrb_state *mrb, mrb_ccontext *cxt){
 		showException(mrb);
 }
 
-static void mrbBindingExecute() {
+static void mrbBindingExecute(){
 	mrb_state *mrb = mrb_open();
 	shState->setBindingData(mrb);
 	mrb_ccontext *cxt = mrb_ccontext_new(mrb);
@@ -261,6 +260,49 @@ static void mrbBindingExecute() {
 		mrb->ud = SDL_calloc(1, sizeof(MRBBindingData));
 		if(!mrb->ud)
 			throw Exception("failed to allocate binding data");
+
+		// Modloader!
+		#ifdef SUNSHINE_MODLOADER
+			if(!std::filesystem::exists(conf.Modloader.ModsDirPath) || !std::filesystem::is_directory(conf.Modloader.ModsDirPath) || std::filesystem::is_empty(conf.Modloader.ModsDirPath)) {
+			    Warn_Log("Mod dir not found, skip modloading");
+			}else{
+				for(const auto &entry : std::filesystem::directory_iterator(conf.Modloader.ModsDirPath, std::filesystem::directory_options::skip_permission_denied)) {
+					auto &p = entry.path();
+					if(!std::filesystem::is_regular_file(p)) continue;
+
+					auto ext = p.extension().string();
+					std::string full = p.string();
+					
+					if(ext == ".zip"){
+						if(PHYSFS_mount(full.c_str(), "", 0)){
+							Error_Log("Failed to load ", full, ", error: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+						}else{
+							Log("Loaded mod ", full);
+						}
+					}else if (ext == ".rb"){
+						std::vector<char> preload_script = readGameFile(full);
+
+						int arena = mrb_gc_arena_save(mrb);
+						mrb_load_nstring(mrb, preload_script.data(), preload_script.size());
+						mrb_gc_arena_restore(mrb, arena);
+
+						preload_script.clear();
+						preload_script.shrink_to_fit();
+						Log("Added preload script ", full);
+					}else if (ext == ".rb"){
+						std::vector<char> preload_script = readGameFile(full);
+					
+						int arena = mrb_gc_arena_save(mrb);
+						mrb_load_irep_buf(mrb, preload_script.data(), preload_script.size());
+						mrb_gc_arena_restore(mrb, arena);
+					
+						preload_script.clear();
+						preload_script.shrink_to_fit();
+						Log("Added preload bytecode ", full);
+					}
+				}
+			}
+		#endif
 
 		mrbBindingInit(mrb);
 		mrb_load_irep_buf_cxt(mrb, module_rpg_mrb, module_rpg_mrb_len, cxt);

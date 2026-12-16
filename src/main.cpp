@@ -46,7 +46,6 @@
 #include "eventthread.h"
 #include "exception.h"
 #include "meow.h"
-#include "modloader.h"
 #include "portable.h"
 #include "sharedstate.h"
 #include "sunshine.h"
@@ -247,13 +246,6 @@ int main(int argc, char *argv[]){
   		// Mount embeded in APK or VPK file assets archive, on Desktop don't do
   		// anyfing
   		mount_assets_archive();
-
-		// some platforms can don't work properly with modloader 
-		// so if something we just disable it.
-		#ifdef SUNSHINE_MODLOADER
-  			/* start modloader */
-  			ModLoader(win);
-  		#endif
 
   		/* Load and post key bindings */
   		rtData.bindingUpdateMsg.post(loadBindings());

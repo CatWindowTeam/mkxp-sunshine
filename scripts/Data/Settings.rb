@@ -65,6 +65,7 @@ module Settings
 				:debug_picture_names    => false,
 				:debug_lightmap         => false,
 			}
+			ModLoader.exec_hooks("hooks/SettingsReset")
 			reset_controls!
 		end
 
@@ -794,7 +795,6 @@ class Window_Settings
 			{ :type => :base, :name => "SunshineEngine v#{Sunshine::VERSION}" },
 			{ :type => :base, :name => "Render backend: #{Sunshine::RENDERER}" },
 			{ :type => :base, :name => "Graphics API: #{Sunshine::RENDER_API}" },
-			{ :type => :base, :name => "Mods loaded: #{ModLoader::COUNT}" },
 			
 			{ :type => :sep, :name => "Gamepad"},
 			{ :type => :gamepad_guid, :name => "GUID"},
@@ -835,15 +835,7 @@ class Window_Settings
 			{ :type => :gamepad_axis, :name => "LEFT_TRIGGER",  :axis => Input::GamepadAxis::LEFT_TRIGGER },
 			{ :type => :gamepad_axis, :name => "RIGHT_TRIGGER", :axis => Input::GamepadAxis::RIGHT_TRIGGER },
 		],
-		"Mods" => [
-			{
-				:type => :base,
-				:name => "Modloader enabled?",
-				:init_value => ModLoader::IS_ENABLED ? "ON" : "OFF",
-				:icons => [[1, 4]],
-				:disabled => true
-			},
-		],
+		"Mods" => [],
 	}
 
 	# Part of ModAPI

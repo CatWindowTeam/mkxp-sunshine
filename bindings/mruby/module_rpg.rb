@@ -1387,16 +1387,6 @@ module RPG
     attr_accessor :frames
     attr_accessor :timings
   end
-
-  class Mod
-	def self.exec_hooks(path, b)
-	  return unless ModLoader::IS_ENABLED
-	  return unless path.is_a?(String)
-	  ModLoader.hooks(path).each do |item|
-	  	eval(PhysFS.read(item), b)
-	  end
-	end
-  end
   
   class Tileset
     def initialize
