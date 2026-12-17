@@ -188,7 +188,7 @@ private:
 			render.allocGeometry(geom, sizeof(CVertex) * vertices.size(), GeometryUsage::Static);
 		}
 
-		render.uploadGeometryRange(geom, 0, sizeof(CVertex) * vertices.size(), dataPtr(vertices));
+		render.uploadGeometryRange(geom, 0, sizeof(CVertex) * vertices.size(), vertices.data());
 
 		/* Ensure global IBO size */
 		render.ensureQuadIndices(quadCount());

@@ -58,12 +58,12 @@ struct QuadArray{
 		if (size > vboSize){
 			/* New data exceeds already allocated size.
 			 * Reallocate the vertex buffer. */
-			render.uploadGeometry(geom, size, dataPtr(vertices), GeometryUsage::Dynamic);
+			render.uploadGeometry(geom, size, vertices.data(), GeometryUsage::Dynamic);
 			vboSize = size;
 			render.ensureQuadIndices(quadCount);
 		}else{
 			/* New data fits in allocated size */
-			render.uploadGeometryRange(geom, 0, size, dataPtr(vertices));
+			render.uploadGeometryRange(geom, 0, size, vertices.data());
 		}
 	}
 

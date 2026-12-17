@@ -92,7 +92,7 @@ void Table::serialize(char *buffer) const{
 	writeInt32(&buffer, ys);
 	writeInt32(&buffer, zs);
 	writeInt32(&buffer, size);
-	SDL_memcpy(buffer, dataPtr(data), sizeof(Sint16)*size);
+	SDL_memcpy(buffer, data.data(), sizeof(Sint16)*size);
 }
 
 
@@ -113,6 +113,6 @@ Table *Table::deserialize(const char *data, int len){
 		throw Exception("Marshal: Table: bad file format");
 
 	Table *t = new Table(x, y, z);
-	SDL_memcpy(dataPtr(t->data), data, sizeof(Sint16)*size);
+	SDL_memcpy(t->data.data(), data, sizeof(Sint16)*size);
 	return t;
 }

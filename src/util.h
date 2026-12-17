@@ -20,12 +20,12 @@
 */
 
 #pragma once
-#include <stdio.h>
 #include <string>
 #include <algorithm>
 #include <vector>
 #include <utility>
 #include <functional>
+#include <physfs.h>
 
 namespace Utils{
 	struct PairHash{
@@ -57,45 +57,25 @@ namespace Utils{
 	/* Reads the contents of the file at 'path' and
 	 * appends them to 'out'. Returns false on failure */
 	inline bool readFile(const char *path, std::string &out){
-		FILE *f = fopen(path, "rb");
-		if (!f)
+		PHYSFS_File *file = PHYSFS_openRead(path);
+		if(!file){
 			return false;
-	
-		fseek(f, 0, SEEK_END);
-		long size = ftell(f);
-		fseek(f, 0, SEEK_SET);
-	
-		size_t back = out.size();
-	
-		out.resize(back+size);
-		size_t read = fread(&out[back], 1, size, f);
-		fclose(f);
-		if (read != (size_t) size)
-			out.resize(back+read);
-	
+		}
+		
+		long long size = PHYSFS_fileLength(file);
+		out.resize(size);
+		PHYSFS_sint64 readSize = PHYSFS_readBytes(file, out.data(), out.size());
+		PHYSFS_close(file);
+		if(readSize != static_cast<PHYSFS_sint64>(out.size())){
+			return false;
+		}
 		return true;
-	}
-
-	inline void strReplace(std::string &str, char before, char after){
-		for (size_t i = 0; i < str.size(); ++i)
-			if (str[i] == before)
-				str[i] = after;
 	}
 
 	/* Check if [C]ontainer contains [V]alue */
 	template<typename C, typename V>
 	inline bool contains(const C &c, const V &v) {
 		return std::find(c.begin(), c.end(), v) != c.end();
-	}
-
-	template<typename C>
-	inline const C *dataPtr(const std::vector<C> &v) {
-		return v.empty() ? (C*)0 : &v[0];
-	}
-
-	template<typename C>
-	inline C *dataPtr(std::vector<C> &v){
-		return v.empty() ? (C*)0 : &v[0];
 	}
 }
 

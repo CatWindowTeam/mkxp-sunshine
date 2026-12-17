@@ -656,12 +656,12 @@ struct TilemapPrivate {
 
 		IRender &render = shState->render();
 		render.allocGeometry(tiles.geom, quadDataSize(quadCount), GeometryUsage::Static);
-		render.uploadGeometryRange(tiles.geom, 0, quadDataSize(groundQuadCount), dataPtr(groundVert));
+		render.uploadGeometryRange(tiles.geom, 0, quadDataSize(groundQuadCount), groundVert.data());
 		for (size_t i = 0; i < zlayersMax; ++i){
 			if (zlayerVert[i].empty())
 				continue;
 
-			render.uploadGeometryRange(tiles.geom, quadDataSize(zlayerBases[i]), quadDataSize(zlayerSize(i)), dataPtr(zlayerVert[i]));
+			render.uploadGeometryRange(tiles.geom, quadDataSize(zlayerBases[i]), quadDataSize(zlayerSize(i)), zlayerVert[i].data());
 		}
 
 		/* Ensure global IBO size */

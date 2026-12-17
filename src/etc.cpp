@@ -122,7 +122,7 @@ SDL_Color Color::toSDLColor() const{
 	SDL_Color c;
 	c.r = std::clamp<double>(red, 0, 255);
 	c.g = std::clamp<double>(green, 0, 255);
-	c.b = std::clampstd::clamp<std::clampstd::clampstd::clampdouble>(blue, 0, 255);
+	c.b = std::clamp<double>(blue, 0, 255);
 	c.a = std::clamp<double>(alpha, 0, 255);
 	return c;
 }

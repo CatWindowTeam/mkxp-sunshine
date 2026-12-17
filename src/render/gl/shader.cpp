@@ -180,8 +180,8 @@
 
 	void Shader::initFromFile(const char *_vertFile, const char *_fragFile, const char *programName){
 		std::string vertContents, fragContents;
-		readFile(_vertFile, vertContents);
-		readFile(_fragFile, fragContents);
+		Utils::readFile(_vertFile, vertContents);
+		Utils::readFile(_fragFile, fragContents);
 	
 		init((const unsigned char*) vertContents.c_str(), vertContents.size(),
 		     (const unsigned char*) fragContents.c_str(), fragContents.size(),

@@ -34,7 +34,11 @@ FetchContent_Declare(
 
 FetchContent_Declare(
     fetch_physfs
-    URL https://github.com/icculus/physfs/archive/refs/tags/release-3.2.0.tar.gz
+    GIT_REPOSITORY https://github.com/icculus/physfs
+    GIT_SUBMODULES ""
+    GIT_SHALLOW TRUE
+    GIT_TAG main
+    GIT_PROGRESS TRUE
     EXCLUDE_FROM_ALL
 )
 

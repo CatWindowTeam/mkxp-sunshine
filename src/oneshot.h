@@ -1,10 +1,11 @@
 #pragma once
-#include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <SDL3/SDL_platform_defines.h>
 #include <SDL3_ttf/SDL_ttf.h>
+#include <SDL3/SDL.h>
 #include <string>
-#include "etc-internal.h"
+#include <vector>
+
 struct OneshotPrivate;
 struct RGSSThreadData;
 
@@ -37,7 +38,6 @@ public:
 	};
 
 	//Accessors
-	const std::string &os() const;
 	const std::string &lang() const;
 	const std::string &userName() const;
 	const std::string &savePath() const;

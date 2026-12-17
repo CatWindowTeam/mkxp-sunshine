@@ -42,9 +42,7 @@ struct Corners{
 };
 
 static const FloatRect backgroundSrc(0, 0, 128, 128);
-
 static const FloatRect cursorSrc(128, 64, 32, 32);
-
 static const IntRect pauseAniSrc[] = {
 	IntRect(160, 64, 16, 16),
 	IntRect(176, 64, 16, 16),
@@ -337,11 +335,11 @@ struct WindowPrivate {
 		bool resizeNeeded = false;
 
 		if (size.x > baseTex.width){
-			newW = findNextPow2(size.x);
+			newW = Utils::findNextPow2(size.x);
 			resizeNeeded = true;
 		}
 		if (size.y > baseTex.height){
-			newH = findNextPow2(size.y);
+			newH = Utils::findNextPow2(size.y);
 			resizeNeeded = true;
 		}
 

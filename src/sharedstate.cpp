@@ -21,7 +21,6 @@
 
 #include "sharedstate.h"
 #include "util.h"
-#include <memory>
 #include "filesystem.h"
 #include "graphics.h"
 #include "input.h"
@@ -36,6 +35,7 @@
 #include "exception.h"
 #include "sunshine.h"
 #include "config.h"
+#include <memory>
 
 SharedState *SharedState::instance = 0;
 
@@ -177,12 +177,12 @@ TexHandle SharedState::bindTex(){
 void SharedState::ensureTexSize(int minW, int minH, Vec2i &currentSizeOut){
 	if (minW > p->globalTexW){
 		p->globalTexDirty = true;
-		p->globalTexW = findNextPow2(minW);
+		p->globalTexW = Utils::findNextPow2(minW);
 	}
 
 	if (minH > p->globalTexH){
 		p->globalTexDirty = true;
-		p->globalTexH = findNextPow2(minH);
+		p->globalTexH = Utils::findNextPow2(minH);
 	}
 
 	currentSizeOut = Vec2i(p->globalTexW, p->globalTexH);
@@ -191,12 +191,12 @@ void SharedState::ensureTexSize(int minW, int minH, Vec2i &currentSizeOut){
 RenderTarget &SharedState::gpTexFBO(int minW, int minH){
 	bool needResize = false;
 	if (minW > p->gpTexFBO.width){
-		p->gpTexFBO.width = findNextPow2(minW);
+		p->gpTexFBO.width = Utils::findNextPow2(minW);
 		needResize = true;
 	}
 
 	if (minH > p->gpTexFBO.height){
-		p->gpTexFBO.height = findNextPow2(minH);
+		p->gpTexFBO.height = Utils::findNextPow2(minH);
 		needResize = true;
 	}
 

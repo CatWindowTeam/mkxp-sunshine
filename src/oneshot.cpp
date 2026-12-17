@@ -31,13 +31,12 @@ struct OneshotPrivate{
 	SDL_Window *window;
 
 	// String data
-	const char* os;
-	const char* lang;
-	const char* userName;
-	const char* savePath;
-	const char* docsPath;
-	const char* gamePath;
-	const char* journal;
+	std::string lang;
+	std::string userName;
+	std::string savePath;
+	std::string docsPath;
+	std::string gamePath;
+	std::string journal;
 
 	// Dialog text
 	std::string txtYes;
@@ -112,28 +111,6 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 		p->lang = Locale[0]->language;
 	}
 	SDL_free(Locale);
-
-	//OS
-	#ifdef SDL_PLATFORM_WINDOWS
-		p->os = "windows";
-	#elif SDL_PLATFORM_UNIX
-		//TODO: FIX IT
-		p->os = "linux";
-	#elif SDL_PLATFORM_ANDROID
-		#ifdef TERMUX
-			p->os = "linux";
-		#else
-			p->os = "android";
-		#endif
-	#elif SDL_PLATFORM_HAIKU
-		p->os = "haiku";
-	#elif SDL_PLATFORM_VITA
-		p->os = "vita";
-	#elif SDL_PLATFORM_DOS
-		p->os = "dos";
-	#elif SDL_PLATFORM_EMSCRIPTEN
-		p->os = "web";
-	#endif
 
 	//username
 	#ifdef SDL_PLATFORM_WINDOWS
@@ -247,10 +224,6 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 
 Oneshot::~Oneshot(){
 	delete p;
-}
-
-const std::string &Oneshot::os() const{
-	return p->os;
 }
 
 const std::string &Oneshot::lang() const{

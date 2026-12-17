@@ -97,9 +97,23 @@ void oneshotBindingInit(mrb_state *mrb){
 	auto msg = mrb_define_module_under(mrb, module, "Msg");
 
 	// Constants
-	mrb_define_const(mrb, module, "OS", mrb_str_new_cstr(mrb, shState->oneshot().os().c_str()));
+	//OS
+	#ifdef SDL_PLATFORM_WINDOWS
+		mrb_define_const(mrb, module, "PLATFORM", mrb_str_new_cstr(mrb, "desktop"));
+	#elif SDL_PLATFORM_UNIX
+		mrb_define_const(mrb, module, "PLATFORM", mrb_str_new_cstr(mrb, "unix"));
+	#elif SDL_PLATFORM_ANDROID
+		#ifdef TERMUX
+			mrb_define_const(mrb, module, "PLATFORM", mrb_str_new_cstr(mrb, "unix"));
+		#else
+			mrb_define_const(mrb, module, "PLATFORM", mrb_str_new_cstr(mrb, "mobile"));
+		#endif
+	#elif defined(SDL_PLATFORM_EMSCRIPTEN) || defined(SDL_PLATFORM_DOS) || defined(SDL_PLATFORM_VITA) || defined(SDL_PLATFORM_HAIKU)
+		mrb_define_const(mrb, module, "PLATFORM", mrb_str_new_cstr(mrb, "limited"));
+	#endif
+
 	#ifdef SDL_PLATFORM_UNIX
-		mrb_define_const(mrb, module, "DE", mrb_str_new_cstr(mrb, shState->oneshot().desktopEnv.c_str()));
+		mrb_define_const(mrb, module, "PLATFORM", mrb_str_new_cstr(mrb, shState->oneshot().desktopEnv.c_str()));
 	#endif
 	mrb_define_const(mrb, module, "USER_NAME", mrb_str_new_cstr(mrb, shState->oneshot().userName().c_str()));
 	mrb_define_const(mrb, module, "SAVE_PATH", mrb_str_new_cstr(mrb, shState->oneshot().savePath().c_str()));

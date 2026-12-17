@@ -23,12 +23,12 @@
 #include <string>
 #include <vector>
 #include <exception>
-#include <filesystem>
 #include <mruby.h>
 #include <sys/types.h>
 #include <unistd.h>
 #include <zlib.h>
 #include <physfs.h>
+#include <filesystem>
 #include "SDL3/SDL_stdinc.h"
 #include "exception.h"
 #include "binding.h"
