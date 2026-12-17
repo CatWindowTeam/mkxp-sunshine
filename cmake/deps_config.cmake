@@ -15,15 +15,13 @@ FetchContent_Declare(
 
 FetchContent_Declare(
     fetch_rang
-    GIT_REPOSITORY https://github.com/agauniyal/rang.git
-    GIT_SHALLOW TRUE
-    GIT_TAG master
-    GIT_PROGRESS TRUE
+    URL https://github.com/agauniyal/rang/archive/refs/tags/v3.3.tar.gz
 )
 
 FetchContent_Declare(
     fetch_sigc
     GIT_REPOSITORY https://github.com/libsigcplusplus/libsigcplusplus
+    GIT_SUBMODULES ""
     GIT_SHALLOW TRUE
     GIT_TAG master
     GIT_PROGRESS TRUE
@@ -33,22 +31,30 @@ FetchContent_Declare(
     fetch_physfs
     GIT_REPOSITORY https://github.com/icculus/physfs.git
     GIT_SHALLOW TRUE
+    GIT_SUBMODULES ""
     GIT_TAG main
     GIT_PROGRESS TRUE
 )
 
 FetchContent_Declare(
     fetch_zlib
-    GIT_REPOSITORY https://github.com/madler/zlib.git
-    GIT_SHALLOW TRUE
-    GIT_TAG develop
-    GIT_PROGRESS TRUE
+    URL https://github.com/madler/zlib/archive/refs/tags/v1.4.tar.gz
 )
 
 FetchContent_Declare(
     fetch_sdl_mixer
     GIT_REPOSITORY https://github.com/libsdl-org/SDL_mixer.git
     GIT_SUBMODULES_RECURSE TRUE
+    GIT_SUBMODULES
+	external/flac
+	external/ogg
+	external/vorbis
+	external/opus
+	external/opusfile
+	external/tremor
+	external/mpg123
+	external/libxmp
+	external/wavpack
     GIT_SHALLOW TRUE
     GIT_TAG main
     GIT_PROGRESS TRUE
@@ -57,6 +63,9 @@ FetchContent_Declare(
 FetchContent_Declare(
     fetch_sdl_ttf
     GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git
+    GIT_SUBMODULES
+	external/freetype
+	external/harfbuzz
     GIT_SUBMODULES_RECURSE TRUE
     GIT_SHALLOW TRUE
     GIT_TAG main
@@ -65,15 +74,13 @@ FetchContent_Declare(
 
 FetchContent_Declare(
     fetch_robin_map
-    GIT_REPOSITORY https://github.com/Tessil/robin-map
-    GIT_SHALLOW TRUE
-    GIT_TAG master
-    GIT_PROGRESS TRUE
+    URL https://github.com/Tessil/robin-map/archive/refs/tags/v1.4.1.tar.gz
 )
 
 FetchContent_Declare(
     fetch_cli
     GIT_REPOSITORY https://github.com/CLIUtils/CLI11
+    GIT_SUBMODULES ""
     GIT_SHALLOW TRUE
     GIT_TAG main
     GIT_PROGRESS TRUE
@@ -82,6 +89,10 @@ FetchContent_Declare(
 FetchContent_Declare(
     fetch_sdl_shadercross
     GIT_REPOSITORY https://github.com/libsdl-org/SDL_shadercross.git
+    GIT_SUBMODULES
+	external/SPIRV-Cross
+	external/SPIRV-Headers
+	external/SPIRV-Tools
     GIT_SUBMODULES_RECURSE TRUE
     GIT_SHALLOW TRUE
     GIT_TAG main
@@ -324,8 +335,9 @@ set(SDLSHADERCROSS_DXC OFF)
 set(SDLSHADERCROSS_TESTS OFF)
 set(SDLSHADERCROSS_TESTS_TRACKMEM OFF)
 set(SDLTTF_FREETYPE ON)
+set(SDLTTF_PLUTOSVG OFF)
+set(SDLTTF_HARFBUZZ ON)
 if(DOS)
-	set(SDLTTF_PLUTOSVG OFF)
 	set(SDLTTF_HARFBUZZ OFF)
 endif()
 if(SUNSHINE_UNSAFE_OPTIMIZATIONS)
