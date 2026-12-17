@@ -26,18 +26,17 @@
 #include <SDL3/SDL_iostream.h>
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_ttf/SDL_ttf.h>
+#include <algorithm>
 #include "bitmap.h"
 #include "quad.h"
 #include "quadarray.h"
 #include "transform.h"
 #include "exception.h"
 #include "config.h"
-#include "meow.h"
 #include "sharedstate.h"
 #include "texpool.h"
 #include "filesystem.h"
 #include "font.h"
-#include "eventthread.h"
 
 #define GUARD_MEGA \
 	{ \
@@ -387,7 +386,7 @@ void Bitmap::stretchBlt(const IntRect &destRect, const Bitmap &source, const Int
 	if (source.isDisposed())
 		return;
 
-	opacity = clamp(opacity, 0, 255);
+	opacity = std::clamp(opacity, 0, 255);
 	if (opacity == 0)
 		return;
 
@@ -626,8 +625,8 @@ void Bitmap::radialBlur(int angle, int divisions){
 	guardDisposed();
 	GUARD_MEGA;
 
-	angle     = clamp<int>(angle, 0, 359);
-	divisions = clamp<int>(divisions, 2, 100);
+	angle     = std::clamp<int>(angle, 0, 359);
+	divisions = std::clamp<int>(divisions, 2, 100);
 
 	const int _width = width();
 	const int _height = height();
@@ -745,10 +744,10 @@ void Bitmap::setPixel(int x, int y, const Color &color){
 	}
 
 	Uint8 pixel[] = {
-		(Uint8)clamp<double>(color.red,   0, 255),
-		(Uint8)clamp<double>(color.green, 0, 255),
-		(Uint8)clamp<double>(color.blue,  0, 255),
-		(Uint8)clamp<double>(color.alpha, 0, 255)
+		(Uint8)std::clamp<double>(color.red,   0, 255),
+		(Uint8)std::clamp<double>(color.green, 0, 255),
+		(Uint8)std::clamp<double>(color.blue,  0, 255),
+		(Uint8)std::clamp<double>(color.alpha, 0, 255)
 	};
 
 	p->render.uploadTextureRect(p->target.tex, x, y, 1, 1, &pixel);
@@ -780,7 +779,7 @@ void Bitmap::hueChange(int hue){
 
 	p->render.useEffect(SHADER_hue);
 	/* Shader expects normalized value */
-	p->render.setHueAdjust(wrapRange(hue, 0, 359) / 360.0f);
+	p->render.setHueAdjust(Utils::wrapRange(hue, 0, 359) / 360.0f);
 
 	p->render.bindRenderTarget(newTex);
 	p->pushSetViewport();
@@ -878,10 +877,10 @@ static void applyShadow(SDL_Surface *&in, const SDL_PixelFormatDetails* fm, cons
 			/* Result colors */
 			Uint8 r, g, b, a;
 
-			r = clamp<float>(fr * co3, 0, 1) * 255.0f;
-			g = clamp<float>(fg * co3, 0, 1) * 255.0f;
-			b = clamp<float>(fb * co3, 0, 1) * 255.0f;
-			a = clamp<float>(fa, 0, 1) * 255.0f;
+			r = std::clamp<float>(fr * co3, 0, 1) * 255.0f;
+			g = std::clamp<float>(fg * co3, 0, 1) * 255.0f;
+			b = std::clamp<float>(fb * co3, 0, 1) * 255.0f;
+			a = std::clamp<float>(fa, 0, 1) * 255.0f;
 
 			*outP = SDL_MapSurfaceRGBA(out, r, g, b, a);
 		}

@@ -31,13 +31,13 @@ struct OneshotPrivate{
 	SDL_Window *window;
 
 	// String data
-	std::string os;
-	std::string lang;
-	std::string userName;
-	std::string savePath;
-	std::string docsPath;
-	std::string gamePath;
-	std::string journal;
+	const char* os;
+	const char* lang;
+	const char* userName;
+	const char* savePath;
+	const char* docsPath;
+	const char* gamePath;
+	const char* journal;
 
 	// Dialog text
 	std::string txtYes;
@@ -188,7 +188,7 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 	#elif SDL_PLATFORM_DOS
 		const char* path = SDL_GetCurrentDirectory();
 	#elif SDL_PLATFORM_EMSCRIPTEN
-		const char* path = "/";
+		const char* path = SDL_GetBasePath();
 	#else
 		const char* path = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
 		if(path == nullptr){
@@ -243,7 +243,6 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 		}
 		Log("Desktop env: ", desktopEnv);
 	#endif
-
 }
 
 Oneshot::~Oneshot(){

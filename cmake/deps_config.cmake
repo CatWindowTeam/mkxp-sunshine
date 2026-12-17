@@ -34,11 +34,7 @@ FetchContent_Declare(
 
 FetchContent_Declare(
     fetch_physfs
-    GIT_REPOSITORY https://github.com/icculus/physfs.git
-    GIT_SHALLOW TRUE
-    GIT_SUBMODULES ""
-    GIT_TAG main
-    GIT_PROGRESS TRUE
+    URL https://github.com/icculus/physfs/archive/refs/tags/release-3.2.0.tar.gz
     EXCLUDE_FROM_ALL
 )
 
@@ -56,9 +52,6 @@ FetchContent_Declare(
 		external/flac
 		external/ogg
 		external/vorbis
-		external/opus
-		external/opusfile
-		external/tremor
 		external/wavpack
     GIT_SHALLOW TRUE
     GIT_TAG main
@@ -352,5 +345,4 @@ if(DOS)
 endif()
 if(SUNSHINE_UNSAFE_OPTIMIZATIONS)
 	set(WITH_STACK_PROTECTOR OFF)
-	set(OPUS_HARDENING OFF)
 endif()

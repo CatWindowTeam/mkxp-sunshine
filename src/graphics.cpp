@@ -571,7 +571,7 @@ void Graphics::transition(unsigned int duration, const char *filename, int vague
 	if (!p->frozen)
 		return;
 
-	vague = clamp(vague, 1, 256);
+	vague = std::clamp(vague, 1, 256);
 	Bitmap *transMap = *filename ? new Bitmap(filename) : 0;
 
 	setBrightness(255);
@@ -654,7 +654,7 @@ DEF_ATTR_RD_SIMPLE(Graphics, FrameRate, int, p->frameRate)
 DEF_ATTR_SIMPLE(Graphics, FrameCount, int, p->frameCount)
 
 void Graphics::setFrameRate(int value){
-	p->frameRate = clamp(value, 5, 99999);
+	p->frameRate = std::clamp(value, 5, 99999);
 	if (conf.syncToRefreshrate)
 		return;
 
@@ -751,8 +751,8 @@ void Graphics::moveScreen(int x, int y){
 }
 
 void Graphics::resizeScreen(int width, int height, bool emitSignal){
-	width = clamp(width, 1, 65000);
-	height = clamp(height, 1, 65000);
+	width = std::clamp(width, 1, 65000);
+	height = std::clamp(height, 1, 65000);
 	
 	Vec2i size(width, height);
 	if (p->scRes == size)
@@ -777,7 +777,7 @@ void Graphics::resizeScreen(int width, int height, bool emitSignal){
 DEF_ATTR_RD_SIMPLE(Graphics, Brightness, int, p->brightness)
 
 void Graphics::setBrightness(int value){
-	value = clamp(value, 0, 255);
+	value = std::clamp(value, 0, 255);
 	if (p->brightness == value)
 		return;
 

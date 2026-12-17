@@ -237,7 +237,7 @@ int main(int argc, char *argv[]){
   		RGSSThreadData rtData(&eventThread, win, mixer, refreshRate);
 
 		/* Add controller bindings from embedded controller DB */
-		SDL_AddGamepadMappingsFromIO(SDL_IOFromConstMem(gamecontrollerdb, gamecontrollerdb_len), 1);
+		SDL_AddGamepadMappingsFromIO(SDL_IOFromConstMem(gamecontrollerdb, gamecontrollerdb_len), true);
 		
   		int winW, winH;
   		SDL_GetWindowSize(win, &winW, &winH);

@@ -21,6 +21,7 @@
 
 #pragma once
 #include "util.h"
+#include <algorithm>
 #include <SDL3/SDL_rect.h>
 #ifndef PI
 	constexpr float PI = 3.14159265358979323846f;
@@ -349,16 +350,16 @@ struct NormValue{
 	NormValue(float unNorm) : unNorm(unNorm), norm(unNorm / 255.0f){}
 
 	void operator =(float value){
-		unNorm = clamp(value, 0.0f, 255.0f);
+		unNorm = std::clamp(value, 0.0f, 255.0f);
 		norm = unNorm / 255.0f;
 	}
 
 	bool operator ==(float value) const{
-		return unNorm == clamp(value, 0.0f, 255.0f);
+		return unNorm == std::clamp(value, 0.0f, 255.0f);
 	}
 
 	bool operator ==(int value) const{
-                return unNorm == clamp(value, 0, 255);
+                return unNorm == std::clamp(value, 0, 255);
         }
 
 	operator float() const {

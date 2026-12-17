@@ -27,83 +27,76 @@
 #include <utility>
 #include <functional>
 
-struct PairHash{
-	template<typename T1, typename T2>
-	std::size_t operator()(const std::pair<T1, T2>& value) const{
-		const std::size_t h1 = std::hash<T1>{}(value.first);
-		const std::size_t h2 = std::hash<T2>{}(value.second);
-		return h1 ^ (h2 + static_cast<std::size_t>(0x9e3779b9) + (h1 << 6) + (h1 >> 2));
+namespace Utils{
+	struct PairHash{
+		template<typename T1, typename T2>
+		std::size_t operator()(const std::pair<T1, T2>& value) const{
+			const std::size_t h1 = std::hash<T1>{}(value.first);
+			const std::size_t h2 = std::hash<T2>{}(value.second);
+			return h1 ^ (h2 + static_cast<std::size_t>(0x9e3779b9) + (h1 << 6) + (h1 >> 2));
+		}
+	};
+
+	static inline int wrapRange(int value, int min, int max){
+		if (value >= min && value <= max)
+			return value;
+		while (value < min)
+			value += (max - min);
+	
+		return value % (max - min);
 	}
-};
 
-static inline int wrapRange(int value, int min, int max){
-	if (value >= min && value <= max)
-		return value;
-	while (value < min)
-		value += (max - min);
+	static inline int findNextPow2(int start){
+		int i = 1;
+		while (i < start)
+			i <<= 1;
+	
+		return i;
+	}
 
-	return value % (max - min);
-}
+	/* Reads the contents of the file at 'path' and
+	 * appends them to 'out'. Returns false on failure */
+	inline bool readFile(const char *path, std::string &out){
+		FILE *f = fopen(path, "rb");
+		if (!f)
+			return false;
+	
+		fseek(f, 0, SEEK_END);
+		long size = ftell(f);
+		fseek(f, 0, SEEK_SET);
+	
+		size_t back = out.size();
+	
+		out.resize(back+size);
+		size_t read = fread(&out[back], 1, size, f);
+		fclose(f);
+		if (read != (size_t) size)
+			out.resize(back+read);
+	
+		return true;
+	}
 
-template<typename T>
-static inline T clamp(T value, T min, T max){
-	if (value < min)
-		return min;
-	if (value > max)
-		return max;
-	return value;
-}
+	inline void strReplace(std::string &str, char before, char after){
+		for (size_t i = 0; i < str.size(); ++i)
+			if (str[i] == before)
+				str[i] = after;
+	}
 
-static inline int findNextPow2(int start){
-	int i = 1;
-	while (i < start)
-		i <<= 1;
+	/* Check if [C]ontainer contains [V]alue */
+	template<typename C, typename V>
+	inline bool contains(const C &c, const V &v) {
+		return std::find(c.begin(), c.end(), v) != c.end();
+	}
 
-	return i;
-}
+	template<typename C>
+	inline const C *dataPtr(const std::vector<C> &v) {
+		return v.empty() ? (C*)0 : &v[0];
+	}
 
-/* Reads the contents of the file at 'path' and
- * appends them to 'out'. Returns false on failure */
-inline bool readFile(const char *path, std::string &out){
-	FILE *f = fopen(path, "rb");
-	if (!f)
-		return false;
-
-	fseek(f, 0, SEEK_END);
-	long size = ftell(f);
-	fseek(f, 0, SEEK_SET);
-
-	size_t back = out.size();
-
-	out.resize(back+size);
-	size_t read = fread(&out[back], 1, size, f);
-	fclose(f);
-	if (read != (size_t) size)
-		out.resize(back+read);
-
-	return true;
-}
-
-inline void strReplace(std::string &str, char before, char after){
-	for (size_t i = 0; i < str.size(); ++i)
-		if (str[i] == before)
-			str[i] = after;
-}
-
-/* Check if [C]ontainer contains [V]alue */
-template<typename C, typename V>
-inline bool contains(const C &c, const V &v) {
-	return std::find(c.begin(), c.end(), v) != c.end();
-}
-
-template<typename C>
-inline const C *dataPtr(const std::vector<C> &v) {
-	return v.empty() ? (C*)0 : &v[0];
-}
-
-template<typename C>
-inline C *dataPtr(std::vector<C> &v){
-	return v.empty() ? (C*)0 : &v[0];
+	template<typename C>
+	inline C *dataPtr(std::vector<C> &v){
+		return v.empty() ? (C*)0 : &v[0];
+	}
 }
 
 #define ARRAY_SIZE(obj) (sizeof(obj) / sizeof((obj)[0]))

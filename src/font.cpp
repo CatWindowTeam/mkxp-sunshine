@@ -49,7 +49,7 @@ struct SharedFontStatePrivate{
 	tsl::robin_map<std::string, FontSet> sets;
 	/* Pool of already opened fonts; once opened, they are reused
 	 * and never closed until the termination of the program */
-	tsl::robin_map<FontKey, TTF_Font*, PairHash> pool;
+	tsl::robin_map<FontKey, TTF_Font*, Utils::PairHash> pool;
 };
 
 SharedFontState::SharedFontState(){
@@ -69,7 +69,7 @@ SharedFontState::SharedFontState(){
 }
 
 SharedFontState::~SharedFontState(){
-	tsl::robin_map<FontKey, TTF_Font*, PairHash>::const_iterator iter;
+	tsl::robin_map<FontKey, TTF_Font*, Utils::PairHash>::const_iterator iter;
 	for (iter = p->pool.cbegin(); iter != p->pool.cend(); ++iter)
 		TTF_CloseFont(iter->second);
 

@@ -25,14 +25,13 @@
 #include "etc.h"
 #include "etc-internal.h"
 #include "util.h"
-#include "signals/signal.h"
 #include "quad.h"
 #include "transform.h"
 #include "quadarray.h"
 #include "sunshine.h"
 #include <math.h>
+#include <algorithm>
 #include <SDL3/SDL_rect.h>
-#include <chrono>
 #ifndef M_PI
 	#define M_PI 3.14159265358979323846
 #endif
@@ -131,8 +130,8 @@ struct SpritePrivate{
 
 		/* Clamp the rectangle so it doesn't reach outside
 		 * the bitmap bounds */
-		rect.w = clamp<int>(rect.w, 0, bmSize.x-rect.x);
-		rect.h = clamp<int>(rect.h, 0, bmSize.y-rect.y);
+		rect.w = std::clamp<int>(rect.w, 0, bmSize.x-rect.x);
+		rect.h = std::clamp<int>(rect.h, 0, bmSize.y-rect.y);
 
 		if(mirrorX) rect = rect.wFlipped();
 		if(mirrorY) rect = rect.hFlipped();
