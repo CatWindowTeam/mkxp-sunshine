@@ -50,7 +50,6 @@ target_link_libraries(${APP_TARGET} PRIVATE
 	SDL3_ttf::SDL3_ttf
 	SDL3_net::SDL3_net
 	SDL3_mixer::SDL3_mixer
-	SDL3_shadercross::SDL3_shadercross-static
 	SDL3::SDL3
 	CLI11::CLI11
 	ZLIB::ZLIBSTATIC
@@ -58,7 +57,13 @@ target_link_libraries(${APP_TARGET} PRIVATE
 	tsl::robin_map
 	sigc-3.0
 	rang
-	spirv-cross-glsl
-	spirv-cross-core
 	${BINDING_LIBRARY}
 )
+
+if(SUNSHINE_SHADERS)
+	target_link_libraries(${APP_TARGET} PRIVATE
+		SDL3_shadercross::SDL3_shadercross-static
+		spirv-cross-glsl
+		spirv-cross-core
+	)
+endif()

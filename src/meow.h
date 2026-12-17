@@ -24,6 +24,6 @@ void crash_screen(SDL_Window* win, const char* crash_message);
 	} while(false){}
 #else
 	#define NULL_CHECK(var) if(var == nullptr)[[unlikely]]{ \
-	    throw std::runtime_error("NULL check triggered at " __FILE__ ":" + STRINGIFY(__LINE__)); \
+	    throw std::runtime_error("NULL check triggered at " __FILE__ ":" STRINGIFY(__LINE__)); \
 	} while(false){}
 #endif

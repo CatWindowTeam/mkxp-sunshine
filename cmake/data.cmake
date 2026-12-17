@@ -57,8 +57,10 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
 	
 	check_option(COPT_CXX
 	    -fno-rtti
-	    -fstrict-enums
 	    -fimplicit-constexpr
+	    -fstrict-enums
+	    -fconstexpr-fp-except
+	    -fno-enforce-eh-specs
 	)
 
 	check_linker_option(LOPT_BASE
@@ -90,7 +92,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
 	
 		check_option(COPT_UNSAFE_CXX
 		  	-fvtable-verify=none
-		  	-fno-enforce-eh-specs
 		  	-fno-threadsafe-statics
 		)
 	endif()

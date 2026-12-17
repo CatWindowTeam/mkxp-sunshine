@@ -28,6 +28,7 @@ option_with_define(RENDER_GL_MKXP "Build with gl-mkxp render backend" ON)
 option_with_define(SUNSHINE_UNSAFE_OPTIMIZATIONS "Allow unsafe optimizations" OFF)
 option_with_define(SUNSHINE_MODLOADER "Enable support for Modloader" ON)
 option_with_define(SUNSHINE_COLORED_TERMINAL_OUTPUT "Colored terminal output" ON)
+option_with_define(SUNSHINE_SHADERS "Shaders support for gl-mkxp and gpu render backends" ON)
 if(SUNSHINE_UNSAFE_OPTIMIZATIONS)
 	#external/SDL/src/stdlib/SDL_malloc.c
 	add_definitions(-DINSECURE)

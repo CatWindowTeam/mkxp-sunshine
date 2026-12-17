@@ -59,8 +59,6 @@ FetchContent_Declare(
 		external/opus
 		external/opusfile
 		external/tremor
-		external/mpg123
-		external/libxmp
 		external/wavpack
     GIT_SHALLOW TRUE
     GIT_TAG main
@@ -93,21 +91,6 @@ FetchContent_Declare(
     EXCLUDE_FROM_ALL
 )
 
-FetchContent_Declare(
-    fetch_sdl_shadercross
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL_shadercross.git
-    GIT_SUBMODULES
-		external/SPIRV-Cross
-		external/SPIRV-Headers
-		external/SPIRV-Tools
-		external/DirectXShaderCompiler
-    GIT_SUBMODULES_RECURSE TRUE
-    GIT_SHALLOW TRUE
-    GIT_TAG main
-    GIT_PROGRESS TRUE
-    EXCLUDE_FROM_ALL
-)
-
 set(fetch_deps_list
 	fetch_rang
 	fetch_sigc
@@ -120,8 +103,25 @@ set(fetch_deps_list
 	fetch_sdl_net
 	fetch_robin_map
 	fetch_cli
-	fetch_sdl_shadercross
 )
+
+if(SUNSHINE_SHADERS)
+	FetchContent_Declare(
+    	fetch_sdl_shadercross
+    	GIT_REPOSITORY https://github.com/libsdl-org/SDL_shadercross.git
+    	GIT_SUBMODULES
+			external/SPIRV-Cross
+			external/SPIRV-Headers
+			external/SPIRV-Tools
+			external/DirectXShaderCompiler
+    	GIT_SUBMODULES_RECURSE TRUE
+    	GIT_SHALLOW TRUE
+    	GIT_TAG main
+    	GIT_PROGRESS TRUE
+    	EXCLUDE_FROM_ALL
+	)
+	list(APPEND fetch_deps_list fetch_sdl_shadercross)
+endif()
 
 set(targets
 	SDL3_net-static
