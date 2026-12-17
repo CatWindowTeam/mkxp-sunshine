@@ -1,24 +1,25 @@
 FetchContent_Declare(
     fetch_sdl
     URL https://github.com/libsdl-org/SDL/archive/refs/tags/release-3.4.22.tar.gz
+    EXCLUDE_FROM_ALL
 )
 
 FetchContent_Declare(
     fetch_sdl_image
     URL https://github.com/libsdl-org/SDL_image/archive/refs/tags/release-3.4.10.tar.gz
+    EXCLUDE_FROM_ALL
 )
 
 FetchContent_Declare(
     fetch_sdl_net
     URL https://github.com/libsdl-org/SDL_net/archive/refs/tags/release-3.2.0.tar.gz
+    EXCLUDE_FROM_ALL
 )
 
 FetchContent_Declare(
     fetch_rang
-    GIT_REPOSITORY https://github.com/agauniyal/rang.git
-    GIT_SHALLOW TRUE
-    GIT_TAG master
-    GIT_PROGRESS TRUE
+    URL https://github.com/agauniyal/rang/archive/refs/tags/v3.3.tar.gz
+    EXCLUDE_FROM_ALL
 )
 
 FetchContent_Declare(
@@ -27,6 +28,7 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
     GIT_TAG master
     GIT_PROGRESS TRUE
+    EXCLUDE_FROM_ALL
 )
 
 FetchContent_Declare(
@@ -35,14 +37,13 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
     GIT_TAG main
     GIT_PROGRESS TRUE
+    EXCLUDE_FROM_ALL
 )
 
 FetchContent_Declare(
     fetch_zlib
-    GIT_REPOSITORY https://github.com/madler/zlib.git
-    GIT_SHALLOW TRUE
-    GIT_TAG develop
-    GIT_PROGRESS TRUE
+    URL https://github.com/madler/zlib/archive/refs/tags/v1.4.tar.gz
+    EXCLUDE_FROM_ALL
 )
 
 FetchContent_Declare(
@@ -52,6 +53,7 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
     GIT_TAG main
     GIT_PROGRESS TRUE
+    EXCLUDE_FROM_ALL
 )
 
 FetchContent_Declare(
@@ -61,22 +63,19 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
     GIT_TAG main
     GIT_PROGRESS TRUE
+    EXCLUDE_FROM_ALL
 )
 
 FetchContent_Declare(
     fetch_robin_map
-    GIT_REPOSITORY https://github.com/Tessil/robin-map
-    GIT_SHALLOW TRUE
-    GIT_TAG master
-    GIT_PROGRESS TRUE
+    URL https://github.com/Tessil/robin-map/archive/refs/tags/v1.4.1.tar.gz
+    EXCLUDE_FROM_ALL
 )
 
 FetchContent_Declare(
     fetch_cli
-    GIT_REPOSITORY https://github.com/CLIUtils/CLI11
-    GIT_SHALLOW TRUE
-    GIT_TAG main
-    GIT_PROGRESS TRUE
+    URL https://github.com/CLIUtils/CLI11/archive/refs/tags/v2.7.2.tar.gz
+    EXCLUDE_FROM_ALL
 )
 
 FetchContent_Declare(
@@ -86,6 +85,7 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
     GIT_TAG main
     GIT_PROGRESS TRUE
+    EXCLUDE_FROM_ALL
 )
 
 set(fetch_deps_list

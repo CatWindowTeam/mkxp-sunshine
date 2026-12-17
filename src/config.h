@@ -1,4 +1,7 @@
 #pragma once
+#ifndef DEFAULT_RENDER_BACKEND
+	#define DEFAULT_RENDER_BACKEND "simple"
+#endif
 #include <SDL3/SDL_platform_defines.h>
 #include <SDL3/SDL_stdinc.h>
 #include <string>
@@ -21,7 +24,7 @@ struct Config {
     const char* windowTitle = "Oneshot: Sunshine";
 
     bool syncToRefreshrate = false;
-    std::string renderer = "gl-mkxp";
+    std::string renderer = DEFAULT_RENDER_BACKEND;
     bool renderStats = false;
     bool subImageFix = false;
     bool enableBlitting = true;

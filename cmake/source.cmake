@@ -2,7 +2,6 @@ file(DOWNLOAD
 	"https://raw.githubusercontent.com/mdqinc/SDL_GameControllerDB/refs/heads/master/gamecontrollerdb.txt"
     "${CMAKE_CURRENT_BINARY_DIR}/gamecontrollerdb.txt"
     TLS_VERIFY ON
-    STATUS download_status
 )
 
 Symbol_ProcessWithXXD(EMBEDDED_SOURCE "${CMAKE_CURRENT_BINARY_DIR}/gamecontrollerdb.txt" ${CMAKE_CURRENT_BINARY_DIR} "gamecontrollerdb")

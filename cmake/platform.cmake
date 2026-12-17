@@ -28,9 +28,9 @@ set(ENABLE_JOURNAL ON)
 if(EMSCRIPTEN)
     set_target_properties(${APP_TARGET} PROPERTIES SUFFIX ".html")
     target_link_options(${APP_TARGET} PRIVATE --embed-file "${EMSCRIPTEIN_ASSETS_PATH}")
-    target_link_options(${APP_TARGET} PRIVATE "--shell-file ${CMAKE_CURRENT_SOURCE_DIR}/misc/shell.html")
-    # this can make game slower, but SunshineEngine depends on it 
-    target_compile_options(${APP_TARGET} PRIVATE -sDISABLE_EXCEPTION_CATCHING=0 -sFORCE_FILESYSTEM)
+   	#target_link_options(${APP_TARGET} PRIVATE --shell-file "${CMAKE_CURRENT_SOURCE_DIR}/misc/shell.html")
+    # this can make game slower, but SunshineEngine depends on it, TODO: Wasm exceptions
+    target_compile_options(${APP_TARGET} PRIVATE -sDISABLE_EXCEPTION_CATCHING=0)
     add_compile_options(-fexceptions)
     set(ENABLE_JOURNAL OFF)
 elseif(VITA)

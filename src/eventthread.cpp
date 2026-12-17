@@ -19,6 +19,7 @@
 ** along with mkxp.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <SDL3/SDL_platform_defines.h>
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_joystick.h>
@@ -35,10 +36,11 @@
 #include "graphics.h"
 #include "logger.h"
 #include "oneshot.h"
-#include "meow.h"
 #include "config.h"
-#include "binding.h"
 #include <map>
+#ifdef SDL_PLATFORM_EMSCRIPTEN
+	#include <emscripten.h>
+#endif
 
 Uint8 EventThread::keyStates[];
 EventThread::ControllerState EventThread::gcState;
@@ -356,6 +358,9 @@ void EventThread::process(RGSSThreadData &rtData){
 						break;
 				}
 		}
+		#ifdef SDL_PLATFORM_EMSCRIPTEN
+			emscripten_sleep(0);
+		#endif
 		if (terminate)
 			break;
 	}
