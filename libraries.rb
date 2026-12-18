@@ -47,7 +47,7 @@ BLACKLIST = [
   "msvcp_win.dll"
 ]
 
-outDir = "libs"
+outDir = "/libs"
 if ARGV.length >= 1
   outDir = ARGV[0]
 end
