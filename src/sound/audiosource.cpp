@@ -1,7 +1,7 @@
 #include "audiosource.h"
 #include "filesystem.h"
-#include "meow.h"
 #include "sharedstate.h"
+#include "exception.h"
 
 class AudioOpenHandler : public FileSystem::OpenHandler{
 public:

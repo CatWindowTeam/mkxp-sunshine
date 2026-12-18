@@ -21,7 +21,6 @@
 
 #pragma once
 #include "render/irender.h"
-#include "config.h"
 
 struct TexPoolPrivate;
 class TexPool{

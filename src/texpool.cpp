@@ -22,13 +22,10 @@
 #include "texpool.h"
 #include "exception.h"
 #include "sharedstate.h"
-#include "meow.h"
 #include "util.h"
 #include "config.h"
 #include <list>
 #include <utility>
-#include <assert.h>
-#include <string.h>
 #include <tsl/robin_map.h>
 #include <tsl/robin_set.h>
 typedef std::pair<Uint16, Uint16> Size;
@@ -53,19 +50,17 @@ struct TexPoolPrivate{
 	tsl::robin_map<Size, CNodeList, Utils::PairHash> poolHash;
 	/* Contains all cached render targets, sorted by release time */
 	std::list<RenderTarget> priorityQueue;
-	/* Maximal allowed cache memory */
-	const Uint32 maxMemSize;
 	/* Current amound of memory consumed by the cache */
 	Uint32 memSize;
 	/* Current amount of render targets cached */
 	Uint16 objCount;
 	/* Has this pool been disabled? */
 	bool disabled;
-	TexPoolPrivate(Uint32 maxMemSize) : maxMemSize(maxMemSize), memSize(0), objCount(0), disabled(false){}
+	TexPoolPrivate() : memSize(0), objCount(0), disabled(false){}
 };
 
 TexPool::TexPool(){
-	p = new TexPoolPrivate(conf.TexPool_maxMemSize);
+	p = new TexPoolPrivate();
 }
 
 TexPool::~TexPool(){
@@ -75,8 +70,7 @@ TexPool::~TexPool(){
 		shState->render().destroyRenderTarget(obj);
 		--p->objCount;
 	}
-
-	assert(p->objCount == 0);
+	
 	delete p;
 }
 
@@ -123,7 +117,7 @@ void TexPool::release(RenderTarget &obj){
 
 	/* If caching this object would spill over the allowed memory budget,
 	 * delete least used objects until we're good again */
-	while (newMemSize > p->maxMemSize){
+	while (newMemSize > conf.TexPool_maxMemSize){
 		if (p->objCount == 0)
 			break;
 
@@ -135,7 +129,6 @@ void TexPool::release(RenderTarget &obj){
 		CNodeList &bucket = p->poolHash[removedSize];
 
 		std::list<CacheNode>::iterator toRemove = std::find(bucket.begin(), bucket.end(), last);
-		assert(toRemove != bucket.end());
 		bucket.erase(toRemove);
 
 		p->priorityQueue.pop_back();
@@ -154,7 +147,6 @@ void TexPool::release(RenderTarget &obj){
 	cnode.prioIter = p->priorityQueue.begin();
 	CNodeList &bucket = p->poolHash[size];
 	bucket.push_back(cnode);
-
 	++p->objCount;
 }
 

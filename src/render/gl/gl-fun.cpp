@@ -21,11 +21,9 @@
 
 #ifdef RENDER_GL_MKXP
 	#include "gl-fun.h"
-	#include "glrender.h"
-	#include "meow.h"
 	#include "logger.h"
+	#include "exception.h"
 	#include <SDL3/SDL_video.h>
-	#include <string>
 	GLFunctions gl;
 
 	typedef const GLubyte* (APIENTRYP _PFNGLGETSTRINGIPROC) (GLenum, GLuint);

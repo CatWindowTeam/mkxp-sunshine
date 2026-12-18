@@ -409,7 +409,7 @@ module Script
     begin
       # If we're on a supported Linux DE, make a .desktop file
       # so the clover icon can be properly shown
-      if Oneshot::OS == "linux" and SUPPORTED_DE.include? Oneshot::DE
+      if Oneshot::PLATFORM == "unix" and SUPPORTED_DE.include? Oneshot::DE
         copy_file_chmod("#{Dir.pwd}/#{Oneshot::JOURNAL}", "#{Oneshot::SAVE_PATH}/#{Oneshot::JOURNAL}", 0755)
         copy_file_chmod("#{Dir.pwd}/#{Oneshot::JOURNAL}.png", "#{Oneshot::SAVE_PATH}/#{Oneshot::JOURNAL}.png", 0644)
         path = "#{Oneshot::GAME_PATH}/Oneshot/#{Oneshot::JOURNAL}.desktop"

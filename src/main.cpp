@@ -116,18 +116,18 @@ int main(int argc, char *argv[]){
 
 	/* initialize SDL first */
 	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD) == false)[[unlikely]]{
-    	WarnMsg("SDL: %s", SDL_GetError());
+    	Meow::MessageBox_warning(SDL_GetError());
     	return 1;
   	}
 
   	if(TTF_Init() == false)[[unlikely]]{
-		WarnMsg("SDL_ttf: %s", SDL_GetError());
+		Meow::MessageBox_warning(SDL_GetError());
     	SDL_Quit();
     	return 1;
   	}
 
   	if(MIX_Init() == false)[[unlikely]]{
-    	WarnMsg("SDL_mixer: %s", SDL_GetError());
+    	Meow::MessageBox_warning(SDL_GetError());
     	TTF_Quit();
     	SDL_Quit();
     	return 1;
@@ -210,7 +210,7 @@ int main(int argc, char *argv[]){
 
   			std::ofstream out(std::filesystem::path(shit) / "sunshine");
   			if(!out){
-    			WarnMsg("Failed to write game directory path to temp file, problems with journal app expected!");
+    			Meow::MessageBox_warning("Failed to write game directory path to temp file, problems with journal app expected!");
   			}else{
     			out << path;
   			}
@@ -285,7 +285,7 @@ int main(int argc, char *argv[]){
   		eventThread.cleanup();
   		MIX_DestroyMixer(mixer);
   	}catch(std::exception &e){
-  		crash_screen(win, e.what());
+  		Meow::crash_screen(win, e.what());
   	}
 
   	SDL_DestroyWindow(win);

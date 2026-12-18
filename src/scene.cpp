@@ -78,15 +78,7 @@ void Scene::composite(){
 	}
 }
 
-
-SceneElement::SceneElement(Scene &scene, int order, int spriteY)
-    : link(this),
-      creationStamp(shState->genTimeStamp()),
-      order(order),
-      visible(true),
-      scene(&scene),
-      spriteY(spriteY)
-{
+SceneElement::SceneElement(Scene &scene, int order, int spriteY) : link(this), creationStamp(shState->genTimeStamp()), order(order), visible(true), scene(&scene), spriteY(spriteY){
 	scene.insert(*this);
 }
 
@@ -146,6 +138,6 @@ void SceneElement::setSpriteY(int value){
 }
 
 void SceneElement::unlink(){
-	if (scene)
+	if(scene)
 		scene->elements.remove(link);
 }

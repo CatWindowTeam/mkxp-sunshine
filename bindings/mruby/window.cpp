@@ -10,14 +10,13 @@
 	#include "eventthread.h"
 
 	static void androidHandleSelectableClick(mrb_state *mrb, mrb_value self, Window *w){
+		if (!EventThread::leftClickEdge())
+			return;
+	
 		mrb_value itemMax = mrb_iv_get(mrb, self, mrb_intern_lit(mrb, "@item_max"));
 		mrb_value columnMax = mrb_iv_get(mrb, self, mrb_intern_lit(mrb, "@column_max"));
 		mrb_value active = mrb_iv_get(mrb, self, mrb_intern_lit(mrb, "@active"));
-
 		if (!mrb_integer_p(itemMax) || !mrb_integer_p(columnMax) || !mrb_test(active))
-			return;
-
-		if (!EventThread::leftClickEdge())
 			return;
 
 		int itemMaxI = mrb_integer(itemMax);

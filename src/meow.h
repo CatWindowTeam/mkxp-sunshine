@@ -1,21 +1,32 @@
 #pragma once
-#define STRINGIFY_IMPL(x) #x
-#define STRINGIFY(x) STRINGIFY_IMPL(x)
-#include "exception.h"
 #include <SDL3/SDL_video.h>
+#include <SDL3/SDL_messagebox.h>
+#include <sstream>
 #include <vector>
 #include <string>
-inline std::vector<std::string> logs = {};
 
-// bcz vs code dropping fake errors
+#define STRINGIFY_IMPL(x) #x
+#define STRINGIFY(x) STRINGIFY_IMPL(x)
 #ifndef VERSION_STRING
     #define VERSION_STRING "Unknown"
 #endif
 
-inline bool show_crash_screen = false;
-void WarnMsg(const char *fmt, ...);
-void crash_screen(SDL_Window* win, const char* crash_message);
+inline std::vector<std::string> logs = {};
 
+namespace Meow{
+	inline bool show_crash_screen = false;
+	void crash_screen(SDL_Window* win, const char* crash_message);
+
+	template<typename... Args>
+	inline void MessageBox_warning(Args&&... args){
+		std::ostringstream buf;
+		(buf << ... << args);
+		std::string message = buf.str();
+
+    	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "Warning", message.c_str(), NULL);
+    	logs.push_back(std::move(message));
+	}
+}
 
 // while(false){} for avoiding error when we use this macros in "if else"
 #ifdef SUNSHINE_UNSAFE_OPTIMIZATIONS

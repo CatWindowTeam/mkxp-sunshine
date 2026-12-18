@@ -1,7 +1,7 @@
 #include "audioplayback.h"
-#include "meow.h"
 #include "sharedstate.h"
 #include "audio.h"
+#include "exception.h"
 #include <cstring>
 
 AudioPlayback::AudioPlayback(MIX_Mixer* mixer) {}

@@ -171,7 +171,7 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 		if(path == nullptr){
 			path = SDL_GetUserFolder(SDL_FOLDER_HOME);
 			if(path == nullptr){
-				WarnMsg("Failed to get user dirs, using current directory as a fallback");
+				Meow::MessageBox_warning("Failed to get user dirs, using current directory as a fallback");
 				path = ".";
 			}
 		}

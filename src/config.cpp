@@ -73,7 +73,7 @@ Config conf;
 	    	if(e.get_exit_code() == 0){
 	    		Log(a.help());
 	    	}else{
-	    		WarnMsg("Failed to parse config or command line arguments! Error: %s", e.what());
+	    		Meow::MessageBox_warning("Failed to parse config or command line arguments! Error: %s", e.what());
 	    		std::exit(e.get_exit_code());	
 	  		}
 	    }

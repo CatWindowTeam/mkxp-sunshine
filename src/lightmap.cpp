@@ -6,10 +6,7 @@
 #include "util.h"
 #include "signals/signal.h"
 #include "quad.h"
-#include "quadarray.h"
-#include "config.h"
 #include "sunshine.h"
-#include "transform.h"
 #include "texpool.h"
 #include <math.h>
 #include <SDL3/SDL_rect.h>
