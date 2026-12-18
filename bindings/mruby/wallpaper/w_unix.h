@@ -3,6 +3,7 @@
 #ifdef SDL_PLATFORM_UNIX
 	#include <iostream>
 	#include <fstream>
+	#include <filesystem>
 	#include <vector>
 	#include <map>
 	#include <SDL3/SDL_stdinc.h>
@@ -369,11 +370,8 @@
 		#ifndef NDEBUG
 			Log("Setting wallpaper to ", path);
 		#endif
-		char gameDir[PATH_MAX];
-		if(!getcwd(gameDir, sizeof(gameDir)))
-			gameDir[0] = '\0';
-
-		std::string gameDirStr(gameDir);
+		std::error_code gameDirError;
+		std::string gameDirStr = std::filesystem::current_path(gameDirError).string();
 		std::string concatPath = gameDirStr + path;
 		std::stringstream hexColor;
 		hexColor << "#" << std::hex << color;

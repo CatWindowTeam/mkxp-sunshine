@@ -22,7 +22,7 @@ macro(detect_de_pkgs)
     target_link_libraries(${APP_TARGET} PRIVATE PkgConfig::GIO)
 endmacro()
 
-set(UNIX_SYSTEMS Linux FreeBSD OpenBSD NetBSD)
+set(UNIX_SYSTEMS Linux FreeBSD OpenBSD NetBSD GNU)
 set(ENABLE_JOURNAL ON)
 
 if(EMSCRIPTEN)
