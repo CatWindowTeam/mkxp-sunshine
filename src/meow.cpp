@@ -54,8 +54,10 @@ void Meow::crash_screen(SDL_Window* win, const char* crash_message){
 		cd.insert(cd.end(), logs.begin(), logs.end());
 		cd.reserve(5);
 		cd.emplace_back("");
-		cd.emplace_back(std::string{"Audio driver: "} + SDL_GetCurrentAudioDriver());
-		cd.emplace_back(std::string{"Video Driver: "} + SDL_GetCurrentVideoDriver());
+		const char* audioDriver = SDL_GetCurrentAudioDriver();
+		cd.emplace_back(std::string{"Audio driver: "} + (audioDriver ? audioDriver : "none"));
+		const char* videoDriver = SDL_GetCurrentVideoDriver();
+		cd.emplace_back(std::string{"Video Driver: "} + (videoDriver ? videoDriver : "none"));
 		cd.emplace_back(std::string{"Detected Platform: "} + SDL_GetPlatform());
 		cd.emplace_back(std::string{"Last PhysFS error: "} + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
 		#ifdef SDL_PLATFORM_ANDROID

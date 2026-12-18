@@ -113,6 +113,9 @@ int main(int argc, char *argv[]){
 	#elif SDL_PLATFORM_DOS
   		SDL_SetHint("SDL_HINT_DOS_ALLOW_DIRECT_FRAMEBUFFER", "1");
 	#endif
+	#ifdef __gnu_hurd__
+		SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy");
+	#endif
 
 	/* initialize SDL first */
 	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD) == false)[[unlikely]]{
@@ -138,8 +141,12 @@ int main(int argc, char *argv[]){
 	// Setup render backend selected by config
 	setupRenderWindowAttributes(conf.renderer);
     SDL_Window *win = SDL_CreateWindow(conf.windowTitle, conf.defScreenW, conf.defScreenH, renderWindowFlags(conf.renderer) | SDL_WINDOW_INPUT_FOCUS | SDL_WINDOW_HIGH_PIXEL_DENSITY);
-    if(!win){
-    	throw Exception(SDL_GetError());
+    if(!win)[[unlikely]]{
+    	Meow::MessageBox_warning(SDL_GetError());
+    	MIX_Quit();
+    	TTF_Quit();
+    	SDL_Quit();
+    	return 1;
     }
     
     if(probeRenderBackend(win, conf.renderer)){
@@ -285,6 +292,7 @@ int main(int argc, char *argv[]){
   		eventThread.cleanup();
   		MIX_DestroyMixer(mixer);
   	}catch(std::exception &e){
+  		Warn_Log("Fatal error: ", e.what());
   		Meow::crash_screen(win, e.what());
   	}
 
