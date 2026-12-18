@@ -14,6 +14,7 @@ BLACKLIST = [
   'libblkid.so',
   'libgcc_s.so',
   'libmvec.so',
+  'ld-musl',
   # Windows system DLLs
   "ntdll.dll",
   "KERNEL32.DLL",
