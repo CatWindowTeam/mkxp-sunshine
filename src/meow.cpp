@@ -43,13 +43,12 @@ void Meow::crash_screen(SDL_Window* win, const char* crash_message){
 
 		//prepare crash info
 		std::vector<std::string> cd;
-		cd.reserve(7);
+		cd.reserve(6);
 		cd.emplace_back("If you're sure that the problem is not with");
 		cd.emplace_back("your device, nor with your modifications, nor your ham-fisted setup,");
 		cd.emplace_back("please report the bug to the developers.");
 		cd.emplace_back(std::string{"VERSION: "} + VERSION_STRING);
 		cd.emplace_back(crash_message);
-		cd.emplace_back("");
 		cd.emplace_back("[LOGS]");
 		cd.insert(cd.end(), logs.begin(), logs.end());
 		cd.reserve(5);
@@ -130,8 +129,8 @@ void Meow::crash_screen(SDL_Window* win, const char* crash_message){
 			SDL_DestroyRenderer(ren);
 		}
 	}catch(std::exception &e){
-		Meow::MessageBox_warning("Bruh, crashscreen failed with exception: ", e.what());
+		Meow::MessageBox_warning("Crashscreen failed with exception: ", e.what());
 	}catch(...){
-		Meow::MessageBox_warning("Bruh, crashscreen failed with unknown exception");
+		Meow::MessageBox_warning("Crashscreen failed with unknown exception");
 	}
 }

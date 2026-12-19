@@ -110,7 +110,6 @@ if(SUNSHINE_SHADERS)
 			external/SPIRV-Cross
 			external/SPIRV-Headers
 			external/SPIRV-Tools
-			external/DirectXShaderCompiler
     	GIT_SUBMODULES_RECURSE TRUE
     	GIT_SHALLOW TRUE
     	GIT_TAG main

@@ -834,7 +834,7 @@ bool Graphics::getSmooth() const{
 	return conf.smoothScaling;
 }
 
-void Graphics::repaintWait(const AtomicFlag &exitCond){
+void Graphics::repaintWait(const Utils::AtomicFlag &exitCond){
 	if (exitCond)
 		return;
 
