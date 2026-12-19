@@ -27,20 +27,30 @@ set(ENABLE_JOURNAL ON)
 
 if(EMSCRIPTEN)
     set_target_properties(${APP_TARGET} PROPERTIES SUFFIX ".html")
-    target_link_options(${APP_TARGET} PRIVATE --embed-file "${SUNSHINE_EMSCRIPTEIN_ASSETS}")
-   	#target_link_options(${APP_TARGET} PRIVATE --shell-file "${CMAKE_CURRENT_SOURCE_DIR}/misc/shell.html")
-    # this can make game slower, but SunshineEngine depends on it, TODO: Wasm exceptions
-    target_compile_options(${APP_TARGET} PRIVATE -sDISABLE_EXCEPTION_CATCHING=0 -Wno-unused-command-line-argument)
-    target_link_options(${APP_TARGET} PRIVATE -sDISABLE_EXCEPTION_CATCHING=0 -sASYNCIFY)
-    add_compile_options(-fexceptions)
+    target_link_options(${APP_TARGET} PRIVATE
+    	--embed-file "${SUNSHINE_EMSCRIPTEIN_ASSETS}@/assets"
+		--shell-file "${CMAKE_CURRENT_SOURCE_DIR}/misc/shell.html"
+    )
+    
+    target_link_options(${APP_TARGET} PRIVATE
+		-sSUPPORT_LONGJMP=wasm
+		-fwasm-exceptions
+    	-sJSPI
+    	-sALLOW_MEMORY_GROWTH=1
+    	-sGROWABLE_ARRAYBUFFERS=2
+    	-sINITIAL_MEMORY=320MB
+    	-sPTHREAD_POOL_SIZE=2
+    	-lidbfs.js
+    	-pthread
+    	"SHELL:--pre-js ${CMAKE_CURRENT_SOURCE_DIR}/misc/filesystem.js"
+    )
+
     set(ENABLE_JOURNAL OFF)
 elseif(VITA)
 	set(ENABLE_JOURNAL OFF)
 	target_link_libraries(${APP_TARGET} PRIVATE webp sharpyuv)
 elseif(DOS)
 	set(ENABLE_JOURNAL OFF)
-	set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
-	add_compile_options(-Wno-attributes -Wno-incompatible-pointer-types)
 	# for ZLIB
 	set_property(TARGET ${APP_TARGET} PROPERTY CXX_EXTENSIONS ON)
 elseif(TERMUX)

@@ -148,3 +148,16 @@ if(SUNSHINE_SANITIZERS)
 	  -fsanitize-trap=all
 	)
 endif()
+
+if(EMSCRIPTEN)
+    set(COPT_PLATFORM 
+		-sSUPPORT_LONGJMP=wasm
+		-fwasm-exceptions
+		-pthread
+    )
+elseif(DOS)
+	set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
+	set(COPT_PLATFORM 
+		-Wno-attributes -Wno-incompatible-pointer-types
+	)
+endif()
