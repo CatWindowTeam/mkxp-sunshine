@@ -64,5 +64,6 @@ void AudioGroup::update(){
             MIX_Track* track = tracks[i];
             shState->audio().getPlayback(track)->update();
         }
+        SDL_free(tracks);
     }
 }
