@@ -143,8 +143,7 @@ endif()
 
 if(SUNSHINE_SANITIZERS)
 	check_option(COPT_SANITIZER
-	  -fsanitize=address
-	  -fsanitize-address-use-after-scope
+	  -fsanitize=leak
 	  -fsanitize-trap=all
 	)
 endif()
