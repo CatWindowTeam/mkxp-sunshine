@@ -13,9 +13,9 @@ struct Config {
     bool smoothScaling = false;
 
     #ifdef SDL_PLATFORM_VITA
-		resolutionOverridden = true;
-		defScreenW = 960;
-		defScreenH = 544;
+		bool resolutionOverridden = true;
+		int defScreenW = 960;
+		int defScreenH = 544;
 	#else
 		bool resolutionOverridden = false;
     	int defScreenW = 640;

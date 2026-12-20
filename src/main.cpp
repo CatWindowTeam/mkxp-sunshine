@@ -177,7 +177,21 @@ int main(int argc, char *argv[]){
     		if(chdir(conf.gameFolder.c_str()) != 0)[[unlikely]]{
       			throw Exception("Unable to switch into gameFolder ", conf.gameFolder);
     		}
+    		
   		}
+  		
+  		char* currentDirectory = SDL_GetCurrentDirectory();
+		if(currentDirectory == nullptr){
+			SDL_free(currentDirectory);
+			throw Exception("Failed to get current directory");
+		}
+			
+  		if(!PHYSFS_mount(currentDirectory, NULL, 1)){
+  			throw Exception("Failed to mount current directory to PhysFS");
+  		}
+
+  		SDL_free(currentDirectory);
+  
 
 		/* OSX and Windows have their own native ways of
 		 * dealing with icons; don't interfere with them */
