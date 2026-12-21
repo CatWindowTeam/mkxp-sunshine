@@ -274,7 +274,7 @@ static void mrbBindingExecute(){
 					std::string full = p.string();
 					
 					if(ext == ".zip"){
-						if(PHYSFS_mount(full.c_str(), "", 0)){
+						if(!PHYSFS_mount(full.c_str(), "", 0)){
 							Error_Log("Failed to load ", full, ", error: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
 						}else{
 							Log("Loaded mod ", full);
@@ -289,7 +289,7 @@ static void mrbBindingExecute(){
 						preload_script.clear();
 						preload_script.shrink_to_fit();
 						Log("Added preload script ", full);
-					}else if (ext == ".rb"){
+					}else if (ext == ".mrb"){
 						std::vector<char> preload_script = readGameFile(full);
 					
 						int arena = mrb_gc_arena_save(mrb);
