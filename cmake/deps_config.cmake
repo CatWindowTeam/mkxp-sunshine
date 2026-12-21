@@ -1,6 +1,10 @@
 FetchContent_Declare(
     fetch_sdl
-    URL https://github.com/libsdl-org/SDL/archive/refs/tags/release-3.4.22.tar.gz
+    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+    GIT_SUBMODULES ""
+    GIT_SHALLOW TRUE
+    GIT_TAG main
+    GIT_PROGRESS TRUE
     EXCLUDE_FROM_ALL
 )
 

@@ -108,11 +108,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
 		list(APPEND COPT_C ${COPT_GRAPHITE})
 	endif()
 	
-	if(NOT WIN32 AND NOT DOS AND NOT CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-		check_option(COPT_UNSAFE_CXX_UNWIND -fno-unwind-tables -fno-asynchronous-unwind-tables)
-		list(APPEND COPT_UNSAFE_CXX ${COPT_UNSAFE_CXX_UNWIND})
-	endif()
-	
 	if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
 		check_option(COPT_RELEASE_DEBUG -g)
 		list(APPEND COPT_C ${COPT_RELEASE_DEBUG})

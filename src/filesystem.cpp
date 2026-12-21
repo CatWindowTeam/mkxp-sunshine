@@ -24,9 +24,9 @@
 #include "util.h"
 #include "sharedstate.h"
 #include "logger.h"
-#include "meow.h"
 #include "exception.h"
 #include <physfs.h>
+#include <SDL3/SDL_platform_defines.h>
 #include <SDL3/SDL_stdinc.h>
 #include <tsl/robin_map.h>
 #include <vector>
@@ -177,7 +177,8 @@ static bool SDL_RWopsClose(void *userdata){
         return -1;
 
     int result = PHYSFS_close(f);
-    return (result == 0);
+    //return (result == 0);
+    return PHYSFS_close(f) != 0;
 }
 
 // dummy function because i have NO IDEA if this function optional.
@@ -395,6 +396,7 @@ static PHYSFS_EnumerateCallbackResult openReadEnumCB(void *d, const char *dirpat
 	 * found our file */
 	if (last != '.' && last != '\0')
 		return PHYSFS_ENUM_STOP;
+
 
 	/* If the path cache is active, translate from lower case
 	 * to mixed case path */

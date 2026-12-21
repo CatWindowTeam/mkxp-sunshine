@@ -204,7 +204,7 @@ int main(int argc, char *argv[]){
 		#endif
 
 		// TODO: rewrite this shit
-		#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_DOS) || defined(SDL_PLATFORM_EMSCRIPTEN)
+		#ifndef SUNSHINE_JOURNAL_DISABLE
   			std::string path;
   			if(!conf.gameFolder.empty()) {
     			if(conf.gameFolder == ".") {
@@ -250,8 +250,10 @@ int main(int argc, char *argv[]){
 
   		RGSSThreadData rtData(&eventThread, win, mixer, refreshRate);
 
-		/* Add controller bindings from embedded controller DB */
-		SDL_AddGamepadMappingsFromIO(SDL_IOFromConstMem(gamecontrollerdb, gamecontrollerdb_len), true);
+		#ifndef SUNSHINE_DISABLE_GAMEPADS_MAPPINGS
+			/* Add controller bindings from embedded controller DB */
+			SDL_AddGamepadMappingsFromIO(SDL_IOFromConstMem(gamecontrollerdb, gamecontrollerdb_len), true);
+		#endif
 		
   		int winW, winH;
   		SDL_GetWindowSize(win, &winW, &winH);

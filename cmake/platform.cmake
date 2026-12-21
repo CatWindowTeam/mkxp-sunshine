@@ -78,3 +78,4 @@ if(NOT ENABLE_JOURNAL)
 	target_compile_definitions(${APP_TARGET} PRIVATE SUNSHINE_JOURNAL_DISABLE)
 	set(SDLNET_STUB_ONLY ON)
 endif()
+

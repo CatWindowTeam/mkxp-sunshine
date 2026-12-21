@@ -5,9 +5,6 @@
 Config conf;
 
 #ifndef SDL_PLATFORM_DOS
-	#ifdef NDEBUG
-		#define CLI11_DISABLE_EXTRA_VALIDATORS 1
-	#endif
 	#include "meow.h"
 	#include "logger.h"
 	#include <CLI/CLI.hpp>
