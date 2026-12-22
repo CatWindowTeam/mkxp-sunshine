@@ -155,6 +155,12 @@ int main(int argc, char *argv[]){
     		throw Exception("Error allocating SDL user events");
   		}
 
+		if(!conf.gameFolder.empty()){
+    		if(chdir(conf.gameFolder.c_str()) != 0)[[unlikely]]{
+      			throw Exception("Unable to switch into gameFolder ", conf.gameFolder);
+    		}
+		}
+
 		/* Initialize physfs here so that config can call PHYSFS_getPrefDir */
 		#ifdef SDL_PLATFORM_ANDROID
 			PHYSFS_AndroidInit androidInit;
@@ -165,33 +171,13 @@ int main(int argc, char *argv[]){
 	  		PHYSFS_init(argc > 0 ? argv[0] : "oneshot");
 		#endif
 
-		#if SDL_PLATFORM_WINDOWS
+		#ifdef SDL_PLATFORM_WINDOWS
 			if(conf.debugMode == true){
 	    		AllocConsole();
 	    		freopen("CONOUT$", "w", stdout);
 	    		freopen("CONOUT$", "w", stderr);
 	  		}
 		#endif
-
-  		if(!conf.gameFolder.empty()){
-    		if(chdir(conf.gameFolder.c_str()) != 0)[[unlikely]]{
-      			throw Exception("Unable to switch into gameFolder ", conf.gameFolder);
-    		}
-    		
-  		}
-  		
-  		char* currentDirectory = SDL_GetCurrentDirectory();
-		if(currentDirectory == nullptr){
-			SDL_free(currentDirectory);
-			throw Exception("Failed to get current directory");
-		}
-			
-  		if(!PHYSFS_mount(currentDirectory, NULL, 1)){
-  			throw Exception("Failed to mount current directory to PhysFS");
-  		}
-
-  		SDL_free(currentDirectory);
-  
 
 		/* OSX and Windows have their own native ways of
 		 * dealing with icons; don't interfere with them */
@@ -223,7 +209,7 @@ int main(int argc, char *argv[]){
 			#endif
 
   			std::ofstream out(std::filesystem::path(shit) / "sunshine");
-  			if(!out){
+  			if(!out)[[unlikely]]{
     			Meow::MessageBox_warning("Failed to write game directory path to temp file, problems with journal app expected!");
   			}else{
     			out << path;
@@ -236,8 +222,9 @@ int main(int argc, char *argv[]){
   		spec.freq = 44100;
 
   		MIX_Mixer *mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec);
-  		if(!mixer)[[unlikely]]
+  		if(!mixer)[[unlikely]]{
     		throw Exception("Error creating Mixer Device, check your system audio configuration");
+		}
 
 		EventThread eventThread;
 
@@ -250,7 +237,7 @@ int main(int argc, char *argv[]){
 
   		RGSSThreadData rtData(&eventThread, win, mixer, refreshRate);
 
-		#ifndef SUNSHINE_DISABLE_GAMEPADS_MAPPINGS
+		#ifndef SDL_PLATFORM_DOS
 			/* Add controller bindings from embedded controller DB */
 			SDL_AddGamepadMappingsFromIO(SDL_IOFromConstMem(gamecontrollerdb, gamecontrollerdb_len), true);
 		#endif

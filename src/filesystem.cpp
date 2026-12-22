@@ -21,7 +21,6 @@
 
 #include "filesystem.h"
 #include "font.h"
-#include "util.h"
 #include "sharedstate.h"
 #include "logger.h"
 #include "exception.h"
@@ -32,6 +31,7 @@
 #include <vector>
 #include <stack>
 #include <memory>
+#include <string>
 
 struct SDLRWIoContext{
 	SDL_IOStream *ops;

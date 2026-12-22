@@ -1,3 +1,5 @@
+set(UNIX_SYSTEMS Linux FreeBSD OpenBSD NetBSD)
+set(ENABLE_JOURNAL ON)
 set(SUNSHINE_LTO_ENABLED OFF)
 set(EMBEDDED_INPUT
 	shader/common.h

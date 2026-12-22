@@ -30,7 +30,6 @@ option_with_define(SUNSHINE_UNSAFE_OPTIMIZATIONS "Allow unsafe optimizations" OF
 option_with_define(SUNSHINE_MODLOADER "Enable support for Modloader" ON)
 option_with_define(SUNSHINE_COLORED_TERMINAL_OUTPUT "Colored terminal output" ON)
 option_with_define(SUNSHINE_SHADERS "Shaders support for gl-mkxp and gpu render backends" ON)
-option_with_define(SUNSHINE_DISABLE_GAMEPADS_MAPPINGS "Disable embedded gamepad mappings" OFF)
 if(SUNSHINE_UNSAFE_OPTIMIZATIONS)
 	#external/SDL/src/stdlib/SDL_malloc.c
 	add_definitions(-DINSECURE -DCLI11_DISABLE_EXTRA_VALIDATORS)

@@ -22,9 +22,6 @@ macro(detect_de_pkgs)
     target_link_libraries(${APP_TARGET} PRIVATE PkgConfig::GIO)
 endmacro()
 
-set(UNIX_SYSTEMS Linux FreeBSD OpenBSD NetBSD)
-set(ENABLE_JOURNAL ON)
-
 if(EMSCRIPTEN)
     set_target_properties(${APP_TARGET} PROPERTIES SUFFIX ".html")
     target_link_options(${APP_TARGET} PRIVATE

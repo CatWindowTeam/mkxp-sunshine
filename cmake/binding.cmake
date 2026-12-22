@@ -1,7 +1,7 @@
 if(SUNSHINE_BINDING STREQUAL "ruby")
 	FetchContent_Declare(
 	    fetch_mruby_amalgam
-	    GIT_REPOSITORY https://forgejo.xatacraft.ru/niko/mruby-amalgam.git
+	    GIT_REPOSITORY https://git.127x.ru/niko/mruby-amalgam.git
 	    GIT_SHALLOW TRUE
 	    GIT_TAG main
 	    GIT_PROGRESS TRUE
