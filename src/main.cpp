@@ -287,10 +287,11 @@ int main(int argc, char *argv[]){
   		/* Clean up any remainin events */
   		eventThread.cleanup();
   		MIX_DestroyMixer(mixer);
+  		PHYSFS_deinit();
   	}catch(std::exception &e){
   		Meow::crash_screen(win, e.what());
   	}
-
+  	
   	SDL_DestroyWindow(win);
   	MIX_Quit();
   	TTF_Quit();

@@ -28,11 +28,15 @@
 #include "bitmap.h"
 #include "signals/rubydispatcher.h"
 #include <mruby.h>
+#include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_platform_defines.h>
-
 
 static mrb_value graphicsUpdate(mrb_state *mrb, mrb_value self){
 	shState->graphics().update();
+	#ifdef SDL_PLATFORM_DOS
+		//https://wiki.libsdl.org/SDL3/README-dos
+		SDL_Delay(0);
+	#endif
 	return mrb_nil_value();
 }
 

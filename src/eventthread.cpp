@@ -360,6 +360,9 @@ void EventThread::process(RGSSThreadData &rtData){
 		}
 		#ifdef SDL_PLATFORM_EMSCRIPTEN
 			emscripten_sleep(0);
+		#elif SDL_PLATFORM_DOS
+			//https://wiki.libsdl.org/SDL3/README-dos
+			SDL_Delay(0);
 		#endif
 		if (terminate)
 			break;

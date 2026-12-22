@@ -1,5 +1,6 @@
 #include <SDL3/SDL_platform_defines.h>
 #include <SDL3/SDL_revision.h>
+#include <SDL3/SDL_timer.h>
 #include <mruby.h>
 #include "input.h"
 #include "config.h"
@@ -10,6 +11,10 @@
 static mrb_value SunshineUpdate(mrb_state *mrb, mrb_value self){
 	shState->graphics().update();
 	shState->input().update();
+	#ifdef SDL_PLATFORM_DOS
+		//https://wiki.libsdl.org/SDL3/README-dos
+		SDL_Delay(0);
+	#endif
 	return mrb_nil_value();
 }
 

@@ -23,6 +23,7 @@
 #include "font.h"
 #include "sharedstate.h"
 #include "logger.h"
+#include "meow.h"
 #include "exception.h"
 #include <physfs.h>
 #include <SDL3/SDL_platform_defines.h>
@@ -239,9 +240,6 @@ FileSystem::FileSystem(){
 
 FileSystem::~FileSystem(){
 	delete p;
-	if(PHYSFS_deinit() == 0){
-		Log("PhyFS failed to deinit.");
-	}
 }
 
 void FileSystem::addPath(const char *path){
