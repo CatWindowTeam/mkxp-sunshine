@@ -43,11 +43,11 @@ check_linker_option_c(LOPT_BASE
 )
 
 target_link_options(${PROJECT_NAME} PRIVATE ${LOPT_BASE}) 
-set(EXTERNAL_DIR "${CMAKE_CURRENT_LIST_DIR}/../external")
+set(EXTERNAL_DIR "${CMAKE_CURRENT_LIST_DIR}/../build/_deps")
 set(EXTERNAL_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/external")
-add_subdirectory("${EXTERNAL_DIR}/SDL" "${EXTERNAL_BUILD_DIR}/SDL" EXCLUDE_FROM_ALL)
-add_subdirectory("${EXTERNAL_DIR}/SDL_image" "${EXTERNAL_BUILD_DIR}/SDL_image" EXCLUDE_FROM_ALL)
-add_subdirectory("${EXTERNAL_DIR}/SDL_net" "${EXTERNAL_BUILD_DIR}/SDL_net" EXCLUDE_FROM_ALL)
+add_subdirectory("${EXTERNAL_DIR}/fetch_sdl-src" "${EXTERNAL_BUILD_DIR}/fetch_sdl-src" EXCLUDE_FROM_ALL)
+add_subdirectory("${EXTERNAL_DIR}/fetch_sdl_image-src" "${EXTERNAL_BUILD_DIR}/fetch_sdl_image-src" EXCLUDE_FROM_ALL)
+add_subdirectory("${EXTERNAL_DIR}/fetch_sdl_net-src" "${EXTERNAL_BUILD_DIR}/fetch_sdl_net-src" EXCLUDE_FROM_ALL)
 check_option_c(OPTIONS_RELEASE
 	-O3
 	-fno-ident
