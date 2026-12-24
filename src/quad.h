@@ -20,7 +20,7 @@
 */
 
 #pragma once
-#include "vertex.h"
+#include "render/vertex.h"
 #include "render/irender.h"
 
 struct Quad{

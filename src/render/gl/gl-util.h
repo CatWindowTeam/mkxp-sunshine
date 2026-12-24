@@ -20,10 +20,11 @@
 */
 
 #pragma once
-#ifdef RENDER_GL_MKXP
-	#include "gl-fun.h"
-	#include "etc-internal.h"
 
+#ifdef RENDER_GL_MKXP
+#include "gl-fun.h"
+
+namespace Render{
 	/* Struct wrapping GLuint for some light type safety */
 	#define DEF_GL_ID \
 	struct ID \
@@ -47,7 +48,7 @@
 		DEF_GL_ID
 		inline ID gen(){
 			ID id;
-			gl.GenTextures(1, &id.gl);
+			OpenGL::GenerateTextures(1, &id.gl);
 			return id;
 		}
 
@@ -59,14 +60,14 @@
 		static inline void del(ID id){
 			if (bound() == id.gl)
 				bound() = 0;
-			gl.DeleteTextures(1, &id.gl);
+			OpenGL::DeleteTextures(1, &id.gl);
 		}
 
 		static inline void bind(ID id){
 			if (bound() == id.gl)
 				return;
 			bound() = id.gl;
-			gl.BindTexture(GL_TEXTURE_2D, id.gl);
+			OpenGL::BindTexture(GL_TEXTURE_2D, id.gl);
 		}
 
 		static inline void unbind(){
@@ -74,36 +75,36 @@
 		}
 
 		static inline void uploadImage(GLsizei width, GLsizei height, const void *data, GLenum format){
-			gl.TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+			OpenGL::TextureImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, format, GL_UNSIGNED_BYTE, data);
 			//gl.TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, format, GL_UNSIGNED_BYTE, data);
 		}
 
 		static inline void uploadSubImage(GLint x, GLint y, GLsizei width, GLsizei height, const void *data, GLenum format){
-			gl.TexSubImage2D(GL_TEXTURE_2D, 0, x, y, width, height, format, GL_UNSIGNED_BYTE, data);
+			OpenGL::TextureSubImage2D(GL_TEXTURE_2D, 0, x, y, width, height, format, GL_UNSIGNED_BYTE, data);
 		}
 
 		static inline void allocEmpty(GLsizei width, GLsizei height){
-			gl.TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+			OpenGL::TextureImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
 			//gl.TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
 		}
 
 		static inline void setRepeat(bool mode){
-			gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, mode ? GL_REPEAT : GL_CLAMP_TO_EDGE);
-			gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, mode ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+			OpenGL::TextureParameterI(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, mode ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+			OpenGL::TextureParameterI(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, mode ? GL_REPEAT : GL_CLAMP_TO_EDGE);
 		}
 
 		static inline void setSmooth(bool mode){
-			gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, mode ? GL_LINEAR : GL_NEAREST);
-			gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, mode ? GL_LINEAR : GL_NEAREST);
+			OpenGL::TextureParameterI(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, mode ? GL_LINEAR : GL_NEAREST);
+			OpenGL::TextureParameterI(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, mode ? GL_LINEAR : GL_NEAREST);
 		}
 
 		static inline void setSmoothMipMaps(bool mode){
-			gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, mode ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_NEAREST);
-			gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, mode ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_NEAREST);
+			OpenGL::TextureParameterI(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, mode ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_NEAREST);
+			OpenGL::TextureParameterI(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, mode ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_NEAREST);
 		}
 
 		static inline void generateMipMaps(){
-			gl.GenerateMipmap(GL_TEXTURE_2D);
+			OpenGL::GenerateMipmap(GL_TEXTURE_2D);
 		}
 	}
 
@@ -113,16 +114,16 @@
 
 		inline ID gen(){
 			ID id;
-			gl.GenFramebuffers(1, &id.gl);
+			OpenGL::GenerateBuffers(1, &id.gl);
 			return id;
 		}
 
 		static inline void del(ID id){
-			gl.DeleteFramebuffers(1, &id.gl);
+			OpenGL::DeleteFramebuffers(1, &id.gl);
 		}
 
 		static inline void bind(ID id){
-			gl.BindFramebuffer(GL_FRAMEBUFFER, id.gl);
+			OpenGL::BindFramebuffer(GL_FRAMEBUFFER, id.gl);
 		}
 
 		static inline void unbind(){
@@ -130,11 +131,11 @@
 		}
 
 		static inline void setTarget(TEX::ID target, unsigned colorAttach = 0){
-			gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + colorAttach, GL_TEXTURE_2D, target.gl, 0);
+			OpenGL::FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + colorAttach, GL_TEXTURE_2D, target.gl, 0);
 		}
 
 		static inline void clear(){
-			gl.Clear(GL_COLOR_BUFFER_BIT);
+			OpenGL::Clear(GL_COLOR_BUFFER_BIT);
 		}
 	}
 
@@ -144,16 +145,16 @@
 
 		static inline ID gen(){
 			ID id;
-			gl.GenBuffers(1, &id.gl);
+			OpenGL::GenerateBuffers(1, &id.gl);
 			return id;
 		}
 
 		static inline void del(ID id){
-			gl.DeleteBuffers(1, &id.gl);
+			OpenGL::DeleteBuffers(1, &id.gl);
 		}
 
 		static inline void bind(ID id){
-			gl.BindBuffer(target, id.gl);
+			OpenGL::BindBuffer(target, id.gl);
 		}
 
 		static inline void unbind(){
@@ -161,11 +162,11 @@
 		}
 
 		static inline void uploadData(GLsizeiptr size, const GLvoid *data, GLenum usage = GL_STATIC_DRAW){
-			gl.BufferData(target, size, data, usage);
+			OpenGL::BufferData(target, size, data, usage);
 		}
 
 		static inline void uploadSubData(GLintptr offset, GLsizeiptr size, const GLvoid *data){
-			gl.BufferSubData(target, offset, size, data);
+			OpenGL::BufferSubData(target, offset, size, data);
 		}
 
 		static inline void allocEmpty(GLsizeiptr size, GLenum usage = GL_STATIC_DRAW){
@@ -225,4 +226,5 @@
 				obj.width = obj.height = 0;
 		}
 	};
+}
 #endif

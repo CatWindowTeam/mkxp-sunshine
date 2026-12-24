@@ -20,12 +20,13 @@
 */
 
 #pragma once
-#ifdef RENDER_GL_MKXP
-	#include "gl-fun.h"
-	#include "gl-util.h"
-	#include <stddef.h>
 
-	struct VertexAttribute{
+#ifdef RENDER_GL_MKXP
+#include "gl-fun.h"
+#include "gl-util.h"
+
+namespace Render{
+	struct GLVertexAttribute{
 		GLuint index;
 		GLint size;
 		GLenum type;
@@ -36,7 +37,7 @@
 		/* ARB_vertex_array_object */
 		struct VAO{
 			/* Set manually, then call vaoInit() */
-			const VertexAttribute *attr;
+			const GLVertexAttribute *attr;
 			size_t attrCount;
 			GLsizei vertSize;
 			VBO::ID vbo;
@@ -51,4 +52,5 @@
 		void vaoBind(VAO &vao);
 		void vaoUnbind(VAO &vao);
 	}
+}
 #endif

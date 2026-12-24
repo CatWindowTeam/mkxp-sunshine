@@ -30,6 +30,7 @@
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_mixer/SDL_mixer.h>
 #include <SDL3_ttf/SDL_ttf.h>
+#include <SDL3_shadercross/SDL_shadercross.h>
 #include <physfs.h>
 #include <unistd.h>
 #include <chrono>
@@ -133,6 +134,15 @@ int main(int argc, char *argv[]){
     	return 1;
   	}
 
+	#if SUNSHINE_SHADERS
+		bool deinitShaderCross = true;
+		if(SDL_ShaderCross_Init() == false)[[unlikely]]{
+			Meow::MessageBox_warning("Failed to init shaders! Game will run with 'simple' render backend\nError: %s", SDL_GetError());
+			conf.renderer = "simple";
+			deinitShaderCross = false;
+		}
+	#endif
+
 	SDL_GL_ResetAttributes();
 
 	// Setup render backend selected by config
@@ -173,11 +183,9 @@ int main(int argc, char *argv[]){
 	  		}
 		#endif
 
-  		if(!conf.gameFolder.empty()){
-    		if(chdir(conf.gameFolder.c_str()) != 0)[[unlikely]]{
+  		if(!conf.gameFolder.empty())
+    		if(chdir(conf.gameFolder.c_str()) != 0)[[unlikely]]
       			throw Exception("Unable to switch into gameFolder ", conf.gameFolder);
-    		}
-  		}
 
 		/* OSX and Windows have their own native ways of
 		 * dealing with icons; don't interfere with them */
@@ -192,15 +200,15 @@ int main(int argc, char *argv[]){
 		// TODO: rewrite this shit
 		#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_DOS) || defined(SDL_PLATFORM_EMSCRIPTEN)
   			std::string path;
-  			if(!conf.gameFolder.empty()) {
-    			if(conf.gameFolder == ".") {
+  			if(!conf.gameFolder.empty()){
+    			if(conf.gameFolder == ".")
     	  			path = std::filesystem::current_path().string();
-    			}else{
+    			else
       				path = std::filesystem::absolute(conf.gameFolder).string();
-    			}
-  			}else{
+			}
+  			else
     			path = std::filesystem::current_path().string();
-  			}
+  			
 
 			#ifdef SDL_PLATFORM_VITA
   				std::string shit = "ux0:/data/Sunshine";
@@ -209,11 +217,11 @@ int main(int argc, char *argv[]){
 			#endif
 
   			std::ofstream out(std::filesystem::path(shit) / "sunshine");
-  			if(!out){
+			
+  			if(!out)
     			Meow::MessageBox_warning("Failed to write game directory path to temp file, problems with journal app expected!");
-  			}else{
+  			else
     			out << path;
-  			}
 		#endif
 		
   		SDL_AudioSpec spec{};
@@ -271,24 +279,28 @@ int main(int argc, char *argv[]){
 
   		/* If RGSS thread ack'd request, wait for it to shutdown,
   		 * otherwise abandon hope and just end the process as is. */
-  		if (rtData.rqTermAck){
+  		if (rtData.rqTermAck)
    			SDL_WaitThread(rgssThread, 0);
-  		}else{
+  		else
     		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, conf.windowTitle, "The scripts interpritator seems to be stuck and Sunshine will now force quit", win);
-  		}
+  		
 		
-  		if(!rtData.rgssErrorMsg.empty()) {
+  		if(!rtData.rgssErrorMsg.empty())
     		throw Exception(rtData.rgssErrorMsg);
-  		}
 
   		/* Clean up any remainin events */
   		eventThread.cleanup();
   		MIX_DestroyMixer(mixer);
-  	}catch(std::exception &e){
+  	}
+	catch(std::exception &e){
   		Meow::crash_screen(win, e.what());
   	}
 
   	SDL_DestroyWindow(win);
+	#if SUNSHINE_SHADERS
+		if (deinitShaderCross)
+			SDL_ShaderCross_Quit();
+	#endif
   	MIX_Quit();
   	TTF_Quit();
   	SDL_Quit();

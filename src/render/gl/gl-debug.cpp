@@ -20,15 +20,19 @@
 */
 
 #ifdef RENDER_GL_MKXP
-	#include "gl-debug.h"
-	#include "logger.h"
-	#include "gl-fun.h"
 
+#include "gl-debug.h"
+#include "logger.h"
+#include "gl-fun.h"
+#include "gl-fun.h"
+#include <algorithm>
+
+namespace Render{
 	struct GLDebugLoggerPrivate{
 		~GLDebugLoggerPrivate(){}
 	};
 
-	static void APIENTRY arbDebugFunc(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam) {
+	static void APIENTRY arbDebugFunc(GLenum, GLenum, GLuint, GLenum severity, GLsizei, const GLchar* message, const void* userParam) {
 		GLDebugLoggerPrivate *p = static_cast<GLDebugLoggerPrivate*>(const_cast<void*>(userParam));
 		if(severity != GL_DEBUG_SEVERITY_HIGH_ARB)
 			return;
@@ -37,8 +41,8 @@
 
 	GLDebugLogger::GLDebugLogger(const char *filename){
 		p = new GLDebugLoggerPrivate();
-		if(gl.DebugMessageCallback){
-			gl.DebugMessageCallback(arbDebugFunc, p);
+		if(OpenGL::DebugMessageCallback){
+			OpenGL::DebugMessageCallback(arbDebugFunc, p);
 		}else{
 			Warn_Log("No OpenGL debug extensions found");
 		}
@@ -47,4 +51,5 @@
 	GLDebugLogger::~GLDebugLogger(){
 		delete p;
 	}
+}
 #endif

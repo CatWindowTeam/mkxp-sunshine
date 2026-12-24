@@ -23,6 +23,8 @@
 #include "util.h"
 #include <algorithm>
 #include <SDL3/SDL_rect.h>
+#include <variant>
+
 #ifndef PI
 	constexpr float PI = 3.14159265358979323846f;
 #endif 
@@ -108,6 +110,10 @@ struct Vec4{
 
 	bool operator==(const Vec4 &other) const{
 		return (x == other.x && y == other.y && z == other.z && w == other.w);
+	}
+	
+	bool operator!=(const Vec4 &other) const{
+		return (x != other.x && y != other.y && z != other.z && w != other.w);
 	}
 
 	bool xyzNotNull() const{
@@ -365,4 +371,63 @@ struct NormValue{
 	operator float() const {
 		return unNorm;
 	}
+};
+
+struct TexHandle;
+struct Matrix2x2;
+struct Matrix2x3;
+struct Matrix2x4;
+struct Matrix3x2;
+struct Matrix3x3;
+struct Matrix3x4;
+struct Matrix4x2;
+struct Matrix4x3;
+struct Matrix4x4;
+
+using VariantValue = std::variant<
+    bool,
+    int,
+    float,
+	//double,
+    Vec2,
+    Vec2i,
+    Vec3,
+    Vec3i,
+    Vec4,
+    Vec4i,
+    TexHandle,
+    Matrix2x2,
+    Matrix2x3,
+    Matrix2x4,
+    Matrix3x2,
+    Matrix3x3,
+    Matrix3x4,
+    Matrix4x2,
+    Matrix4x3,
+    Matrix4x4
+>;
+
+// values ​​in this enum MUST be in exactly the same order as in the VariantValue
+enum class VariantType : Sint8{
+    Unknown = -1,
+    Bool,
+    Int,
+    Float,
+    //Double,
+    Vec2,
+    Vec2i,
+    Vec3,
+    Vec3i,
+    Vec4,
+    Vec4i,
+    Texture2D,
+    Matrix2x2,
+    Matrix2x3,
+    Matrix2x4,
+    Matrix3x2,
+    Matrix3x3,
+    Matrix3x4,
+    Matrix4x2,
+    Matrix4x3,
+    Matrix4x4,
 };

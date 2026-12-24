@@ -28,7 +28,7 @@
 #include "config.h"
 #include "etc-internal.h"
 #include "quad.h"
-#include "vertex.h"
+#include "render/vertex.h"
 #include "tileatlas.h"
 #include "tilemap-common.h"
 #include "sunshine.h"

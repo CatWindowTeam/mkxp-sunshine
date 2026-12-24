@@ -26,12 +26,14 @@
 
 struct SDL_Color;
 
-enum BlendType : Sint8{
-	BlendKeepDestAlpha = -1,
-	BlendNormal = 0,
-	BlendAddition = 1,
-	BlendSubstraction = 2,
-	BlendMultiply = 3
+enum class BlendMode : Uint8{
+	Normal,
+	Add,
+	Substract,
+	Multiply,
+	NormalKeepAlpha,
+	AddKeepAlpha,
+	SubstractKeepAlpha
 };
 
 struct Color : public Serializable{

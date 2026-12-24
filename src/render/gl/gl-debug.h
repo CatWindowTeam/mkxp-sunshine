@@ -21,9 +21,7 @@
 
 #pragma once
 #ifdef RENDER_GL_MKXP
-	#include "gl-fun.h"
-	#include <SDL3/SDL_stdinc.h>
-	#include <algorithm>
+namespace Render{
 	struct GLDebugLoggerPrivate;
 
 	class GLDebugLogger{
@@ -33,12 +31,5 @@
 		private:
 			GLDebugLoggerPrivate *p;
 	};
-
-	#define GL_MARKER(format, ...) \
-		if(gl.StringMarker){ \
-			char buf[128]; \
-			int len = SDL_snprintf(buf, sizeof(buf), format, ##__VA_ARGS__); \
-			gl.StringMarker(std::min<size_t>(len, sizeof(buf)), buf); \
-		}
-
+}
 #endif

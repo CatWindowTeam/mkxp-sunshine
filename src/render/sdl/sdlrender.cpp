@@ -5,7 +5,7 @@
 #include "render/renderstats.h"
 #include "exception.h"
 #include "logger.h"
-#include "vertex.h"
+#include "render/vertex.h"
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_surface.h>
 #include <SDL3/SDL_properties.h>

@@ -20,90 +20,71 @@
 */
 
 #ifdef RENDER_GL_MKXP
-	#include "gl-fun.h"
-	#include "logger.h"
-	#include "exception.h"
-	#include <SDL3/SDL_video.h>
-	GLFunctions gl;
 
+#include <SDL3/SDL_video.h>
+
+#include "gl-fun.h"
+#include "exception.h"
+#include "logger.h"
+
+namespace Render{
 	typedef const GLubyte* (APIENTRYP _PFNGLGETSTRINGIPROC) (GLenum, GLuint);
-	#define GL_FUN(name, type) \
-		gl.name = (type) SDL_GL_GetProcAddress("gl" #name EXT_SUFFIX);
-
-	//https://github.com/elizagamedev/mkxp-oneshot/blob/master/src/main.cpp
-	static inline const char* glGetStringInt(GLenum name){
-		return (const char*) gl.GetString(name);
-	}
+	#define GL_FUN(name, type, glName) \
+		OpenGL::name = (OpenGL::type) SDL_GL_GetProcAddress(#glName);
 
 	void initGLFunctions(){
 		#define EXT_SUFFIX ""
-		GL_20_FUN;
+		GL_330_FUN;
 
 		//https://github.com/elizagamedev/mkxp-oneshot/blob/master/src/main.cpp
-		Log("OpenGL Vendor: ", glGetStringInt(GL_VENDOR));
-		Log("OpenGL Renderer: ", glGetStringInt(GL_RENDERER));
-		Log("OpenGL Version: ", glGetStringInt(GL_VERSION));
+		Log("OpenGL Vendor: ", OpenGL::GetString(GL_VENDOR));
+		Log("OpenGL Renderer: ", OpenGL::GetString(GL_RENDERER));
+		Log("OpenGL Version: ", OpenGL::GetString(GL_VERSION));
 		
-		/* Determine GL version */
-		const char *ver = (const char*) gl.GetString(GL_VERSION);
-		const char glesPrefix[] = "OpenGL ES ";
-		const size_t glesPrefixN = sizeof(glesPrefix)-1;
-		bool gles = false;
-		if(!SDL_strncmp(ver, glesPrefix, glesPrefixN)){
-			gles = true;
-			gl.glsles = true;
-			ver += glesPrefixN;
-		}
+		GLint major = 0;
+		GLint minor = 0;
+		OpenGL::GetIntegerV(GL_MAJOR_VERSION, &major);
+		OpenGL::GetIntegerV(GL_MINOR_VERSION, &minor);
 
-		/* Assume single digit */
-		int glMajor = *ver - '0';
-		if(glMajor < 2){
-			#ifdef GLES2_HEADER
-				throw Exception("At least OpenGL ES 2.0 is required");
-			#else
-				throw Exception("At least OpenGL 2.0 is required");
-			#endif
-		}
-
-		if(gles){
-			GL_ES_FUN;
-		}
+		if(major < 3 || (major == 3 && minor < 3))
+			throw Exception("At least OpenGL 3.3 is required");
 
 		/* FBO entrypoints */
-		if(glMajor >= 3 || SDL_GL_ExtensionSupported("GL_ARB_framebuffer_object")){
+		if(SDL_GL_ExtensionSupported("GL_ARB_framebuffer_object")){
 			#undef EXT_SUFFIX
 			#define EXT_SUFFIX ""
 			GL_FBO_FUN;
 			GL_FBO_BLIT_FUN;
-		}else if(gles && glMajor == 2){
-			GL_FBO_FUN;
-		}else if(SDL_GL_ExtensionSupported("GL_EXT_framebuffer_object")){
+		}
+		else if(SDL_GL_ExtensionSupported("GL_EXT_framebuffer_object")){
 			#undef EXT_SUFFIX
 			#define EXT_SUFFIX "EXT"
 			GL_FBO_FUN;
 			if(SDL_GL_ExtensionSupported("GL_EXT_framebuffer_blit")){
 				GL_FBO_BLIT_FUN;
 			}
-		}else{
-			throw Exception("No FBO support available");
 		}
+		else
+			throw Exception("No FBO support available");
 
 		/* VAO entrypoints */
-		if(SDL_GL_ExtensionSupported("GL_ARB_vertex_array_object") || glMajor >= 3){
+		if(SDL_GL_ExtensionSupported("GL_ARB_vertex_array_object")){
 			#undef EXT_SUFFIX
 			#define EXT_SUFFIX ""
 			GL_VAO_FUN;
-			gl.vao = true;
-		}else if(SDL_GL_ExtensionSupported("GL_APPLE_vertex_array_object")){
+			OpenGL::VAO_Enabled = true;
+		}
+		else if(SDL_GL_ExtensionSupported("GL_APPLE_vertex_array_object")){
 			#undef EXT_SUFFIX
 			#define EXT_SUFFIX "APPLE"
 			GL_VAO_FUN;
-			gl.vao = true;
-		}else if(SDL_GL_ExtensionSupported("GL_OES_vertex_array_object")){
+			OpenGL::VAO_Enabled = true;
+		}
+		else if(SDL_GL_ExtensionSupported("GL_OES_vertex_array_object")){
 			#undef EXT_SUFFIX
 			#define EXT_SUFFIX "OES"
 			GL_VAO_FUN;
-			gl.vao = true;
+			OpenGL::VAO_Enabled = true;
 		}
 
 		/* Debug callback entrypoints */
@@ -111,25 +92,19 @@
 			#undef EXT_SUFFIX
 			#define EXT_SUFFIX ""
 			GL_DEBUG_KHR_FUN;
-		}else if(SDL_GL_ExtensionSupported("GL_ARB_debug_output")){
+		}
+		else if(SDL_GL_ExtensionSupported("GL_ARB_debug_output")){
 			#undef EXT_SUFFIX
 			#define EXT_SUFFIX "ARB"
 			GL_DEBUG_KHR_FUN;
 		}
 
-		if(SDL_GL_ExtensionSupported("GL_GREMEDY_string_marker")){
-			#undef EXT_SUFFIX
-			#define EXT_SUFFIX "GREMEDY"
-			GL_GREMEMDY_FUN;
-		}
-
 		/* Misc caps */
-		if(!gles || glMajor >= 3 || SDL_GL_ExtensionSupported("GL_EXT_unpack_subimage")){
-			gl.unpack_subimage = true;	
-		}
+		if(SDL_GL_ExtensionSupported("GL_EXT_unpack_subimage"))
+			OpenGL::UnpackSubImage_Enabled = true;	
 
-		if(!gles || glMajor >= 3 || SDL_GL_ExtensionSupported("GL_OES_texture_npot")){
-			gl.npot_repeat = true;
-		}
+		if(SDL_GL_ExtensionSupported("GL_OES_texture_npot"))
+			OpenGL::NpotRepeat_Enabled = true;
 	}
+}
 #endif

@@ -477,6 +477,8 @@ struct GraphicsPrivate{
 	}
 
 	void redrawScreen(){
+		render.beginFrame();
+
 		if (shState->oneshot().obscuredDirty){
 			render.uploadTextureRect(obscuredTex, 0, 0, scRes.x, scRes.y, shState->oneshot().obscuredMap().data(), PixelFormat::Luminance);
 			shState->oneshot().obscuredDirty = false;
@@ -489,6 +491,8 @@ struct GraphicsPrivate{
 		metaBlitBufferFlippedScaled();
 
 		render.endBlit();
+		
+		render.endFrame();
 		swapBuffers();
 	}
 

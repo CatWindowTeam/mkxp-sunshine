@@ -1,23 +1,26 @@
 #ifdef RENDER_GL_MKXP
-	#include "glrender.h"
-	#include "render/backends.h"
-	#include "gl-fun.h"
-	#include "gl-util.h"
-	#include "config.h"
-	#include "render/renderstats.h"
-	#include "exception.h"
-	#ifndef NDEBUG
-		#include "gl-debug.h"
-	#endif
-	#include "quad.h"
-	#include "logger.h"
-	#include "vertex.h"
-	#include "shader.h"
-	#include <assert.h>
-	#include <limits>
-	#include <SDL3/SDL_video.h>
-	#include <SDL3/SDL_surface.h>
 
+#include <assert.h>
+#include <limits>
+#include <SDL3/SDL_video.h>
+#include <SDL3/SDL_surface.h>
+
+#include "glrender.h"
+#include "render/backends.h"
+#include "render/renderstats.h"
+#include "render/shadercompiler.h"
+#include "gl-fun.h"
+#include "gl-util.h"
+#include "config.h"
+#include "exception.h"
+#ifndef NDEBUG
+	#include "gl-debug.h"
+#endif
+#include "quad.h"
+#include "logger.h"
+#include "shader.h"
+
+namespace Render{
 	static TEX::ID glTex(TexHandle h) noexcept{
 		return TEX::ID(h.id);
 	}
@@ -36,20 +39,20 @@
 
 	#define attrOffset(type, mem) ((const GLvoid*) offsetof(type, mem))
 
-	static const VertexAttribute SimpleAttribs[] ={
-		{ Shader::Position, 2, GL_FLOAT, attrOffset(SVertex, pos)    },
-		{ Shader::TexCoord, 2, GL_FLOAT, attrOffset(SVertex, texPos) }
+	static const GLVertexAttribute SimpleAttribs[] ={
+		{ static_cast<GLuint>(VertexAttributeType::Position), 2, GL_FLOAT, attrOffset(SVertex, pos)    },
+		{ static_cast<GLuint>(VertexAttributeType::TexCoord), 2, GL_FLOAT, attrOffset(SVertex, texPos) }
 	};
 
-	static const VertexAttribute ColorAttribs[] ={
-		{ Shader::Color,    4, GL_FLOAT, attrOffset(CVertex, color) },
-		{ Shader::Position, 2, GL_FLOAT, attrOffset(CVertex, pos)   }
+	static const GLVertexAttribute ColorAttribs[] ={
+		{ static_cast<GLuint>(VertexAttributeType::Color),    4, GL_FLOAT, attrOffset(CVertex, color) },
+		{ static_cast<GLuint>(VertexAttributeType::Position), 2, GL_FLOAT, attrOffset(CVertex, pos)   }
 	};
 
-	static const VertexAttribute FullAttribs[] ={
-		{ Shader::Color,    4, GL_FLOAT, attrOffset(Vertex, color)  },
-		{ Shader::Position, 2, GL_FLOAT, attrOffset(Vertex, pos)    },
-		{ Shader::TexCoord, 2, GL_FLOAT, attrOffset(Vertex, texPos) }
+	static const GLVertexAttribute FullAttribs[] ={
+		{ static_cast<GLuint>(VertexAttributeType::Color),    4, GL_FLOAT, attrOffset(Vertex, color)  },
+		{ static_cast<GLuint>(VertexAttributeType::Position), 2, GL_FLOAT, attrOffset(Vertex, pos)    },
+		{ static_cast<GLuint>(VertexAttributeType::TexCoord), 2, GL_FLOAT, attrOffset(Vertex, texPos) }
 	};
 
 	static void fillVertexData(GLMeta::VAO &vao, VertexLayout layout){
@@ -76,58 +79,50 @@
 		return usage == GeometryUsage::Dynamic ? GL_DYNAMIC_DRAW : GL_STATIC_DRAW;
 	}
 
-	GLRender::GLRender() : glStateObj(), context(SDL_GL_GetCurrentContext()){
+	GLRender::GLRender() : context(SDL_GL_GetCurrentContext()){
 		setActiveRender(this);
-		gl.PixelStorei(GL_UNPACK_ALIGNMENT, 1);
+		OpenGL::PixelStoreI(GL_UNPACK_ALIGNMENT, 1);
 		quadIbo = IBO::gen();
 		ensureQuadIndices(1);
-	
-		shaders.reset(new ShaderSet);
-		effectBases[SHADER_flatColor]    = &shaders->flatColor;
-		effectBases[SHADER_simple]       = &shaders->simple;
-		effectBases[SHADER_simpleColor]  = &shaders->simpleColor;
-		effectBases[SHADER_simpleAlpha]  = &shaders->simpleAlpha;
-		effectBases[SHADER_simpleSprite] = &shaders->simpleSprite;
-		effectBases[SHADER_alphaSprite]  = &shaders->alphaSprite;
-		effectBases[SHADER_sprite]       = &shaders->sprite;
-		effectBases[SHADER_worldMachine] = &shaders->worldMachine;
-		effectBases[SHADER_water]        = &shaders->water;
-		effectBases[SHADER_crt]          = &shaders->crt;
-		effectBases[SHADER_tilemapWater] = &shaders->tilemapWater;
-		effectBases[SHADER_plane]        = &shaders->plane;
-		effectBases[SHADER_gray]         = &shaders->gray;
-		effectBases[SHADER_tilemap]      = &shaders->tilemap;
-		effectBases[SHADER_flashMap]     = &shaders->flashMap;
-		effectBases[SHADER_trans]        = &shaders->trans;
-		effectBases[SHADER_simpleTrans]  = &shaders->simpleTrans;
-		effectBases[SHADER_hue]          = &shaders->hue;
-		effectBases[SHADER_blt]          = &shaders->blt;
-		effectBases[SHADER_simpleMatrix] = &shaders->simpleMatrix;
-		effectBases[SHADER_blur]         = &shaders->blur.pass1;
-		effectBases[SHADER_obscured]     = &shaders->obscured;
-		effectBases[SHADER_dynamicLight] = &shaders->dynamicLight;
-		currentEffect = SHADER_simple;
-		current = effectBases[SHADER_simple];
-		if (gl.ReleaseShaderCompiler)
-			gl.ReleaseShaderCompiler();
+		if (OpenGL::ReleaseShaderCompiler)
+			OpenGL::ReleaseShaderCompiler();
+
+		initBuiltInShaders();
+
+		OpenGL::GetIntegerV(GL_MAX_TEXTURE_SIZE, &maxTexSize);
+
+		simpleShader = getShader("Simple");
 	}
 
 	GLRender::~GLRender(){
-		shaders.reset();
 		IBO::del(quadIbo);
 		setActiveRender(0);
 	}
 
+	IShader* GLRender::createShader(const char* name, const unsigned char* vert, int vertSize, const unsigned char* frag, int fragSize){
+    	if (hasShader(name))
+    	    throw Exception("Unable to create shader, shader \"", name, "\" already exists");
+		
+		std::string vertStr((const char*)vert, vertSize);
+		std::vector<uint32_t> vertSPIRV = ShaderCompiler::compile(vertStr.c_str(), SDL_SHADERCROSS_SHADERSTAGE_VERTEX);
+		std::string fragStr((const char*)frag, fragSize);
+		std::vector<uint32_t> fragSPIRV = ShaderCompiler::compile(fragStr.c_str(), SDL_SHADERCROSS_SHADERSTAGE_FRAGMENT);
+
+		GLShader shader(name);
+		shader.init(vertSPIRV, fragSPIRV);
+		shaders.emplace(name, std::move(shader));
+	}
+
 	int GLRender::maxTextureSize() const{
-		return glStateObj.caps.maxTexSize;
+		return maxTexSize;
 	}
 
 	const char *GLRender::apiName() const{
-		return gl.glsles ? "opengles" : "opengl";
+		return "opengl";
 	}
 
 	bool GLRender::repeatNpotSupported() const{
-		return gl.npot_repeat;
+		return OpenGL::NpotRepeat_Enabled;
 	}
 
 	TexHandle GLRender::createTexture(int w, int h, PixelFormat fmt){
@@ -135,13 +130,13 @@
 		TEX::bind(id);
 		TEX::setRepeat(false);
 		TEX::setSmooth(false);
-		gl.TexImage2D(GL_TEXTURE_2D, 0, glInternalFormat(fmt), w, h, 0, glFormat(fmt), GL_UNSIGNED_BYTE, 0);
+		OpenGL::TextureImage2D(GL_TEXTURE_2D, 0, glInternalFormat(fmt), w, h, 0, glFormat(fmt), GL_UNSIGNED_BYTE, 0);
 		return TexHandle(id.gl);
 	}
 
 	void GLRender::resizeTexture(TexHandle tex, int w, int h, PixelFormat fmt){
 		TEX::bind(glTex(tex));
-		gl.TexImage2D(GL_TEXTURE_2D, 0, glInternalFormat(fmt), w, h, 0, glFormat(fmt), GL_UNSIGNED_BYTE, 0);
+		OpenGL::TextureImage2D(GL_TEXTURE_2D, 0, glInternalFormat(fmt), w, h, 0, glFormat(fmt), GL_UNSIGNED_BYTE, 0);
 	}
 
 	void GLRender::destroyTexture(TexHandle tex){
@@ -169,7 +164,7 @@
 	void GLRender::uploadTexture(TexHandle tex, int w, int h, const void *pixels, PixelFormat fmt){
 		renderStatsUpload((size_t) w * h * (fmt == PixelFormat::RGBA ? 4 : 1));
 		TEX::bind(glTex(tex));
-		gl.TexImage2D(GL_TEXTURE_2D, 0, glInternalFormat(fmt), w, h, 0, glFormat(fmt), GL_UNSIGNED_BYTE, pixels);
+		OpenGL::TextureImage2D(GL_TEXTURE_2D, 0, glInternalFormat(fmt), w, h, 0, glFormat(fmt), GL_UNSIGNED_BYTE, pixels);
 	}
 
 	void GLRender::uploadTextureRect(TexHandle tex, int x, int y, int w, int h, const void *pixels, PixelFormat fmt){
@@ -181,14 +176,14 @@
 	void GLRender::uploadTextureRect(TexHandle tex, int dstX, int dstY, int w, int h, SDL_Surface *src, int srcX, int srcY){
 		renderStatsUpload((size_t) w * h * 4);
 		TEX::bind(glTex(tex));
-		if (gl.unpack_subimage){
-			gl.PixelStorei(GL_UNPACK_ROW_LENGTH, src->w);
-			gl.PixelStorei(GL_UNPACK_SKIP_PIXELS, srcX);
-			gl.PixelStorei(GL_UNPACK_SKIP_ROWS, srcY);
+		if (OpenGL::UnpackSubImage_Enabled){
+			OpenGL::PixelStoreI(GL_UNPACK_ROW_LENGTH, src->w);
+			OpenGL::PixelStoreI(GL_UNPACK_SKIP_PIXELS, srcX);
+			OpenGL::PixelStoreI(GL_UNPACK_SKIP_ROWS, srcY);
 			TEX::uploadSubImage(dstX, dstY, w, h, src->pixels, GL_RGBA);
-			gl.PixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-			gl.PixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
-			gl.PixelStorei(GL_UNPACK_SKIP_ROWS, 0);
+			OpenGL::PixelStoreI(GL_UNPACK_ROW_LENGTH, 0);
+			OpenGL::PixelStoreI(GL_UNPACK_SKIP_PIXELS, 0);
+			OpenGL::PixelStoreI(GL_UNPACK_SKIP_ROWS, 0);
 		}else{
 			SDL_Surface *tmp = SDL_CreateSurface(w, h, src->format);
 			SDL_Rect srcRect = { srcX, srcY, w, h };
@@ -237,102 +232,71 @@
 
 	void GLRender::readPixels(const RenderTarget &target, int w, int h, void *out){
 		FBO::bind(glFbo(target.fbo));
-		glStateObj.viewport.pushSet(IntRect(0, 0, w, h));
-		gl.ReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, out);
-		glStateObj.viewport.pop();
+		pushViewport(IntRect(0, 0, w, h));
+		OpenGL::ReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, out);
+		popViewport();
+	}
+	
+	void GLRender::applyViewport(){
+		const IntRect& value = stackViewport.top();
+		OpenGL::Viewport(value.x, value.y, value.w, value.h);
 	}
 
-	void GLRender::setViewport(const IntRect &rect){
-		glStateObj.viewport.set(rect);
+	void GLRender::applyBlend(){
+		OpenGL::SetBool(GL_BLEND, stackBlend.top());
 	}
 
-	void GLRender::pushViewport(const IntRect &rect){
-		glStateObj.viewport.pushSet(rect);
-	}
-
-	void GLRender::popViewport(){
-		glStateObj.viewport.pop();
-	}
-
-	void GLRender::refreshViewport(){
-		glStateObj.viewport.refresh();
-	}
-
-	void GLRender::pushBlend(const bool enabled){
-		glStateObj.blend.pushSet(enabled);
-	}
-
-	void GLRender::popBlend(){
-		glStateObj.blend.pop();
-	}
-
-	void GLRender::pushBlendMode(BlendType mode){
-		glStateObj.blendMode.pushSet(mode);
-	}
-
-	void GLRender::popBlendMode(){
-		glStateObj.blendMode.pop();
-	}
-
-	void GLRender::setBlendOverride(BlendOverride mode){
-		switch (mode){
-			case BlendOverride::ToneAdd :
-				gl.BlendFuncSeparate(GL_ONE, GL_ONE, GL_ZERO, GL_ONE);
-				gl.BlendEquation(GL_FUNC_ADD);
+	void GLRender::applyBlendMode(){
+		BlendMode value = stackBlendMode.top();
+		switch (value){
+			case BlendMode::Normal :
+				OpenGL::BlendEquation(GL_FUNC_ADD);
+				OpenGL::BlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA,
+				                          GL_ONE,       GL_ONE_MINUS_SRC_ALPHA);
 				break;
-			case BlendOverride::ToneSubtract :
-				gl.BlendFuncSeparate(GL_ONE, GL_ONE, GL_ZERO, GL_ONE);
-				gl.BlendEquation(GL_FUNC_REVERSE_SUBTRACT);
+			case BlendMode::Add :
+				OpenGL::BlendEquation(GL_FUNC_ADD);
+				OpenGL::BlendFuncSeparate(GL_SRC_ALPHA, GL_ONE,
+				                          GL_ONE,       GL_ONE);
 				break;
-			case BlendOverride::Overlay :
-				gl.BlendEquation(GL_FUNC_ADD);
-				gl.BlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
+			case BlendMode::Substract :
+				OpenGL::BlendEquation(GL_FUNC_REVERSE_SUBTRACT);
+				OpenGL::BlendFuncSeparate(GL_SRC_ALPHA, GL_ONE,
+				                          GL_ZERO,      GL_ONE);
+				break;
+			case BlendMode::Multiply :
+				OpenGL::BlendEquation(GL_FUNC_ADD);
+				OpenGL::BlendFuncSeparate(GL_DST_COLOR, GL_ZERO,
+				                          GL_ZERO,      GL_ONE);
+				break;
+			case BlendMode::NormalKeepAlpha :
+				OpenGL::BlendEquation(GL_FUNC_ADD);
+				OpenGL::BlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA,
+		    		                      GL_ZERO,      GL_ONE);
+				break;
+			case BlendMode::AddKeepAlpha :
+				OpenGL::BlendEquation(GL_FUNC_ADD);
+				OpenGL::BlendFuncSeparate(GL_ONE,       GL_ONE,
+				                          GL_ZERO,      GL_ONE);
+				break;
+			case BlendMode::SubstractKeepAlpha :
+				OpenGL::BlendEquation(GL_FUNC_REVERSE_SUBTRACT);
+				OpenGL::BlendFuncSeparate(GL_ONE,       GL_ONE,
+				                          GL_ZERO,      GL_ONE);
 				break;
 		}
 	}
 
-	void GLRender::refreshBlendMode(){
-		glStateObj.blendMode.refresh();
+	void GLRender::applyScissorTest(){
+		OpenGL::SetBool(GL_SCISSOR_TEST, stackScissorTest.top());
 	}
-
-	void GLRender::pushScissorTest(const bool enabled){
-		glStateObj.scissorTest.pushSet(enabled);
+	void GLRender::applyScissor(){
+		const IntRect& value = stackScissor.top();
+		OpenGL::Scissor(value.x, value.y, value.w, value.h);
 	}
-
-	void GLRender::popScissorTest(){
-		glStateObj.scissorTest.pop();
-	}
-
-	void GLRender::pushScissorBox(const IntRect &rect){
-		glStateObj.scissorBox.pushSet(rect);
-	}
-
-	void GLRender::saveScissorBox(){
-		glStateObj.scissorBox.push();
-	}
-
-	void GLRender::intersectScissorBox(const IntRect &rect){
-		glStateObj.scissorBox.setIntersect(rect);
-	}
-
-	void GLRender::popScissorBox(){
-		glStateObj.scissorBox.pop();
-	}
-
-	void GLRender::setScissorBox(const IntRect &rect){
-		glStateObj.scissorBox.set(rect);
-	}
-
-	const IntRect &GLRender::scissorBox(){
-		return glStateObj.scissorBox.get();
-	}
-
-	void GLRender::pushClearColor(const Vec4 &color){
-		glStateObj.clearColor.pushSet(color);
-	}
-
-	void GLRender::popClearColor(){
-		glStateObj.clearColor.pop();
+	void GLRender::applyClearColor(){
+		const Vec4& value = stackClearColor.top();
+		OpenGL::Scissor(value.x, value.y, value.z, value.w);
 	}
 
 	GeometryHandle GLRender::createGeometry(VertexLayout layout){
@@ -406,224 +370,17 @@
 		++renderStats.drawCalls;
 		renderStats.vertices += quadCount * 4;
 		const char *offset = (const char*) 0 + firstQuad * 6 * sizeof(Uint16);
-		gl.DrawElements(GL_TRIANGLES, quadCount * 6, GL_UNSIGNED_SHORT, offset);
+		OpenGL::DrawElements(GL_TRIANGLES, quadCount * 6, GL_UNSIGNED_SHORT, offset);
 		GLMeta::vaoUnbind(vao);
 	}
 
 	void GLRender::beginBlitTo(FboHandle fbo, const Vec2i &size){
 		FBO::bind(glFbo(fbo));
-		glStateObj.viewport.pushSet(IntRect(0, 0, size.x, size.y));
+		pushViewport(IntRect(0, 0, size.x, size.y));
 
-		useEffect(SHADER_simple);
-		applyViewportProj();
-		setTranslation(Vec2i());
-	}
-
-	SpriteShaderBase &GLRender::spriteBase(){
-		return *static_cast<SpriteShaderBase*>(current);
-	}
-
-	void GLRender::useEffect(ShaderType effect){
-		currentEffect = effect;
-		current = effectBases[effect];
-		current->bind();
-		if(effect == SHADER_blt)
-			shaders->blt.setSource();
-	}
-
-	void GLRender::useBlurPass(int pass){
-		currentEffect = SHADER_blur;
-		current = pass == 0 ? static_cast<ShaderBase*>(&shaders->blur.pass1) : static_cast<ShaderBase*>(&shaders->blur.pass2);
-		current->bind();
-	}
-
-	void GLRender::applyViewportProj(){
-		current->applyViewportProj();
-	}
-
-	void GLRender::applyPerspectiveProj(){
-		current->applyPerspectiveProj();
-	}
-
-	void GLRender::setTexSize(const Vec2i &size){
-		current->setTexSize(size);
-	}
-
-	void GLRender::setTranslation(const Vec2i &value){
-		current->setTranslation(value);
-	}
-
-	void GLRender::setTime(const float value){
-		current->setTime(value);
-	}
-
-	void GLRender::setEffectTexture(EffectTexture slot, TexHandle tex){
-		switch (currentEffect){
-			case SHADER_water :
-				shaders->water.setNoiseTexture(tex);
-				break;
-			case SHADER_tilemapWater :
-				shaders->tilemapWater.setNoiseTexture(tex);
-				break;
-			case SHADER_obscured :
-				shaders->obscured.setObscured(tex);
-				break;
-			case SHADER_blt :
-				shaders->blt.setDestination(tex);
-				break;
-			case SHADER_dynamicLight :
-				shaders->dynamicLight.setWallMapTexture(tex);
-				break;
-			case SHADER_trans :
-				if (slot == EffectTexture::Current)
-					shaders->trans.setCurrentScene(tex);
-				else if (slot == EffectTexture::Frozen)
-					shaders->trans.setFrozenScene(tex);
-				else
-					shaders->trans.setTransMap(tex);
-				break;
-			case SHADER_simpleTrans :
-				if (slot == EffectTexture::Current)
-					shaders->simpleTrans.setCurrentScene(tex);
-				else
-					shaders->simpleTrans.setFrozenScene(tex);
-				break;
-			default :
-				break;
-		}
-	}
-
-	void GLRender::setSpriteMat(const float value[16]){
-		switch (currentEffect){
-			case SHADER_simpleSprite :
-				shaders->simpleSprite.setSpriteMat(value);
-				break;
-			case SHADER_alphaSprite :
-				shaders->alphaSprite.setSpriteMat(value);
-				break;
-			default :
-				spriteBase().setSpriteMat(value);
-				break;
-			}
-	}
-
-	void GLRender::setMatrix(const float value[16]){
-		shaders->simpleMatrix.setMatrix(value);
-	}
-
-	void GLRender::setTone(const Vec4 &value){
-		if (currentEffect == SHADER_plane)
-			shaders->plane.setTone(value);
-		else
-			spriteBase().setTone(value);
-	}
-
-	void GLRender::setColor(const Vec4 &value){
-		switch (currentEffect){
-		case SHADER_flatColor :
-			shaders->flatColor.setColor(value);
-			break;
-		case SHADER_plane :
-			shaders->plane.setColor(value);
-			break;
-		default :
-			spriteBase().setColor(value);
-			break;
-		}
-	}
-
-	void GLRender::setFlash(const Vec4 &value){
-		shaders->plane.setFlash(value);
-	}
-
-	void GLRender::setModulate(const Vec4 &value){
-		spriteBase().setModulate(value);
-	}
-
-	void GLRender::setOpacity(const float value){
-		switch (currentEffect){
-			case SHADER_alphaSprite :
-				shaders->alphaSprite.setAlpha(value);
-				break;
-			case SHADER_flashMap :
-				shaders->flashMap.setAlpha(value);
-				break;
-			case SHADER_plane :
-				shaders->plane.setOpacity(value);
-				break;
-			case SHADER_blt :
-				shaders->blt.setOpacity(value);
-				break;
-			default :
-				spriteBase().setOpacity(value);
-				break;
-		}
-	}
-
-	void GLRender::setBushDepth(const float value){
-		spriteBase().setBushDepth(value);
-	}
-
-	void GLRender::setBushOpacity(const float value){
-		spriteBase().setBushOpacity(value);
-	}
-
-	void GLRender::setGray(const float value){
-		shaders->gray.setGray(value);
-	}
-
-	void GLRender::setHueAdjust(const float value){
-		shaders->hue.setHueAdjust(value);
-	}
-
-	void GLRender::setAniIndex(const int value){
-		if (currentEffect == SHADER_tilemapWater)
-			shaders->tilemapWater.setAniIndex(value);
-		else
-			shaders->tilemap.setAniIndex(value);
-	}
-
-	void GLRender::setOffset(const Vec2i &value){
-		shaders->tilemapWater.setOffset(value);
-	}
-
-	void GLRender::setSubRect(const FloatRect &value){
-		shaders->blt.setSubRect(value);
-	}
-
-	void GLRender::setProg(const float value){
-		if (currentEffect == SHADER_trans)
-			shaders->trans.setProg(value);
-		else
-			shaders->simpleTrans.setProg(value);
-	}
-
-	void GLRender::setVague(const float value){
-		shaders->trans.setVague(value);
-	}
-
-	void GLRender::setWallMapResolution(const int x, const int y){
-		shaders->dynamicLight.setWallMapResolution(x, y);
-	}
-
-	void GLRender::setCameraPosition(const int x, const int y){
-		shaders->dynamicLight.setCameraPosition(x, y);
-	}
-
-	void GLRender::setTileMapOffset(const int x, const int y){
-		shaders->dynamicLight.setTileMapOffset(x, y);
-	}
-
-	void GLRender::setLightSources(const std::vector<LightSource> &sources){
-		shaders->dynamicLight.setLightSources(sources);
-	}
-
-	void GLRender::setAmbient(const float value){
-		shaders->dynamicLight.setAmbient(value);
-	}
-
-	void GLRender::setScale(const float value){
-		shaders->dynamicLight.setScale(value);
+		simpleShader->bind();
+		simpleShader->reset();
+		simpleShader->setUniform("translation", Vec2());
 	}
 
 	void GLRender::beginBlit(const RenderTarget &target){
@@ -635,7 +392,7 @@
 	}
 
 	void GLRender::blitSource(const RenderTarget &source){
-		setTexSize(Vec2i(source.width, source.height));
+		simpleShader->setUniform("texSizeInv", Vec2(1.f / source.width, 1.f / source.height));
 		TEX::bind(glTex(source.tex));
 	}
 
@@ -647,17 +404,17 @@
 		if (smooth)
 			TEX::setSmooth(true);
 	
-		glStateObj.blend.pushSet(false);
+		pushBlend(false);
 		Quad &quad = shState->gpQuad();
 		quad.setTexPosRect(src, dst);
 		quad.draw();
-		glStateObj.blend.pop();
+		popBlend();
 		if (smooth)
 			TEX::setSmooth(false);
 	}
 
 	void GLRender::endBlit(){
-		glStateObj.viewport.pop();
+		popViewport();
 	}
 
 	void GLRender::swapWindow(SDL_Window *window){
@@ -692,17 +449,17 @@
 				throw Exception("Failed to create OpenGL context");
 	
 			try{
-				initGLFunctions();
+				OpenGL::initGLFunctions();
 			}catch(...){
 				SDL_GL_DestroyContext(context);
 				throw;
 			}
 	
 			if (!conf.enableBlitting)
-				gl.BlitFramebuffer = 0;
+				OpenGL::BlitFramebuffer = 0;
 	
-			gl.ClearColor(0, 0, 0, 1);
-			gl.Clear(GL_COLOR_BUFFER_BIT);
+			OpenGL::ClearColor(0, 0, 0, 1);
+			OpenGL::Clear(GL_COLOR_BUFFER_BIT);
 			SDL_GL_SwapWindow(window);
 	
 			#ifndef NDEBUG
@@ -747,4 +504,5 @@
 		SDL_GL_DestroyContext(probe);
 		return true;
 	}
+}
 #endif

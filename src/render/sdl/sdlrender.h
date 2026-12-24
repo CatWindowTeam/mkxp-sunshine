@@ -1,6 +1,6 @@
 #pragma once
 #ifdef RENDER_SIMPLE
-	#include "render/statefulrender.h"
+	#include "render/irender.h"
 	#include <SDL3/SDL_render.h>
 	#include <memory>
 	#include <vector>
@@ -19,7 +19,7 @@
 		std::vector<Uint8> data;
 	};
 
-	class SDLRender : public StatefulRender{
+	class SDLRender : public IRender{
 	public:
 		SDLRender(const Config &conf, SDL_Renderer *renderer);
 		~SDLRender();

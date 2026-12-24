@@ -22,7 +22,7 @@
 #pragma once
 #include "table.h"
 #include "sharedstate.h"
-#include "vertex.h"
+#include "render/vertex.h"
 #include "quad.h"
 #include "etc-internal.h"
 #include "signals/signal.h"
