@@ -2,11 +2,10 @@
 if(NOT VITA AND NOT ANDROID)
 	set_target_properties(${APP_TARGET} PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
 endif()
-
 set(API_ONESHOT_EXTENSIONS_XFCE_ENABLED OFF)
 
 macro(detect_de_pkgs)
-	find_package(PkgConfig REQUIRED)
+    find_package(PkgConfig REQUIRED)
     if(SUNSHINE_ONESHOT_EXTENSIONS_XFCE)
     	pkg_check_modules(XFCE IMPORTED_TARGET libxfconf-0)
     	if(XFCE_FOUND)
@@ -25,13 +24,13 @@ endmacro()
 if(EMSCRIPTEN)
     set_target_properties(${APP_TARGET} PROPERTIES SUFFIX ".html")
     target_link_options(${APP_TARGET} PRIVATE
-    	--embed-file "${SUNSHINE_EMSCRIPTEIN_ASSETS}@/assets"
-		--shell-file "${CMAKE_CURRENT_SOURCE_DIR}/misc/shell.html"
+    	--embed-file "${SUNSHINE_ASSETS_PATH}@/assets"
+	--shell-file "${CMAKE_CURRENT_SOURCE_DIR}/misc/shell.html"
     )
-    
+
     target_link_options(${APP_TARGET} PRIVATE
-		-sSUPPORT_LONGJMP=wasm
-		-fwasm-exceptions
+	-sSUPPORT_LONGJMP=wasm
+	-fwasm-exceptions
     	-sJSPI
     	-sALLOW_MEMORY_GROWTH=1
     	-sGROWABLE_ARRAYBUFFERS=2
@@ -52,27 +51,25 @@ elseif(DOS)
 	set_property(TARGET ${APP_TARGET} PROPERTY CXX_EXTENSIONS ON)
 elseif(TERMUX)
 	# Termux support still broken.
-    #https://github.com/termux/termux-packages/blob/master/x11-packages/sdl3/build.sh
-    target_link_libraries(${APP_TARGET} PRIVATE android-shmem)
-    #patch SDL3 sources for Termux
-    execute_process(COMMAND find external/SDL -type f -exec sed -i -e "s/\\([^A-Za-z0-9_]__ANDROID\\)\\(__[^A-Za-z0-9_]\\)/\\1_NO_TERMUX\\2/g" -e "s/\\([^A-Za-z0-9_]__ANDROID\\)__$/\\1_NO_TERMUX__/g" "{}" + WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+	#https://github.com/termux/termux-packages/blob/master/x11-packages/sdl3/build.sh
+	target_link_libraries(${APP_TARGET} PRIVATE android-shmem)
+	#patch SDL3 sources for Termux
+	execute_process(COMMAND find external/SDL -type f -exec sed -i -e "s/\\([^A-Za-z0-9_]__ANDROID\\)\\(__[^A-Za-z0-9_]\\)/\\1_NO_TERMUX\\2/g" -e "s/\\([^A-Za-z0-9_]__ANDROID\\)__$/\\1_NO_TERMUX__/g" "{}" + WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
-    target_link_options(${APP_TARGET} PRIVATE -municode -static-libgcc -static-libstdc++)
+	target_link_options(${APP_TARGET} PRIVATE -municode -static-libgcc -static-libstdc++)
 	target_compile_definitions(${APP_TARGET} PRIVATE UNICODE)
 	target_link_libraries(${APP_TARGET} PRIVATE secur32 shlwapi winmm mingw32)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
 	# if we even need this?
 	target_link_libraries(${APP_TARGET} PRIVATE log)
-    if(TERMUX)
+	if(TERMUX)
 		detect_de_pkgs()
-    endif()
+	endif()
 elseif(CMAKE_SYSTEM_NAME IN_LIST UNIX_SYSTEMS)
-    detect_de_pkgs()
+	detect_de_pkgs()
 endif()
-
 
 if(NOT ENABLE_JOURNAL)
 	target_compile_definitions(${APP_TARGET} PRIVATE SUNSHINE_JOURNAL_DISABLE)
 	set(SDLNET_STUB_ONLY ON)
 endif()
-
