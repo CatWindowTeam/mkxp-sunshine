@@ -1,0 +1,69 @@
+Logging: opened logfile 'TEST.LOG' successfully. All further logging will go to this file.
+DOSBox-X version 2025.02.01 Commit 32b2c24 (Linux SDL2 64-bit)
+Prevent capture: 0
+SDL: version 2.32.4, Video x11, Audio pulseaudio
+Host keyboard layout is now  ()
+Mapper keyboard layout is now  ()
+SDL2 reports desktop display mode 1920 x 1080
+The default output for the video system: opengl
+Configured windowposition: -
+SDL: Current window pixel format: SDL_PIXELFORMAT_RGB888
+SDL: You are running in 24 bpp mode, this will slow down things!
+X11 main window is 953 x 1046 maximized=0
+X11 extension XRANDR is available
+XRandR CRTC 0: pos=(0,0) size=(1920,1080) outputs=1
+Our window lies on this CRTC display (window pos=(4,30) size=(953,1046) match=(480,553)).
+  Goes to output 0: name='HDMI-0' size_mm=(527 x 296)
+Screen report: Method 'XRandR' (1920.000 x 1080.000 pixels) at (0.000 x 0.000) (527.000 x 296.000 mm) (20.748 x 11.654 in) (92.539 x 92.676 DPI)
+ISA BCLK: 8333333.333Hz (25000000/3)
+monopal: green, 
+Active save slot: 1 [Empty]
+USING AVI+ZMBV
+Pentium CMPXCHG8B emulation is enabled
+Max 1073741824 sz 1048576
+Final 1048576
+Final arrangement: Below 4GB = 1048576KB, Above 4GB = 0KB
+ALSA seq enum: id=0 name="System" ports=2 type="kernel"
+ALSA seq enum: id=14 name="Midi Through" ports=1 type="kernel"
+ALSA seq enum: id=128 name="Client-128" ports=0 type="user"
+ALSA seq enum: id=142 name="PipeWire-System" ports=1 type="user"
+ALSA seq enum: id=143 name="PipeWire-RT-Event" ports=1 type="user"
+SDLNet_TCP_Open: Couldn't connect to remote host
+TiMidity: can't open control connection (host=127.0.0.1, port=7777)
+MIDI:fluidsynth: SoundFont not specified, and no system SoundFont found
+MIDI:synth: Specify .SF2 sound font file with midiconfig=
+MT32: failed to locate ROMs.
+MT32 emulation requires the PCM and CONTROL ROM files.
+To eliminate this error message, check the DOSBox-X wiki.
+The ROM files are: CM32L_CONTROL.ROM and CM32L_PCM.ROM or MT32_CONTROL.ROM and MT32_PCM.ROM
+MIDI:Opened device:none
+VOODOO LFB now at d0000000
+Serial1: BASE 3f8h
+Serial2: BASE 2f8h
+Parallel1: BASE 378h
+MPU-401 Registering I/O ports as if IBM PC MPU-401 at base 330h
+Memory I/O complexity optimization enabled aka option 'memory io optimization 1'. If the game or demo is unable to draw to the screen properly, set the option to false.
+The 'scanline render on demand' option is available and may provide a modest boost in video render performance if set to true.
+GetDesktopResolution reading X11 desktop resolution
+Root window (ID 983) is 1920 x 1080
+X11 main window is 953 x 1046 maximized=0
+XRandR CRTC 0: pos=(0,0) size=(1920,1080) outputs=1
+Our window lies on this CRTC display (window pos=(4,30) size=(953,1046) match=(480,553)).
+  Goes to output 0: name='HDMI-0' size_mm=(527 x 296)
+Screen report: Method 'XRandR' (1920.000 x 1080.000 pixels) at (0.000 x 0.000) (527.000 x 296.000 mm) (20.748 x 11.654 in) (92.539 x 92.676 DPI)
+Allocated APM BIOS pm entry point at f000:ce20
+Writing code to fce20
+Writing code to fce40
+X11 main window is 953 x 1046 maximized=0
+XRandR CRTC 0: pos=(0,0) size=(1920,1080) outputs=1
+Our window lies on this CRTC display (window pos=(4,30) size=(953,1046) match=(480,553)).
+  Goes to output 0: name='HDMI-0' size_mm=(527 x 296)
+Screen report: Method 'XRandR' (1920.000 x 1080.000 pixels) at (0.000 x 0.000) (527.000 x 296.000 mm) (20.748 x 11.654 in) (92.539 x 92.676 DPI)
+ISA Plug & Play BIOS enabled
+VGA ROM BIOS init callback
+X11 main window is 953 x 1046 maximized=0
+XRandR CRTC 0: pos=(0,0) size=(1920,1080) outputs=1
+Our window lies on this CRTC display (window pos=(4,30) size=(953,1046) match=(480,553)).
+  Goes to output 0: name='HDMI-0' size_mm=(527 x 296)
+Screen report: Method 'XRandR' (1920.000 x 1080.000 pixels) at (0.000 x 0.000) (527.000 x 296.000 mm) (20.748 x 11.654 in) (92.539 x 92.676 DPI)
+--END OF LOG--

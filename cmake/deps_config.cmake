@@ -5,6 +5,7 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
     GIT_TAG main
     GIT_PROGRESS TRUE
+    OVERRIDE_FIND_PACKAGE
     EXCLUDE_FROM_ALL
 )
 
@@ -93,9 +94,6 @@ FetchContent_Declare(
 )
 
 set(fetch_deps_list
-	fetch_rang
-	fetch_sigc
-	fetch_physfs
 	fetch_zlib
 	fetch_sdl
 	fetch_sdl_image
@@ -103,6 +101,9 @@ set(fetch_deps_list
 	fetch_sdl_mixer
 	fetch_sdl_net
 	fetch_robin_map
+	fetch_physfs
+	fetch_rang
+	fetch_sigc
 	fetch_cli
 )
 
@@ -251,6 +252,7 @@ set(ZLIB_BUILD_SHARED OFF)
 set(ZLIB_BUILD_STATIC ON)
 set(ZLIB_INSTALL OFF)
 set(ZLIB_USE_STATIC_LIBS ON)
+set(PHYSFS_PLATFORM_SDL3 OFF)
 set(PHYSFS_ARCHIVE_ZIP ON)
 set(PHYSFS_ARCHIVE_7Z OFF)
 set(PHYSFS_ARCHIVE_GRP OFF)

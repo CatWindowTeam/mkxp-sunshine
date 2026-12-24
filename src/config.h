@@ -16,6 +16,10 @@ struct Config {
 		bool resolutionOverridden = true;
 		int defScreenW = 960;
 		int defScreenH = 544;
+	#elif SDL_PLATFORM_DOS
+		bool resolutionOverridden = true;
+		int defScreenW = 640;
+		int defScreenH = 480;		
 	#else
 		bool resolutionOverridden = false;
     	int defScreenW = 640;
@@ -28,7 +32,11 @@ struct Config {
     bool renderStats = false;
     bool subImageFix = false;
     bool enableBlitting = true;
-    bool pathCache = true;
+    #ifdef SDL_PLATFORM_DOS
+    	bool pathCache = false;
+    #else
+    	bool pathCache = true;	
+    #endif
     std::string journal_address = "127.0.0.1";
     int journal_port = 23821;
 	int journal_timeout = 500;
@@ -44,7 +52,11 @@ struct Config {
     std::vector<std::string> fontSubs;
 
     struct {
-        std::string scripts = "Data/xScripts.rxdata";
+    	#ifdef SDL_PLATFORM_DOS
+			std::string scripts = "Data/xScripts.rxd";
+		#else
+        	std::string scripts = "Data/xScripts.rxdata";
+        #endif
     } game;
 
     #ifdef SDL_PLATFORM_VITA

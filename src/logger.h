@@ -7,9 +7,33 @@
 #include <SDL3/SDL_platform_defines.h>
 #ifdef SDL_PLATFORM_EMSCRIPTEN
 	#include <emscripten/console.h>
+#elif SDL_PLATFORM_DOS
+	#include <fcntl.h>
+	#include <io.h>
+	#include <stdio.h>
+	#include <string.h>
+	#include <unistd.h>
 #endif
 #ifdef SUNSHINE_COLORED_TERMINAL_OUTPUT
 	#include "rang.hpp"
+#endif
+
+#ifdef SDL_PLATFORM_DOS
+	inline int write_to_serial(const char* msg){
+	    int fd = open("COM1", O_WRONLY | O_BINARY);
+		if(fd < 0) {
+			return 1;
+		}
+
+		int len = (int)strlen(msg);
+		if(write(fd, msg, len) != len) {
+			close(fd);
+			return 1;
+		}
+
+		close(fd);
+		return 0;
+	}
 #endif
 
 template<typename... Args>
@@ -28,6 +52,9 @@ void Debug_Log(Args&&... args){
     			std::cout << message;
     		#endif
     	#endif
+    	#ifdef SDL_PLATFORM_DOS
+    		write_to_serial(message.c_str());
+    	#endif
     	logs.push_back(std::move(message));
     #endif
 }
@@ -43,6 +70,9 @@ void Log(Args&&... args){
 		emscripten_console_log(message.c_str());
 	#else
 		std::cout << message;
+	#endif
+	#ifdef SDL_PLATFORM_DOS
+		write_to_serial(message.c_str());
 	#endif
     logs.push_back(std::move(message));
 }
@@ -64,6 +94,9 @@ void Warn_Log(Args&&... args){
     		std::cout << message;
     	#endif
     #endif
+    #ifdef SDL_PLATFORM_DOS
+    	write_to_serial(message.c_str());
+    #endif
     logs.push_back(std::move(message));
 }
 
@@ -83,6 +116,9 @@ void Error_Log(Args&&... args){
 		#else
     		std::cout << message;
     	#endif
+    #endif
+    #ifdef SDL_PLATFORM_DOS
+    	write_to_serial(message.c_str());
     #endif
     logs.push_back(std::move(message));
 }

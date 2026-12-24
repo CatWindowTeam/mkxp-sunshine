@@ -168,8 +168,22 @@ int main(int argc, char *argv[]){
 	  		androidInit.context = SDL_GetAndroidActivity();
 	  		PHYSFS_init((const char *)&androidInit);
 		#else
-	  		PHYSFS_init(argc > 0 ? argv[0] : "oneshot");
+	  		PHYSFS_init(argc > 0 ? argv[0] : "");
 		#endif
+
+		//mount current dir for PhysFS
+		char *gameRoot = SDL_GetCurrentDirectory();
+		if(!gameRoot){
+		    throw Exception(SDL_GetError());
+		}
+		
+		if (!PHYSFS_mount(gameRoot, nullptr, 1)) {
+		    Log("PHYSFS_mount failed: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+		    SDL_free(gameRoot);
+		    throw Exception("Unable to mount game folder");
+		}
+		
+		SDL_free(gameRoot);
 
 		#ifdef SDL_PLATFORM_WINDOWS
 			if(conf.debugMode == true){

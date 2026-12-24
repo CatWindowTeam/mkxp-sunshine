@@ -38,6 +38,7 @@ struct SDLRWIoContext{
 	SDL_IOStream *ops;
 	std::string filename;
 	SDLRWIoContext(const char *filename) : ops(SDL_IOFromFile(filename, "r")), filename(filename){
+		Log(filename);
 		if(!ops)
 			throw Exception("Failed to open file: ", SDL_GetError());
 	}
@@ -97,6 +98,7 @@ static PHYSFS_Io SDLRWIoTemplate ={
 };
 
 static PHYSFS_Io *createSDLRWIo(const char *filename){
+	Log(filename);
 	SDLRWIoContext *ctx;
 	try{
 		ctx = new SDLRWIoContext(filename);
@@ -191,6 +193,7 @@ static bool SDL_RWopsFlush(void *userdata, SDL_IOStatus *status){
  * Either a pointer into the input string pointing at the
  * extension, or null is returned */
 static const char *findExt(const char *filename){
+	Log(filename);
 	size_t len;
 	for (len = SDL_strlen(filename); len > 0; --len){
 		if (filename[len] == '/')
@@ -215,6 +218,7 @@ static void initReadOps(PHYSFS_File *handle, SDL_IOStream* &ops){
 }
 
 static void strTolower(std::string &str){
+	Log(str);
 	for(size_t i = 0; i < str.size(); ++i)
 		str[i] = SDL_tolower(str[i]);
 }
@@ -261,6 +265,8 @@ struct CacheEnumData{
 };
 
 static PHYSFS_EnumerateCallbackResult cacheEnumCB(void *d, const char *origdir, const char *fname){
+	Log(origdir, ":", fname);
+	Log();
 	CacheEnumData &data = *static_cast<CacheEnumData*>(d);
 	char fullPath[512];
 	if (!*origdir)
@@ -370,6 +376,7 @@ struct OpenReadEnumData{
 };
 
 static PHYSFS_EnumerateCallbackResult openReadEnumCB(void *d, const char *dirpath, const char *filename){
+	Log(dirpath, ":", filename);
 	OpenReadEnumData &data = *static_cast<OpenReadEnumData*>(d);
 	char buffer[512];
 	const char *fullPath;
@@ -394,7 +401,6 @@ static PHYSFS_EnumerateCallbackResult openReadEnumCB(void *d, const char *dirpat
 	 * found our file */
 	if (last != '.' && last != '\0')
 		return PHYSFS_ENUM_STOP;
-
 
 	/* If the path cache is active, translate from lower case
 	 * to mixed case path */
@@ -451,8 +457,9 @@ void FileSystem::openRead(OpenHandler &handler, const char *filename){
 		auto it = p->fileLists.find(dir);
 		if (it != p->fileLists.end()){
 			const std::vector<std::string> &fileList = *it->second;
-			for (size_t i = 0; i < fileList.size(); ++i)
+			for (size_t i = 0; i < fileList.size(); ++i){
 				openReadEnumCB(&data, dir, fileList[i].c_str());
+			}
 		}
 	}else{
 		PHYSFS_enumerate(dir, openReadEnumCB, &data);
@@ -464,6 +471,7 @@ void FileSystem::openRead(OpenHandler &handler, const char *filename){
 	}
 
 	if (data.matchCount == 0){
+		Log("Not matches with: ", filename);
 		throw Exception("Not matches with: ", filename);
 	}
 }
