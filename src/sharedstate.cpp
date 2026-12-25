@@ -44,7 +44,6 @@ struct SharedStatePrivate{
 	SDL_Window *sdlWindow;
 	Scene *screen;
 	RubyDispatcher rubyDispatcher;
-	MainDispatcher mainDispatcher;
 	FileSystem fileSystem;
 	EventThread &eThread;
 	RGSSThreadData &rtData;
@@ -72,7 +71,6 @@ struct SharedStatePrivate{
 	    : bindingData(0),
 	      sdlWindow(threadData->window),
 		  rubyDispatcher(),
-		  mainDispatcher(),
 	      fileSystem(),
 	      eThread(*threadData->ethread),
 	      rtData(*threadData),
@@ -143,7 +141,6 @@ GSATT(void*, bindingData)
 GSATT(SDL_Window*, sdlWindow)
 GSATT(Scene*, screen)
 GSATT(RubyDispatcher&, rubyDispatcher)
-GSATT(MainDispatcher&, mainDispatcher)
 GSATT(FileSystem&, fileSystem)
 GSATT(EventThread&, eThread)
 GSATT(RGSSThreadData&, rtData)

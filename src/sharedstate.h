@@ -23,7 +23,6 @@
 #include "render/irender.h"
 #include "signals/signal.h"
 #include "signals/rubydispatcher.h"
-#include "signals/maindispatcher.h"
 #define shState SharedState::instance
 
 struct SharedStatePrivate;
@@ -62,7 +61,6 @@ struct SharedState{
 
 	// dispatchers, they redirect signals from another thread to their own
 	RubyDispatcher &rubyDispatcher() const;
-	MainDispatcher &mainDispatcher() const;
 
 	// other shit idk
 	void *bindingData() const;
