@@ -93,7 +93,7 @@ void Meow::crash_screen(SDL_Window* win, const char* crash_message){
 						}else if(e.key.scancode == SDL_SCANCODE_S){
 							std::ofstream file("crash.txt");
 	    					for(const auto& l : cd){
-								file << l << '\n';
+								file << l << "\n";
 							}
 							shit = "[SAVED]";
 						}else if(e.key.scancode == SDL_SCANCODE_Q){
