@@ -138,6 +138,11 @@ if(SUNSHINE_LTO)
 	  )
 endif()
 
+if(SUNSHINE_LOWMEMORY)
+	check_option(COPT_LOWMEMORY -fconserve-stack)
+	list(APPEND COPT_C ${COPT_LOWMEMORY})
+endif()
+
 if(SUNSHINE_SANITIZERS)
 	check_option(COPT_SANITIZER
 	  -fsanitize=leak

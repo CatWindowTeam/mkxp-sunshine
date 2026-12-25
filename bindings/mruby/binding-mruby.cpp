@@ -256,6 +256,13 @@ static void mrbBindingExecute(){
 	mrb_state *mrb = mrb_open();
 	shState->setBindingData(mrb);
 	mrb_ccontext *cxt = mrb_ccontext_new(mrb);
+
+	#ifndef NDEBUG
+		for (char **i = PHYSFS_getSearchPath(); *i != NULL; i++) {
+		    Debug_Log("[", *i, "] is in the PhysFS search path");
+		}
+	#endif
+	
 	try{
 		mrb->ud = SDL_calloc(1, sizeof(MRBBindingData));
 		if(!mrb->ud)
@@ -315,7 +322,7 @@ static void mrbBindingExecute(){
 		if(mrb->ud){
 			SDL_free(mrb->ud);
 			mrb->ud = nullptr;
-		}
+		}		
 	}catch(std::exception &e){
 		shState->rtData().rgssErrorMsg = e.what();
 	}

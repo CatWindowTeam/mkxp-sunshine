@@ -16,6 +16,10 @@ struct Config {
 		bool resolutionOverridden = true;
 		int defScreenW = 960;
 		int defScreenH = 544;
+	#elif SDL_PLATFORM_PS2
+		bool resolutionOverridden = true;
+		int defScreenW = 640;
+		int defScreenH = 448;		
 	#elif SDL_PLATFORM_DOS
 		bool resolutionOverridden = true;
 		int defScreenW = 640;
@@ -63,6 +67,10 @@ struct Config {
     	std::string customDataPath;
     	std::string commonDataPath = "ux0:/data/Sunshine";
     	std::string gameFolder = "ux0:/data/Sunshine";
+    #elif SDL_PLATFORM_PS2
+    	std::string customDataPath;
+    	std::string commonDataPath = "mc0:/";
+    	std::string gameFolder = "mc0:/";    
     #elif SDL_PLATFORM_EMSCRIPTEN
     	std::string customDataPath;
     	std::string commonDataPath;

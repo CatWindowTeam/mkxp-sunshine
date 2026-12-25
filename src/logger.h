@@ -40,7 +40,7 @@ template<typename... Args>
 void Debug_Log(Args&&... args){
 	#ifndef NDEBUG
 		std::ostringstream buf;
-		buf << "[DBG] ";
+		buf << "[D] ";
 	    (buf << ... << args) << '\n';
     	auto message = buf.str();
 		#ifdef SDL_PLATFORM_EMSCRIPTEN
@@ -62,7 +62,7 @@ void Debug_Log(Args&&... args){
 template<typename... Args>
 void Log(Args&&... args){
 	std::ostringstream buf;
-	buf << "[INF] ";
+	buf << "[I] ";
     (buf << ... << args) << '\n';
     auto message = buf.str();
 
@@ -80,7 +80,7 @@ void Log(Args&&... args){
 template<typename... Args>
 void Warn_Log(Args&&... args){
 	std::ostringstream buf;
-	buf << "[WRN] ";
+	buf << "[W] ";
 	
     (buf << ... << args) << '\n';
     auto message = buf.str();
@@ -103,7 +103,7 @@ void Warn_Log(Args&&... args){
 template<typename... Args>
 void Error_Log(Args&&... args){
 	std::ostringstream buf;
-	buf << "[ERR] ";
+	buf << "[E] ";
 	
     (buf << ... << args) << '\n';
     auto message = buf.str();

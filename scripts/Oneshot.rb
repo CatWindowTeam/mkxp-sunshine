@@ -583,11 +583,9 @@ module Script
 	when 3
 	  return (File.exist?(portal_path + "/keyR.txt") or File.exist?(portal_path + "/Portal3/keyR.txt"))
 	end
-	
-	
+
     return false
   end
-
 end
 
 def has_lightbulb?

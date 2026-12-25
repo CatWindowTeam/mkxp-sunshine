@@ -25,12 +25,12 @@ if(EMSCRIPTEN)
     set_target_properties(${APP_TARGET} PROPERTIES SUFFIX ".html")
     target_link_options(${APP_TARGET} PRIVATE
     	--embed-file "${SUNSHINE_ASSETS_PATH}@/assets"
-	--shell-file "${CMAKE_CURRENT_SOURCE_DIR}/misc/shell.html"
+		--shell-file "${CMAKE_CURRENT_SOURCE_DIR}/misc/shell.html"
     )
 
     target_link_options(${APP_TARGET} PRIVATE
-	-sSUPPORT_LONGJMP=wasm
-	-fwasm-exceptions
+		-sSUPPORT_LONGJMP=wasm
+		-fwasm-exceptions
     	-sJSPI
     	-sALLOW_MEMORY_GROWTH=1
     	-sGROWABLE_ARRAYBUFFERS=2
@@ -42,6 +42,9 @@ if(EMSCRIPTEN)
     )
 
     set(ENABLE_JOURNAL OFF)
+elseif(PS2)
+	set(ENABLE_JOURNAL OFF)
+	set_target_properties(${APP_TARGET} PROPERTIES SUFFIX ".elf")
 elseif(VITA)
 	set(ENABLE_JOURNAL OFF)
 	target_link_libraries(${APP_TARGET} PRIVATE webp sharpyuv)

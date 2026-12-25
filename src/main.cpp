@@ -157,7 +157,7 @@ int main(int argc, char *argv[]){
 
 		if(!conf.gameFolder.empty()){
     		if(chdir(conf.gameFolder.c_str()) != 0)[[unlikely]]{
-      			throw Exception("Unable to switch into gameFolder ", conf.gameFolder);
+      			throw Exception("Unable to switch into game folder ", conf.gameFolder);
     		}
 		}
 
@@ -168,7 +168,7 @@ int main(int argc, char *argv[]){
 	  		androidInit.context = SDL_GetAndroidActivity();
 	  		PHYSFS_init((const char *)&androidInit);
 		#else
-	  		PHYSFS_init(argc > 0 ? argv[0] : "");
+	  		PHYSFS_init(argc > 0 ? argv[0] : "oneshot");
 		#endif
 
 		//mount current dir for PhysFS
@@ -182,7 +182,6 @@ int main(int argc, char *argv[]){
 		    SDL_free(gameRoot);
 		    throw Exception("Unable to mount game folder");
 		}
-		
 		SDL_free(gameRoot);
 
 		#ifdef SDL_PLATFORM_WINDOWS
@@ -251,7 +250,7 @@ int main(int argc, char *argv[]){
 
   		RGSSThreadData rtData(&eventThread, win, mixer, refreshRate);
 
-		#ifndef SDL_PLATFORM_DOS
+		#ifndef defined(SDL_PLATFORM_DOS) || defined(SDL_PLATFORM_PS2)
 			/* Add controller bindings from embedded controller DB */
 			SDL_AddGamepadMappingsFromIO(SDL_IOFromConstMem(gamecontrollerdb, gamecontrollerdb_len), true);
 		#endif
