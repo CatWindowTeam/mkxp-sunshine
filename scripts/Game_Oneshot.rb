@@ -9,7 +9,7 @@ class Game_Oneshot
   attr_accessor :wallpaper_color          # the wallpaper color
 
   def initialize
-    @player_name = Game_Oneshot.get_user_name.force_encoding("utf-8")
+    @player_name = Game_Oneshot.get_user_name
     @lights = {}
     @plight_timer = nil
     @wallpaper = nil

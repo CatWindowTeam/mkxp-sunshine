@@ -41,7 +41,11 @@ static mrb_value graphicsUpdate(mrb_state *mrb, mrb_value self){
 }
 
 static mrb_value graphicsDeltaTime(mrb_state *mrb, mrb_value self){
-	return mrb_float_value(mrb, (mrb_float)shState->graphics().deltaTime());
+	return mrb_float_value(mrb, shState->graphics().deltaTime());
+}
+
+static mrb_value graphicsDeltaScaled(mrb_state *mrb, mrb_value self){
+	return mrb_float_value(mrb, shState->graphics().deltaTime() * 60.0);
 }
 
 static mrb_value graphicsFreeze(mrb_state *mrb, mrb_value self){
@@ -247,6 +251,7 @@ void graphicsBindingInit(mrb_state *mrb){
 	mrb_define_module_function(mrb, module, "move_screen", graphicsMoveScreen, MRB_ARGS_REQ(2));
 	mrb_define_module_function(mrb, module, "update", graphicsUpdate, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "delta_time", graphicsDeltaTime, MRB_ARGS_NONE());
+	mrb_define_module_function(mrb, module, "scaled_delta", graphicsDeltaScaled, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "freeze", graphicsFreeze, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "transition", graphicsTransition, MRB_ARGS_OPT(3));
 	mrb_define_module_function(mrb, module, "frame_reset", graphicsFrameReset, MRB_ARGS_NONE());

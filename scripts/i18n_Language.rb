@@ -129,7 +129,7 @@ class Language
     # Translate some text
     def tr(string)
       return string unless @data
-      s = string.to_s.encode("UTF-8")
+      s = string.to_s
       rv = @data[Oneshot::crc32(s)] || s
       rv.nil? ? "NULL" : String.new(rv)
     end
