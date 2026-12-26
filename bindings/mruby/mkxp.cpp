@@ -1,6 +1,7 @@
 #include "logger.h"
 #include "sharedstate.h"
 #include "eventthread.h"
+#include "meow.h"
 #include <mruby.h>
 #include <string>
 
@@ -71,7 +72,6 @@ namespace {
       return argv[0];
     return mrb_ary_new_from_values(mrb, argc, argv);
   }
-
 }
 
 void mkxpBindingInit(mrb_state *mrb) {

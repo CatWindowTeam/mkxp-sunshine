@@ -123,7 +123,7 @@ void Meow::crash_screen(SDL_Window* win, const char* crash_message){
 					}
 				}
 	    		SDL_RenderPresent(ren);
-	   			SDL_Delay(96);
+	   			SDL_Delay(64);
 			}
 			SDL_DestroyTexture(tex);
 			SDL_DestroyRenderer(ren);

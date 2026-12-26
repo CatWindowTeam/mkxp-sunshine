@@ -100,7 +100,9 @@ int main(int argc, char *argv[]){
   	startTime = std::chrono::high_resolution_clock::now();
  	SDL_SetHint("SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS", "0");
  	SDL_SetAppMetadata("Oneshot: Sunshine", VERSION_STRING, "meow.catwindowteam.sunshine");
-	#if SDL_PLATFORM_UNIX
+ 	#ifdef SDL_PLATFORM_DOS
+   		SDL_SetHint("SDL_HINT_DOS_ALLOW_DIRECT_FRAMEBUFFER", "1");
+	#elif SDL_PLATFORM_UNIX
   		SDL_SetHint("SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR", "0");
   		SDL_SetHint("SDL_HINT_VIDEO_X11_ENABLE_XSYNC_EXT", "1");
 	#elif SDL_PLATFORM_WINDOWS
@@ -110,8 +112,6 @@ int main(int argc, char *argv[]){
   		SDL_SetHint("SDL_HINT_ANDROID_ALLOW_PERSISTENT_FOLDER_ACCESS", "1");
   		SDL_SetHint("SDL_HINT_TOUCH_MOUSE_EVENTS", "1");
   		SDL_SetHint("SDL_HINT_MOUSE_TOUCH_EVENTS", "1");
-	#elif SDL_PLATFORM_DOS
-  		SDL_SetHint("SDL_HINT_DOS_ALLOW_DIRECT_FRAMEBUFFER", "1");
 	#endif
 
 	/* initialize SDL first */

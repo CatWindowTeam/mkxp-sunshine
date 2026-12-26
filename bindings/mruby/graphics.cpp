@@ -269,3 +269,4 @@ void graphicsBindingInit(mrb_state *mrb){
 	INIT_GRA_PROP_BIND( Smooth,     "smooth"      );
 	mrb_define_const(mrb, module, "RESOLUTION_OVERRIDDEN", conf.resolutionOverridden ? mrb_true_value() : mrb_false_value());
 }
+ 
