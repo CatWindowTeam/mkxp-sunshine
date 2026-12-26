@@ -4,7 +4,7 @@ if(SUNSHINE_STRIP)
 		TARGET
 		${APP_TARGET}
 		POST_BUILD
-		COMMAND ${CMAKE_STRIP} --strip-section-headers --strip-debug --strip-unneeded ${APP_TARGET}
+		COMMAND ${CMAKE_STRIP} --strip-section-headers --strip-unneeded ${APP_TARGET}
 		COMMENT "Striping ${APP_TARGET}"
 	)
 endif()

@@ -38,8 +38,13 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/platform.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps.cmake)
 # striping
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strip.cmake)
-# linker tweaks
+
+# linker
 target_link_options(${APP_TARGET} PRIVATE ${LOPT_BASE})
+if(SUNSHINE_TRY_DIRECT_FLTO_ARG)
+	target_compile_options(${APP_TARGET} PRIVATE -flto)
+endif()
+
 
 message(STATUS "")
 message(STATUS "----------------------------")

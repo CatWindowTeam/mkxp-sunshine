@@ -41,7 +41,7 @@ set(EMBEDDED_INPUT
 )
 
 # shared compiler and linker options
-if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
 	check_option(COPT_C
 	    "-O3"
 	    "-fno-ident"
@@ -55,7 +55,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
 	    "-fdelete-dead-exceptions"
 	    "-fmerge-all-constants"
 	    "-Xclang -fmerge-functions"
-	    "-s"
 	    "${EXTRA_COPT}"
 	)
 	
@@ -73,7 +72,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
 		LINKER:--no-copy-dt-needed-entries
 		LINKER:--icf=safe
 		LINKER:--relax
-		LINKER:--strip-all
+		LINKER:--strip-debug
 		LINKER:--build-id=none
 		LINKER:--as-needed
 		LINKER:--no-whole-archive
@@ -123,7 +122,7 @@ if(SUNSHINE_NATIVE)
 	add_compile_options(${COPT_NATIVE})
 endif()
 
-if(SUNSHINE_LTO)
+if(SUNSHINE_LTO OR SUNSHINE_TRY_DIRECT_FLTO_ARG)
 	  check_option(COPT_LTO
 	    -fdevirtualize-at-ltrans
 	    -fwhole-program-vtables
@@ -152,6 +151,8 @@ if(EMSCRIPTEN)
 elseif(DOS)
 	set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
 	set(COPT_PLATFORM 
-		-Wno-attributes -Wno-incompatible-pointer-types
+		-Wno-attributes -Wno-incompatible-pointer-types -fexceptions
 	)
+else()
+	set(COPT_PLATFORM -fexceptions)
 endif()

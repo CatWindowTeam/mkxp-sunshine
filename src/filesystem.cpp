@@ -98,7 +98,6 @@ static PHYSFS_Io SDLRWIoTemplate ={
 };
 
 static PHYSFS_Io *createSDLRWIo(const char *filename){
-	Debug_Log(filename);
 	SDLRWIoContext *ctx;
 	try{
 		ctx = new SDLRWIoContext(filename);
@@ -193,7 +192,6 @@ static bool SDL_RWopsFlush(void *userdata, SDL_IOStatus *status){
  * Either a pointer into the input string pointing at the
  * extension, or null is returned */
 static const char *findExt(const char *filename){
-	Debug_Log(filename);
 	size_t len;
 	for (len = SDL_strlen(filename); len > 0; --len){
 		if (filename[len] == '/')
@@ -218,7 +216,6 @@ static void initReadOps(PHYSFS_File *handle, SDL_IOStream* &ops){
 }
 
 static void strTolower(std::string &str){
-	Debug_Log(str);
 	for(size_t i = 0; i < str.size(); ++i)
 		str[i] = SDL_tolower(str[i]);
 }

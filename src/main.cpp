@@ -94,6 +94,14 @@ int main(int argc, char *argv[]){
 	//src/config,cpp
   	conf.read(argc, argv);
 
+	#ifdef SDL_PLATFORM_WINDOWS
+		if(conf.debugMode == true){
+	    		AllocConsole();
+	    		freopen("CONOUT$", "w", stdout);
+	    		freopen("CONOUT$", "w", stderr);
+		}
+	#endif
+
 	//fuck memory safity i need more SPEEEEEEEEEEEEEEEEEEEEEEEEEEED
   	SDL_SetHint("SDL_HINT_INVALID_PARAM_CHECKS", "1");
 
@@ -184,12 +192,25 @@ int main(int argc, char *argv[]){
 		}
 		SDL_free(gameRoot);
 
-		#ifdef SDL_PLATFORM_WINDOWS
-			if(conf.debugMode == true){
-	    		AllocConsole();
-	    		freopen("CONOUT$", "w", stdout);
-	    		freopen("CONOUT$", "w", stderr);
-	  		}
+		// Modloader!
+		#ifdef SUNSHINE_MODLOADER
+			if(std::filesystem::exists(conf.Modloader.ModsDirPath) && std::filesystem::is_directory(conf.Modloader.ModsDirPath)){
+				for(const auto &entry : std::filesystem::directory_iterator(conf.Modloader.ModsDirPath, std::filesystem::directory_options::skip_permission_denied)) {
+					auto &p = entry.path();
+					if(!std::filesystem::is_regular_file(p)) continue;
+
+					auto ext = p.extension().string();
+					std::string full = p.string();
+					
+					if(ext == ".zip"){
+						if(!PHYSFS_mount(full.c_str(), "", 1)){
+							Error_Log("Failed to load ", full, ", error: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+						}else{
+							Log("Loaded mod ", full);
+						}
+					}
+				}
+			}
 		#endif
 
 		/* OSX and Windows have their own native ways of

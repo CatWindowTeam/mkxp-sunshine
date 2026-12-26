@@ -270,9 +270,7 @@ static void mrbBindingExecute(){
 
 		// Modloader!
 		#ifdef SUNSHINE_MODLOADER
-			if(!std::filesystem::exists(conf.Modloader.ModsDirPath) || !std::filesystem::is_directory(conf.Modloader.ModsDirPath) || std::filesystem::is_empty(conf.Modloader.ModsDirPath)) {
-			    Warn_Log("Mod dir not found, skip modloading");
-			}else{
+			if(std::filesystem::exists(conf.Modloader.ModsDirPath) && std::filesystem::is_directory(conf.Modloader.ModsDirPath)){
 				for(const auto &entry : std::filesystem::directory_iterator(conf.Modloader.ModsDirPath, std::filesystem::directory_options::skip_permission_denied)) {
 					auto &p = entry.path();
 					if(!std::filesystem::is_regular_file(p)) continue;
@@ -280,13 +278,7 @@ static void mrbBindingExecute(){
 					auto ext = p.extension().string();
 					std::string full = p.string();
 					
-					if(ext == ".zip"){
-						if(!PHYSFS_mount(full.c_str(), "", 1)){
-							Error_Log("Failed to load ", full, ", error: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
-						}else{
-							Log("Loaded mod ", full);
-						}
-					}else if (ext == ".rb"){
+					if (ext == ".rb"){
 						std::vector<char> preload_script = readGameFile(full);
 
 						int arena = mrb_gc_arena_save(mrb);

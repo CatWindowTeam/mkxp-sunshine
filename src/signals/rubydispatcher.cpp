@@ -1,9 +1,10 @@
 #include "rubydispatcher.h"
+#include "exception.h"
 #include <utility>
 
 RubyDispatcher::RubyDispatcher() : mutex(SDL_CreateMutex()){
     if (mutex == nullptr) {
-        // TODO: error handling
+        throw Exception("Failed to create mutex for rubydispatcher!");
     }
 }
 

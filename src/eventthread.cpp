@@ -129,9 +129,12 @@ void EventThread::process(RGSSThreadData &rtData){
 	SDL_GetWindowSize(win, &winW, &winH);
 	SDL_GetWindowPosition(win, &rtData.ethread->winX, &rtData.ethread->winY);
 	while(true) {
-		if(!SDL_WaitEvent(&event))[[unlikely]]{
-			Error_Log("Event error: ", SDL_GetError());
-			break;
+		#ifdef SDL_PLATFORM_DOS
+			//https://wiki.libsdl.org/SDL3/README-dos
+			SDL_PumpEvents();
+		#endif
+		if(!SDL_PollEvent(&event)){
+			continue;
 		}
 
 		switch(event.type){
@@ -360,9 +363,6 @@ void EventThread::process(RGSSThreadData &rtData){
 		}
 		#ifdef SDL_PLATFORM_EMSCRIPTEN
 			emscripten_sleep(0);
-		#elif SDL_PLATFORM_DOS
-			//https://wiki.libsdl.org/SDL3/README-dos
-			SDL_Delay(0);
 		#endif
 		if (terminate)
 			break;

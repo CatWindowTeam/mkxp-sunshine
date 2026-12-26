@@ -32,7 +32,7 @@ void SunshineBindingInit(mrb_state *mrb){
 	//detect unsupported platform
 	#ifdef defined(SDL_PLATFORM_VITA) || defined(SDL_PLATFORM_HAIKU) || \
 			defined(SDL_PLATFORM_EMSCRIPTEN) || defined(SDL_PLATFORM_UNIX) || \
-			defined(SDL_PLATFORM_ANDROID) || defined(TERMUX)
+			defined(SDL_PLATFORM_ANDROID) || defined(TERMUX) || defined(SDL_PLATFORM_DOS)
 		mrb_define_const(mrb, m, "UNSUPPORTED_ENVIROMENT", mrb_true_value());
 	#else
 		mrb_define_const(mrb, m, "UNSUPPORTED_ENVIROMENT", mrb_false_value());
