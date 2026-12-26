@@ -43,18 +43,20 @@ set(EMBEDDED_INPUT
 # shared compiler and linker options
 if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
 	check_option(COPT_C
-	    -O3
-	    -fno-ident
-	    -pipe
-	    -ffunction-sections
-	    -fdata-sections
-	    -ffp-contract=fast
-	    -fno-math-errno
-	    -fno-signed-zeros
-	    -fexcess-precision=fast
-	    -fdelete-dead-exceptions
-	    -fmerge-all-constants
-	    ${EXTRA_COPT}
+	    "-O3"
+	    "-fno-ident"
+	    "-pipe"
+	    "-ffunction-sections"
+	    "-fdata-sections"
+	    "-ffp-contract=fast"
+	    "-fno-math-errno"
+	    "-fno-signed-zeros"
+	    "-fexcess-precision=fast"
+	    "-fdelete-dead-exceptions"
+	    "-fmerge-all-constants"
+	    "-Xclang -fmerge-functions"
+	    "-s"
+	    "${EXTRA_COPT}"
 	)
 	
 	check_option(COPT_CXX
@@ -71,16 +73,12 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
 		LINKER:--no-copy-dt-needed-entries
 		LINKER:--icf=safe
 		LINKER:--relax
+		LINKER:--strip-all
 		LINKER:--build-id=none
 		LINKER:--as-needed
 		LINKER:--no-whole-archive
 		LINKER:-z,start-stop-gc
 	)
-
-	if(NOT CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-		check_linker_option(LOPT_BASE_STRIP_DEBUG LINKER:--strip-all)
-		list(APPEND LOPT_BASE ${LOPT_BASE_STRIP_DEBUG})
-	endif()
 
 	if(SUNSHINE_UNSAFE_OPTIMIZATIONS)
 		check_option(COPT_UNSAFE
@@ -108,11 +106,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
 		    -floop-interchange
 		)
 		list(APPEND COPT_C ${COPT_GRAPHITE})
-	endif()
-	
-	if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-		check_option(COPT_RELEASE_DEBUG -g)
-		list(APPEND COPT_C ${COPT_RELEASE_DEBUG})
 	endif()
 else()
 	check_option(COPT_C

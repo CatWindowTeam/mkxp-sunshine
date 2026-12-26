@@ -7,7 +7,7 @@ if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
-set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Debug Release RelWithDebInfo MinSizeRel)
+set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Debug Release)
 set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
 project(oneshot C CXX)
 include(CheckIPOSupported)
@@ -34,8 +34,12 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/source.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/add_exec.cmake)
 # platform specific deps and tweaks
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/platform.cmake)
-# meow
+# work with deps
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps.cmake)
+# striping
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strip.cmake)
+# linker tweaks
+target_link_options(${APP_TARGET} PRIVATE ${LOPT_BASE})
 
 message(STATUS "")
 message(STATUS "----------------------------")
