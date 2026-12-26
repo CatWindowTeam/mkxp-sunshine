@@ -58,7 +58,7 @@ static mrb_value graphicsTransition(mrb_state *mrb, mrb_value self){
 	const char *filename = "";
 	mrb_int vague = 40;
 	mrb_get_args(mrb, "|izi", &duration, &filename, &vague);
-	shState->graphics().transition(duration, filename, vague);
+	MRUBY_EXCEPTION_HANDLE( shState->graphics().transition(duration, filename, vague); );
 	return mrb_nil_value();
 }
 
@@ -137,7 +137,7 @@ void bitmapInitProps(mrb_state *mrb, Bitmap *b, mrb_value self);
 
 static mrb_value graphicsSnapToBitmap(mrb_state *mrb, mrb_value self){
 	Bitmap *result = nullptr;
-	result = shState->graphics().snapToBitmap();
+	MRUBY_EXCEPTION_HANDLE( result = shState->graphics().snapToBitmap(); );
 	mrb_value obj = wrapObject(mrb, result, BitmapType);
 	bitmapInitProps(mrb, result, obj);
 	return obj;

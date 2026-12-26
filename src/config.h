@@ -36,11 +36,7 @@ struct Config {
     bool renderStats = false;
     bool subImageFix = false;
     bool enableBlitting = true;
-    #ifdef SDL_PLATFORM_DOS
-    	bool pathCache = false;
-    #else
-    	bool pathCache = true;	
-    #endif
+    bool pathCache = true;	
     std::string journal_address = "127.0.0.1";
     int journal_port = 23821;
 	int journal_timeout = 500;
@@ -57,7 +53,9 @@ struct Config {
 
     struct {
     	#ifdef SDL_PLATFORM_DOS
-			std::string scripts = "Data/xScripts.rxd";
+			std::string scripts = "Data/xScripts.rxdata";
+		#elif SDL_PLATFORM_WINDOWS
+			std::string scripts = "Data\xScripts.rxdata";
 		#else
         	std::string scripts = "Data/xScripts.rxdata";
         #endif
@@ -78,7 +76,7 @@ struct Config {
     #else
     	std::string customDataPath;
     	std::string commonDataPath;
-    	std::string gameFolder = ".";
+    	std::string gameFolder;
     #endif
     void read(int argc, char* argv[]);
 };

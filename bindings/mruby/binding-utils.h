@@ -89,3 +89,5 @@ static mrb_value initializeCopy(mrb_state *mrb, mrb_value self){
   setPrivateData(self, copy, *Type);
   return self;
 }
+
+#define MRUBY_EXCEPTION_HANDLE(code) try{ code }catch(std::exception &e){ mrb_raise(mrb, E_RUNTIME_ERROR, e.what()); }catch(...){ mrb_raise(mrb, E_RUNTIME_ERROR, "MRuby thread throwed unknown exception"); }

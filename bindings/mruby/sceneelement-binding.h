@@ -6,7 +6,7 @@ template<class C, const mrb_data_type *Type>
 static mrb_value sceneElementGetOrder(mrb_state *mrb, mrb_value self){
 	SceneElement *se = getPrivateData<C>(mrb, self, *Type);
 	int value = 0;
-	value = se->getOrder();
+	MRUBY_EXCEPTION_HANDLE( value = se->getOrder(); );
 	return mrb_fixnum_value(value);
 }
 
@@ -15,7 +15,7 @@ static mrb_value sceneElementSetOrder(mrb_state *mrb, mrb_value self){
 	SceneElement *se = getPrivateData<C>(mrb, self, *Type);
 	mrb_int order;
 	mrb_get_args(mrb, "i", &order);
-	se->setOrder(order);
+	MRUBY_EXCEPTION_HANDLE( se->setOrder(order); );
 	return mrb_fixnum_value(order);
 }
 
@@ -23,7 +23,7 @@ template<class C, const mrb_data_type *Type>
 static mrb_value sceneElementGetVisible(mrb_state *mrb, mrb_value self){
 	SceneElement *se = getPrivateData<C>(mrb, self, *Type);
 	bool value = false;
-	value = se->getVisible();
+	MRUBY_EXCEPTION_HANDLE( value = se->getVisible(); );
 	return mrb_bool_value(value);
 }
 
@@ -32,7 +32,7 @@ static mrb_value sceneElementSetVisible(mrb_state *mrb, mrb_value self){
 	SceneElement *se = getPrivateData<C>(mrb, self, *Type);
 	mrb_bool visible;
 	mrb_get_args(mrb, "b", &visible);
-	se->setVisible(visible);
+	MRUBY_EXCEPTION_HANDLE( se->setVisible(visible); );
 	return mrb_bool_value(visible);
 }
 

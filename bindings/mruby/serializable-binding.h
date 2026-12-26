@@ -6,7 +6,7 @@ template<class C, const mrb_data_type *Type>
 static mrb_value serializableDump(mrb_state *mrb, mrb_value self){
 	C *s = getPrivateData<C>(mrb, self, *Type);
 	mrb_value data = mrb_str_new(mrb, nullptr, s->serialSize());
-	s->serialize(RSTRING_PTR(data));
+	MRUBY_EXCEPTION_HANDLE( s->serialize(RSTRING_PTR(data)); );
 	return data;
 }
 
