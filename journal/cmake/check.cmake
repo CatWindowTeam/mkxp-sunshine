@@ -2,7 +2,7 @@ include(CheckCCompilerFlag)
 include(CheckLinkerFlag)
 
 # Helper for checking if options supported by compiller
-function(check_option_c output_var)
+function(check_option output_var)
     set(CMAKE_REQUIRED_QUIET TRUE)
     set(result)
     foreach(option IN LISTS ARGN)
@@ -22,7 +22,7 @@ function(check_option_c output_var)
     set(CMAKE_REQUIRED_QUIET FALSE)
 endfunction()
 
-function(check_linker_option_c output_var)
+function(check_linker_option output_var)
     set(CMAKE_REQUIRED_QUIET TRUE)
     set(result)
 
