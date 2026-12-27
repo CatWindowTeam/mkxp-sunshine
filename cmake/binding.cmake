@@ -45,7 +45,13 @@ if(SUNSHINE_BINDING STREQUAL "ruby")
 
 	file(GLOB_RECURSE BINDING_HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/bindings/mruby/*.h*")
 	file(GLOB_RECURSE BINDING_SOURCE CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/bindings/mruby/*.c*")
-	find_program(MRBC_EXE NAMES mrbc mrbc.exe REQUIRED)
+	find_program(MRBC_EXE
+		NAMES mrbc mrbc.exe
+		REQUIRED
+		HINTS
+	  		ENV PATH
+	  		/usr/local/mruby/mrbc/bin
+	)
 
 	add_custom_command(
 		OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/module_rpg.mrb"
