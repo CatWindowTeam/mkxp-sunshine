@@ -141,6 +141,9 @@ int main(int argc, char *argv[]){
     	return 1;
   	}
 
+	#ifdef SDL_PLATFORM_DOS
+   		SDL_SetHint("SDL_HINT_DOS_ALLOW_DIRECT_FRAMEBUFFER", "1");
+	#endif
 	SDL_GL_ResetAttributes();
 
 	// Setup render backend selected by config

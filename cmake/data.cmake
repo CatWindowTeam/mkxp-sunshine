@@ -50,7 +50,10 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 	    "-fdata-sections"
 	    "-ffp-contract=fast"
 	    "-fno-math-errno"
+	    "-fno-trapping-math"
 	    "-fno-signed-zeros"
+	    "-ffinite-math-only"
+	    "-fassociative-math"
 	    "-fexcess-precision=fast"
 	    "-fdelete-dead-exceptions"
 	    "-fmerge-all-constants"
@@ -151,7 +154,9 @@ if(EMSCRIPTEN)
 elseif(DOS)
 	set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
 	set(COPT_PLATFORM 
-		-Wno-attributes -Wno-incompatible-pointer-types -fexceptions
+		-Wno-attributes
+		-Wno-incompatible-pointer-types
+		-fexceptions
 	)
 else()
 	set(COPT_PLATFORM -fexceptions)
