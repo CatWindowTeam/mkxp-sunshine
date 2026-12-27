@@ -52,8 +52,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 	    "-fno-math-errno"
 	    "-fno-trapping-math"
 	    "-fno-signed-zeros"
-	    "-ffinite-math-only"
-	    "-fassociative-math"
 	    "-fexcess-precision=fast"
 	    "-fdelete-dead-exceptions"
 	    "-fmerge-all-constants"
