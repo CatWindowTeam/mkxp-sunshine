@@ -55,7 +55,7 @@ struct Config {
     	#ifdef SDL_PLATFORM_DOS
 			std::string scripts = "Data/xScripts.rxdata";
 		#elif SDL_PLATFORM_WINDOWS
-			std::string scripts = "Data\xScripts.rxdata";
+			std::string scripts = "Data\\xScripts.rxdata";
 		#else
         	std::string scripts = "Data/xScripts.rxdata";
         #endif
