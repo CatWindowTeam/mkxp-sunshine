@@ -166,8 +166,8 @@ int main(int argc, char *argv[]){
     		throw Exception("Error allocating SDL user events");
   		}
 
-		if(!conf.gameFolder.empty()){
-    		if(chdir(conf.gameFolder.c_str()) != 0)[[unlikely]]{
+		if(conf.gameFolder != nullptr){
+    		if(chdir(conf.gameFolder) != 0)[[unlikely]]{
       			throw Exception("Unable to switch into game folder ", conf.gameFolder);
     		}
 		}
@@ -242,10 +242,10 @@ int main(int argc, char *argv[]){
 			if(file == nullptr){
 				Warn_Log("Failed to open ", path);
 			}else{
-				if(conf.gameFolder.empty()){
+				if(conf.gameFolder == nullptr){
 					fputs(SDL_GetCurrentDirectory(), file);	
 				}else{
-					fputs(conf.gameFolder.c_str(), file);	
+					fputs(conf.gameFolder, file);	
 				}
 				fclose(file);
 			}

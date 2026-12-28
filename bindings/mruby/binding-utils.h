@@ -74,7 +74,7 @@ inline void raiseMrbExc(mrb_state *mrb, const Exception &exc){
   };
 
   //TODO: rework this shit
-  mrb_raise(mrb, getMrbData(mrb)->exc[map[MrbExcEngine]], exc.msg.c_str());
+  mrb_raise(mrb, getMrbData(mrb)->exc[map[MrbExcEngine]], exc.what());
 }
 
 template <class C, const mrb_data_type *Type>

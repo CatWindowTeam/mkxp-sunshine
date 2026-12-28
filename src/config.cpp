@@ -23,11 +23,15 @@ static bool is_next_arg_exists(const char *arg){
 	}
 }
 
-void Config::read(int argc, char* argv[]) {
+void Config::read(int argc, char* argv[]){
+	unsigned int next_arg = 0;
 	for(int i = 1; i < argc; i++){
+		//просчитываем заранее что-бы уменьшить кол вол математических операций
+		next_arg = i + 1;
+
 		if(SDL_strcmp(argv[i], "--help") == 0){
 			std::cout <<
-				"\n--debug - enable debug mode\n"
+				"\n--debug - debug mode\n"
 				"--fixedAspectRatio (true/false) - fixed aspect ratio(default: true)\n"
 				"--width (integer) - window width\n"
 				"--height (integer) - window height\n"
@@ -57,96 +61,96 @@ void Config::read(int argc, char* argv[]) {
 			debugMode = true;
 		}
 		else if(SDL_strcmp(argv[i], "--fixedAspectRatio") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				fixedAspectRatio = is_bool(argv[i + 1]);	
+			if(is_next_arg_exists(argv[next_arg])){
+				fixedAspectRatio = is_bool(argv[next_arg]);	
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--syncToRefreshrate") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				syncToRefreshrate = is_bool(argv[i + 1]);
+			if(is_next_arg_exists(argv[next_arg])){
+				syncToRefreshrate = is_bool(argv[next_arg]);
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--subImageFix") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				subImageFix = is_bool(argv[i + 1]);
+			if(is_next_arg_exists(argv[next_arg])){
+				subImageFix = is_bool(argv[next_arg]);
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--enableBlitting") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				enableBlitting = is_bool(argv[i + 1]);
+			if(is_next_arg_exists(argv[next_arg])){
+				enableBlitting = is_bool(argv[next_arg]);
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--pathCache") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				pathCache = is_bool(argv[i + 1]);
+			if(is_next_arg_exists(argv[next_arg])){
+				pathCache = is_bool(argv[next_arg]);
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--renderStats") == 0){
 			renderStats = true;
 		}
 		else if(SDL_strcmp(argv[i], "--ModsDir") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
+			if(is_next_arg_exists(argv[next_arg])){
 				ModsDirPath = std::string(argv[i + 1]);
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--gamescripts") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				scripts = argv[i + 1];
+			if(is_next_arg_exists(argv[next_arg])){
+				scripts = argv[next_arg];
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--JournalAddress") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				journal_address = argv[i + 1];
+			if(is_next_arg_exists(argv[next_arg])){
+				journal_address = argv[next_arg];
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--gamefolder") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				gameFolder = std::string(argv[i + 1]);
+			if(is_next_arg_exists(argv[next_arg])){
+				gameFolder = argv[next_arg];
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--renderer") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				renderer = std::string(argv[i + 1]);
+			if(is_next_arg_exists(argv[next_arg])){
+				renderer = std::string(argv[next_arg]);
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--width") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				if(SDL_sscanf(argv[i + 1], "%i", &defScreenW) != 1){
-					Error_Log("Failed to parse command line arguments. ", argv[i + 1], " not an integer");
+			if(is_next_arg_exists(argv[next_arg])){
+				if(SDL_sscanf(argv[next_arg], "%i", &defScreenW) != 1){
+					Error_Log("Failed to parse command line arguments. ", argv[next_arg], " not an integer");
 			    	std::exit(1);
 				}
 				resolutionOverridden = true;
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--height") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				if(SDL_sscanf(argv[i + 1], "%i", &defScreenH) != 1){
-					Error_Log("Failed to parse command line arguments. ", argv[i + 1], " not an integer");
+			if(is_next_arg_exists(argv[next_arg])){
+				if(SDL_sscanf(argv[next_arg], "%i", &defScreenH) != 1){
+					Error_Log("Failed to parse command line arguments. ", argv[next_arg], " not an integer");
 			    	std::exit(1);
 				}
 				resolutionOverridden = true;
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--JournalPort") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				if(SDL_sscanf(argv[i + 1], "%i", &journal_port) != 1){
-					Error_Log("Failed to parse command line arguments. ", argv[i + 1], " not an integer");
+			if(is_next_arg_exists(argv[next_arg])){
+				if(SDL_sscanf(argv[next_arg], "%i", &journal_port) != 1){
+					Error_Log("Failed to parse command line arguments. ", argv[next_arg], " not an integer");
 			    	std::exit(1);
 				}
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--JournalTimeout") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				if(SDL_sscanf(argv[i + 1], "%i", &journal_timeout) != 1){
-					Error_Log("Failed to parse command line arguments. ", argv[i + 1], " not an integer");
+			if(is_next_arg_exists(argv[next_arg])){
+				if(SDL_sscanf(argv[next_arg], "%i", &journal_timeout) != 1){
+					Error_Log("Failed to parse command line arguments. ", argv[next_arg], " not an integer");
 			    	std::exit(1);
 				}
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--TexPool_MaxMem") == 0){
-			if(is_next_arg_exists(argv[i + 1])){
-				if(SDL_sscanf(argv[i + 1], "%i", &TexPool_maxMemSize) != 1){
-					Error_Log("Failed to parse command line arguments. ", argv[i + 1], " not an integer");
+			if(is_next_arg_exists(argv[next_arg])){
+				if(SDL_sscanf(argv[next_arg], "%i", &TexPool_maxMemSize) != 1){
+					Error_Log("Failed to parse command line arguments. ", argv[next_arg], " not an integer");
 			    	std::exit(1);
 			    }
 			}

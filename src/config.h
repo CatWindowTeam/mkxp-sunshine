@@ -51,15 +51,15 @@ struct Config {
     #elif SDL_PLATFORM_PS2
     	std::string customDataPath;
     	std::string commonDataPath = "mc0:/";
-    	std::string gameFolder = "mc0:/";    
+    	char* gameFolder = "mc0:/";    
     #elif SDL_PLATFORM_EMSCRIPTEN
     	std::string customDataPath;
     	std::string commonDataPath;
-    	std::string gameFolder = "/";
+    	char* gameFolder = "/";
     #else
     	std::string customDataPath;
     	std::string commonDataPath;
-    	std::string gameFolder;
+    	char* gameFolder = nullptr;
     #endif
     void read(int argc, char* argv[]);
 };

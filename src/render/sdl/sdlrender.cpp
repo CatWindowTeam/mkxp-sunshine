@@ -63,7 +63,7 @@ int SDLRender::maxTextureSize() const{
 }
 
 const char *SDLRender::apiName() const{
-	return apiNameStr.c_str();
+	return SDL_GetRendererName(renderer);
 }
 
 bool SDLRender::repeatNpotSupported() const{
