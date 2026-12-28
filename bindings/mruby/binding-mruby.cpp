@@ -236,8 +236,8 @@ static void runScriptPack(mrb_state *mrb, const std::vector<ScriptEntry> &script
 }
 
 static void runScripts(mrb_state *mrb, mrb_ccontext *cxt){
-	const std::string &path = conf.game.scripts;
-	if(!shState->fileSystem().exists(path.c_str()))
+	const std::string path = conf.scripts;
+	if(!shState->fileSystem().exists(conf.scripts))
 		throw Exception("Unable to open ", path);
 
 	std::vector<char> data = readGameFile(path);
@@ -270,8 +270,8 @@ static void mrbBindingExecute(){
 
 		// Modloader!
 		#ifdef SUNSHINE_MODLOADER
-			if(std::filesystem::exists(conf.Modloader.ModsDirPath) && std::filesystem::is_directory(conf.Modloader.ModsDirPath)){
-				for(const auto &entry : std::filesystem::directory_iterator(conf.Modloader.ModsDirPath, std::filesystem::directory_options::skip_permission_denied)) {
+			if(std::filesystem::exists(conf.ModsDirPath) && std::filesystem::is_directory(conf.ModsDirPath)){
+				for(const auto &entry : std::filesystem::directory_iterator(conf.ModsDirPath, std::filesystem::directory_options::skip_permission_denied)) {
 					auto &p = entry.path();
 					if(!std::filesystem::is_regular_file(p)) continue;
 

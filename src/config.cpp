@@ -1,80 +1,169 @@
 #include <SDL3/SDL_platform_defines.h>
+#include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_filesystem.h>
 #include "config.h"
+#include "logger.h"
 
-// DJGPP doesn't work with CLI11 so lets just disable it
 Config conf;
 
-#ifndef SDL_PLATFORM_DOS
-	#include "meow.h"
-	#include "logger.h"
-	#include <CLI/CLI.hpp>
-	#include <SDL3/SDL_filesystem.h>
-	#include <SDL3/SDL_system.h>
-	#include <SDL3/SDL_stdinc.h>
-
-	void Config::read(int argc, char* argv[]) {
-		#if defined(SDL_PLATFORM_ANDROID) && !defined(TERMUX)
-			commonDataPath = SDL_GetAndroidInternalStoragePath();
-			if (const char *external = SDL_GetAndroidExternalStoragePath())
-				gameFolder = external;
-		#else
-			char* PrefPath = SDL_GetPrefPath("CatWindowTeam", "Sunshine");
-			if(!PrefPath){
-				Meow::MessageBox_warning("Failed to get app data path");
-				std::exit(1);
-			}
-			
-			commonDataPath = PrefPath;
-			SDL_free(PrefPath);
-		#endif
-
-		CLI::App a{"Engine of Sunshine"};
-		argv = a.ensure_utf8(argv);
-		a.add_option("-d,--debug", debugMode, "Debug mode");
-		a.add_option("--renderer", renderer, "Rendering backend: auto, gpu, gl-mkxp or simple. auto tries gpu, then gl-mkxp, then simple");
-		a.add_option("--fixedAspectRatio", fixedAspectRatio, "Preserve game screen aspect ratio, as opposed to stretch-to-fill");
-		a.add_option("--width", defScreenW, "Window width");
-		a.add_option("--height", defScreenH, "Window height");
-		a.add_option("--syncToRefreshrate", syncToRefreshrate, "Use a fixed framerate that is approx. equal to the "
-																"native screen refresh rate. This is different from "
-																"'fixedFramerate' because the actual frame rate is "
-																"reported back to the game, ensuring correct timers."
-																"If the screen refresh rate cannot be determined, this option is force-disabled");
-		a.add_option("--subImageFix", subImageFix, "Work around buggy graphics drivers which don't properly synchronize texture access, " 
-													  "most apparent when text doesn't show up or the map tileset doesn't render at all");
-		a.add_option("--enableBlitting", enableBlitting, "framebuffer blitting if the driver is capable of it. Some drivers carry buggy"
-														   "implementations of this functionality, so disabling it can be used as a workaround");
-		a.add_option("--gameFolder", gameFolder, "Game Folder path");
-		a.add_option("--renderStats", renderStats, "Print render statistics once per second");
-		a.add_option("--pathCache", pathCache, "Index all accesible assets via their lower case path (emulates windows case insensitivity)");
-		a.add_option("--JournalAddress", journal_address, "Journal App address");
-		a.add_option("--JournalPort", journal_port, "Journal App port");
-		a.add_option("--JournalTimeout", journal_timeout, "Journal App timeout");
-		a.add_option("--TexPool_MaxMem", TexPool_maxMemSize, "Journal App timeout");
-		a.add_option("--Modloader.ModsDirPath", Modloader.ModsDirPath, "Debug Mode");
-		a.add_option("--Modloader.skip_modloader_screen", Modloader.skip_modloader_screen, "Skip Modloader screen");
-		a.add_option("--gamescripts", game.scripts, "Scripts File");
-		a.add_option<std::vector<std::string>>("--fontSubs", fontSubs, "Font substitutions allow drop-in replacements of fonts"
-																		" to be used without changing the RGSS scripts,"
-																		" eg. providing 'Open Sans' when the game thinkgs it's"
-																		" using 'Arial'. Font family to be substituted and"
-																		" replacement family are separated by one sole '>'."
-																		"Be careful not to include any spaces."
-																		"This is not connected to the built-in font, which is "
-																		"always used when a non-existing font family is requested by RGSS.");
-	   	a.set_config("--conf", "sunshine.conf", "Config file", false);
-	   	try{
-	       	a.parse(argc, argv);
-	    }catch (const CLI::ParseError &e) {
-	    	if(e.get_exit_code() == 0){
-	    		Log(a.help());
-	    	}else{
-	    		Meow::MessageBox_warning("Failed to parse config or command line arguments! ", e.what());
-	    		std::exit(e.get_exit_code());
-	  		}
-	    }
-	    resolutionOverridden = defScreenW != 640 || defScreenH != 480;
+static bool is_bool(const char *arg){
+	if(SDL_strcmp(arg, "true") == 0){
+		return true;
+	}else{
+		return false;
 	}
-#else
-	void Config::read(int argc, char* argv[]){};
-#endif
+}
+
+static bool is_next_arg_exists(const char *arg){
+	if(arg == nullptr){
+		Error_Log("Command line arguments parsing error: not enough arguments");
+		return false;
+	}else{
+		return true;
+	}
+}
+
+void Config::read(int argc, char* argv[]) {
+	for(int i = 1; i < argc; i++){
+		if(SDL_strcmp(argv[i], "--help") == 0){
+			std::cout <<
+				"\n--debug - enable debug mode\n"
+				"--fixedAspectRatio (true/false) - fixed aspect ratio(default: true)\n"
+				"--width (integer) - window width\n"
+				"--height (integer) - window height\n"
+				"--syncToRefreshrate (true/false) - Use a fixed framerate that is approx. equal to the"
+													"native screen refresh rate. This is different from "
+													"'fixedFramerate' because the actual frame rate is "
+													"reported back to the game, ensuring correct timers."
+													"If the screen refresh rate cannot be determined, this option is force-disabled\n"
+				"--subImageFix (true/false) - Work around buggy graphics drivers which don't properly synchronize texture access, " 
+													"most apparent when text doesn't show up or the map tileset doesn't render at all\n"
+				"--enableBlitting (true/false) - framebuffer blitting if the driver is capable of it. Some drivers carry buggy implementations of this functionality"
+													", so disabling it can be used as a workaround\n"
+				"--pathCache (true/false) - Index all accesible assets via their lower case path (emulates windows case insensitivity)\n"
+				"--renderStats - Print render statistics once per second\n"
+				"--JournalPort (integer) - journal port\n)"
+				"--JournalTimeout (integer) - journal timeout\n"
+				"--JournalAddress (network address) - journal network address\n"
+				"--TexPool_MaxMem (integer) - TexPool max memory size\n"
+				"--ModsDir (path) - path to mods directory\n"
+				"--gamescripts (path) - path to scripts file\n"
+				//TODO: use DEFAULT_RENDER_BACKEND
+				"--renderer (name) - render backend(default: gl-mkxp)\n"
+				"--gamefolder (path) - game directory(default: empty)\n\n"
+			;
+		}
+		else if(SDL_strcmp(argv[i], "--debug") == 0){
+			debugMode = true;
+		}
+		else if(SDL_strcmp(argv[i], "--fixedAspectRatio") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				fixedAspectRatio = is_bool(argv[i + 1]);	
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--syncToRefreshrate") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				syncToRefreshrate = is_bool(argv[i + 1]);
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--subImageFix") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				subImageFix = is_bool(argv[i + 1]);
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--enableBlitting") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				enableBlitting = is_bool(argv[i + 1]);
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--pathCache") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				pathCache = is_bool(argv[i + 1]);
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--renderStats") == 0){
+			renderStats = true;
+		}
+		else if(SDL_strcmp(argv[i], "--ModsDir") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				ModsDirPath = std::string(argv[i + 1]);
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--gamescripts") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				scripts = argv[i + 1];
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--JournalAddress") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				journal_address = argv[i + 1];
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--gamefolder") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				gameFolder = std::string(argv[i + 1]);
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--renderer") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				renderer = std::string(argv[i + 1]);
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--width") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				if(SDL_sscanf(argv[i + 1], "%i", &defScreenW) != 1){
+					Error_Log("Failed to parse command line arguments. ", argv[i + 1], " not an integer");
+			    	std::exit(1);
+				}
+				resolutionOverridden = true;
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--height") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				if(SDL_sscanf(argv[i + 1], "%i", &defScreenH) != 1){
+					Error_Log("Failed to parse command line arguments. ", argv[i + 1], " not an integer");
+			    	std::exit(1);
+				}
+				resolutionOverridden = true;
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--JournalPort") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				if(SDL_sscanf(argv[i + 1], "%i", &journal_port) != 1){
+					Error_Log("Failed to parse command line arguments. ", argv[i + 1], " not an integer");
+			    	std::exit(1);
+				}
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--JournalTimeout") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				if(SDL_sscanf(argv[i + 1], "%i", &journal_timeout) != 1){
+					Error_Log("Failed to parse command line arguments. ", argv[i + 1], " not an integer");
+			    	std::exit(1);
+				}
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--TexPool_MaxMem") == 0){
+			if(is_next_arg_exists(argv[i + 1])){
+				if(SDL_sscanf(argv[i + 1], "%i", &TexPool_maxMemSize) != 1){
+					Error_Log("Failed to parse command line arguments. ", argv[i + 1], " not an integer");
+			    	std::exit(1);
+			    }
+			}
+		}
+    }
+
+    #ifdef defined(SDL_PLATFORM_ANDROID) && !defined(TERMUX)
+    	commonDataPath = SDL_GetAndroidInternalStoragePath();
+    	gameFolder = SDL_GetAndroidExternalStoragePath();
+    #else
+    	char* PrefPath = SDL_GetPrefPath("CatWindowTeam", "Sunshine");
+    	if(!PrefPath){
+    		Meow::MessageBox_warning("Failed to get app data path");
+    		std::exit(1);
+    	}
+
+    	commonDataPath = PrefPath;
+    	SDL_free(PrefPath);
+    #endif
+}

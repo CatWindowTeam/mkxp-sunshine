@@ -41,6 +41,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strip.cmake)
 
 # linker
 target_link_options(${APP_TARGET} PRIVATE ${LOPT_BASE})
+target_compile_options(${APP_TARGET} PRIVATE -Wno-write-strings)
 if(SUNSHINE_TRY_DIRECT_FLTO_ARG)
 	target_compile_options(${APP_TARGET} PRIVATE -flto)
 endif()

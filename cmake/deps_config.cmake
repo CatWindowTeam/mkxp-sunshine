@@ -86,12 +86,6 @@ FetchContent_Declare(
     EXCLUDE_FROM_ALL
 )
 
-FetchContent_Declare(
-    fetch_cli
-    URL https://github.com/CLIUtils/CLI11/archive/refs/tags/v2.7.2.tar.gz
-    EXCLUDE_FROM_ALL
-)
-
 set(fetch_deps_list
 	fetch_zlib
 	fetch_sdl
@@ -103,7 +97,6 @@ set(fetch_deps_list
 	fetch_physfs
 	fetch_rang
 	fetch_sigc
-	fetch_cli
 )
 
 if(SUNSHINE_SHADERS)

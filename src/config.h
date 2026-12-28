@@ -19,7 +19,7 @@ struct Config {
 	#elif SDL_PLATFORM_PS2
 		bool resolutionOverridden = true;
 		int defScreenW = 640;
-		int defScreenH = 448;		
+		int defScreenH = 448;
 	#elif SDL_PLATFORM_DOS
 		bool resolutionOverridden = true;
 		int defScreenW = 640;
@@ -37,34 +37,17 @@ struct Config {
     bool subImageFix = false;
     bool enableBlitting = true;
     bool pathCache = true;	
-    std::string journal_address = "127.0.0.1";
+    char* journal_address = "127.0.0.1";
     int journal_port = 23821;
 	int journal_timeout = 500;
 	Uint32 TexPool_maxMemSize = 20000000;
-
-    struct {
-        std::string ModsDirPath = "mods";
-        bool skip_modloader_screen = false;
-    } Modloader;
-
-    bool useScriptNames = false;
-
-    std::vector<std::string> fontSubs;
-
-    struct {
-    	#ifdef SDL_PLATFORM_DOS
-			std::string scripts = "Data/xScripts.rxdata";
-		#elif SDL_PLATFORM_WINDOWS
-			std::string scripts = "Data\\xScripts.rxdata";
-		#else
-        	std::string scripts = "Data/xScripts.rxdata";
-        #endif
-    } game;
+    std::string ModsDirPath = "mods";
+	char* scripts = "Data/xScripts.rxdata";
 
     #ifdef SDL_PLATFORM_VITA
     	std::string customDataPath;
     	std::string commonDataPath = "ux0:/data/Sunshine";
-    	std::string gameFolder = "ux0:/data/Sunshine";
+    	char* gameFolder = "ux0:/data/Sunshine";
     #elif SDL_PLATFORM_PS2
     	std::string customDataPath;
     	std::string commonDataPath = "mc0:/";

@@ -197,8 +197,8 @@ int main(int argc, char *argv[]){
 
 		// Modloader!
 		#ifdef SUNSHINE_MODLOADER
-			if(std::filesystem::exists(conf.Modloader.ModsDirPath) && std::filesystem::is_directory(conf.Modloader.ModsDirPath)){
-				for(const auto &entry : std::filesystem::directory_iterator(conf.Modloader.ModsDirPath, std::filesystem::directory_options::skip_permission_denied)) {
+			if(std::filesystem::exists(conf.ModsDirPath) && std::filesystem::is_directory(conf.ModsDirPath)){
+				for(const auto &entry : std::filesystem::directory_iterator(conf.ModsDirPath, std::filesystem::directory_options::skip_permission_denied)) {
 					auto &p = entry.path();
 					if(!std::filesystem::is_regular_file(p)) continue;
 
@@ -228,29 +228,30 @@ int main(int argc, char *argv[]){
 
 		// TODO: rewrite this shit
 		#ifndef SUNSHINE_JOURNAL_DISABLE
-  			std::string path;
-  			if(!conf.gameFolder.empty()) {
-    			if(conf.gameFolder == ".") {
-    	  			path = std::filesystem::current_path().string();
-    			}else{
-      				path = std::filesystem::absolute(conf.gameFolder).string();
-    			}
-  			}else{
-    			path = std::filesystem::current_path().string();
-  			}
-
-			#ifdef SDL_PLATFORM_VITA
-  				std::string shit = "ux0:/data/Sunshine";
+			char *current_directory = SDL_GetCurrentDirectory();
+			unsigned int path_len = conf.commonDataPath.size() + 10;
+			char* path = (char*)SDL_malloc(path_len);
+			
+			#ifdef SDL_PLATFORM_WINDOWS
+				SDL_snprintf(path, path_len, "%s\\journal", conf.commonDataPath.c_str());
 			#else
-				std::string shit = SDL_GetUserFolder(SDL_FOLDER_HOME);
+				SDL_snprintf(path, path_len, "%s/journal", conf.commonDataPath.c_str());
 			#endif
-
-  			std::ofstream out(std::filesystem::path(shit) / "sunshine");
-  			if(!out)[[unlikely]]{
-    			Meow::MessageBox_warning("Failed to write game directory path to temp file, problems with journal app expected!");
-  			}else{
-    			out << path;
-  			}
+			
+			FILE* file = fopen(path, "w");
+			if(file == nullptr){
+				Warn_Log("Failed to open ", path);
+			}else{
+				if(conf.gameFolder.empty()){
+					fputs(SDL_GetCurrentDirectory(), file);	
+				}else{
+					fputs(conf.gameFolder.c_str(), file);	
+				}
+				fclose(file);
+			}
+			
+			SDL_free(path);
+			SDL_free(current_directory);
 		#endif
 		
   		SDL_AudioSpec spec{};

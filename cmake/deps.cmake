@@ -37,7 +37,7 @@ foreach(t IN LISTS targets_unity)
 			set_property(TARGET ${t} PROPERTY UNITY_BUILD TRUE)
 			set_property(TARGET ${t} PROPERTY UNITY_BUILD_BATCH_SIZE 0)
 			set_property(TARGET ${t} PROPERTY SKIP_UNITY_BUILD_INCLUSION TRUE)
-		endif()       
+		endif()
     else()
         message(WARNING "${t} not found, skip")
     endif()
@@ -56,7 +56,6 @@ target_link_libraries(${APP_TARGET} PRIVATE
 	SDL3_net::SDL3_net
 	SDL3_mixer::SDL3_mixer
 	SDL3::SDL3
-	CLI11::CLI11
 	ZLIB::ZLIBSTATIC
 	PhysFS::PhysFS
 	tsl::robin_map

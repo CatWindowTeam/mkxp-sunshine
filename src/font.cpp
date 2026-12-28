@@ -54,18 +54,6 @@ struct SharedFontStatePrivate{
 
 SharedFontState::SharedFontState(){
 	p = new SharedFontStatePrivate;
-
-	/* Parse font substitutions */
-	for (size_t i = 0; i < conf.fontSubs.size(); ++i){
-		const std::string &raw = conf.fontSubs[i];
-		size_t sepPos = raw.find_first_of('>');
-		if (sepPos == std::string::npos)
-			continue;
-
-		std::string from = raw.substr(0, sepPos);
-		std::string to   = raw.substr(sepPos+1);
-		p->subs.emplace(from, to);
-	}
 }
 
 SharedFontState::~SharedFontState(){
