@@ -115,6 +115,8 @@ int main(int argc, char *argv[]){
 	#endif
 	#ifdef __gnu_hurd__
 		SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy");
+		SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
+		SDL_SetHint(SDL_HINT_FRAMEBUFFER_ACCELERATION, "0");
 	#endif
 
 	/* initialize SDL first */
