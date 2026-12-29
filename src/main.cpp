@@ -101,7 +101,9 @@ int main(int argc, char *argv[]){
   	startTime = std::chrono::high_resolution_clock::now();
  	SDL_SetHint("SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS", "0");
  	SDL_SetAppMetadata("Oneshot: Sunshine", VERSION_STRING, "meow.catwindowteam.sunshine");
-	#if SDL_PLATFORM_UNIX
+ 	#ifdef SDL_PLATFORM_DOS
+   		SDL_SetHint("SDL_HINT_DOS_ALLOW_DIRECT_FRAMEBUFFER", "1");
+	#elif SDL_PLATFORM_UNIX
   		SDL_SetHint("SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR", "0");
   		SDL_SetHint("SDL_HINT_VIDEO_X11_ENABLE_XSYNC_EXT", "1");
 	#elif SDL_PLATFORM_WINDOWS
@@ -111,8 +113,6 @@ int main(int argc, char *argv[]){
   		SDL_SetHint("SDL_HINT_ANDROID_ALLOW_PERSISTENT_FOLDER_ACCESS", "1");
   		SDL_SetHint("SDL_HINT_TOUCH_MOUSE_EVENTS", "1");
   		SDL_SetHint("SDL_HINT_MOUSE_TOUCH_EVENTS", "1");
-	#elif SDL_PLATFORM_DOS
-  		SDL_SetHint("SDL_HINT_DOS_ALLOW_DIRECT_FRAMEBUFFER", "1");
 	#endif
 
 	/* initialize SDL first */
@@ -165,6 +165,12 @@ int main(int argc, char *argv[]){
     		throw Exception("Error allocating SDL user events");
   		}
 
+		if(!conf.gameFolder.empty()){
+    		if(chdir(conf.gameFolder.c_str()) != 0)[[unlikely]]{
+      			throw Exception("Unable to switch into game folder ", conf.gameFolder);
+    		}
+		}
+
 		/* Initialize physfs here so that config can call PHYSFS_getPrefDir */
 		#ifdef SDL_PLATFORM_ANDROID
 			PHYSFS_AndroidInit androidInit;
@@ -175,7 +181,20 @@ int main(int argc, char *argv[]){
 	  		PHYSFS_init(argc > 0 ? argv[0] : "oneshot");
 		#endif
 
-		#if SDL_PLATFORM_WINDOWS
+		//mount current dir for PhysFS
+		char *gameRoot = SDL_GetCurrentDirectory();
+		if(!gameRoot){
+		    throw Exception(SDL_GetError());
+		}
+		
+		if (!PHYSFS_mount(gameRoot, nullptr, 1)) {
+		    Log("PHYSFS_mount failed: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+		    SDL_free(gameRoot);
+		    throw Exception("Unable to mount game folder");
+		}
+		SDL_free(gameRoot);
+
+		#ifdef SDL_PLATFORM_WINDOWS
 			if(conf.debugMode == true){
 	    		AllocConsole();
 	    		freopen("CONOUT$", "w", stdout);
@@ -185,8 +204,8 @@ int main(int argc, char *argv[]){
 
   		if(!conf.gameFolder.empty())
     		if(chdir(conf.gameFolder.c_str()) != 0)[[unlikely]]
-      			throw Exception("Unable to switch into gameFolder ", conf.gameFolder);
-
+      			throw Exception("Unable to switch into game folder ", conf.gameFolder);
+		
 		/* OSX and Windows have their own native ways of
 		 * dealing with icons; don't interfere with them */
 		#ifdef SDL_PLATFORM_UNIX
@@ -198,7 +217,7 @@ int main(int argc, char *argv[]){
 		#endif
 
 		// TODO: rewrite this shit
-		#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_DOS) || defined(SDL_PLATFORM_EMSCRIPTEN)
+		#ifndef SUNSHINE_JOURNAL_DISABLE
   			std::string path;
   			if(!conf.gameFolder.empty()){
     			if(conf.gameFolder == ".")
@@ -218,7 +237,7 @@ int main(int argc, char *argv[]){
 
   			std::ofstream out(std::filesystem::path(shit) / "sunshine");
 			
-  			if(!out)
+  			if(!out)[[unlikely]]{
     			Meow::MessageBox_warning("Failed to write game directory path to temp file, problems with journal app expected!");
   			else
     			out << path;
@@ -230,8 +249,9 @@ int main(int argc, char *argv[]){
   		spec.freq = 44100;
 
   		MIX_Mixer *mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec);
-  		if(!mixer)[[unlikely]]
+  		if(!mixer)[[unlikely]]{
     		throw Exception("Error creating Mixer Device, check your system audio configuration");
+		}
 
 		EventThread eventThread;
 
@@ -244,8 +264,10 @@ int main(int argc, char *argv[]){
 
   		RGSSThreadData rtData(&eventThread, win, mixer, refreshRate);
 
-		/* Add controller bindings from embedded controller DB */
-		SDL_AddGamepadMappingsFromIO(SDL_IOFromConstMem(gamecontrollerdb, gamecontrollerdb_len), true);
+		#ifndef defined(SDL_PLATFORM_DOS) || defined(SDL_PLATFORM_PS2)
+			/* Add controller bindings from embedded controller DB */
+			SDL_AddGamepadMappingsFromIO(SDL_IOFromConstMem(gamecontrollerdb, gamecontrollerdb_len), true);
+		#endif
 		
   		int winW, winH;
   		SDL_GetWindowSize(win, &winW, &winH);
@@ -291,11 +313,11 @@ int main(int argc, char *argv[]){
   		/* Clean up any remainin events */
   		eventThread.cleanup();
   		MIX_DestroyMixer(mixer);
-  	}
-	catch(std::exception &e){
+  		PHYSFS_deinit();
+  	}catch(std::exception &e){
   		Meow::crash_screen(win, e.what());
   	}
-
+  	
   	SDL_DestroyWindow(win);
 	#if SUNSHINE_SHADERS
 		if (deinitShaderCross)

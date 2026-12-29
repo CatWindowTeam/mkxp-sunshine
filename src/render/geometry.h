@@ -2,9 +2,9 @@
 #pragma once
 
 #include <unordered_map>
-#include <string>
 
 #include "etc-internal.h"
+#include "variant.h"
 
 namespace Render{
     class IRender;
@@ -12,44 +12,38 @@ namespace Render{
     class Geometry
     {
     public:
-        enum class Usage {
-            Static,
-            Dynamic,
-            Stream
+        struct Vertex{
+            Vec3 position;
+            Vec2 uv;
+            std::unordered_map<const char*, VariantValue> attributes;
+
+            Vertex(Vec3 position) : position(position) {}
+            Vertex(Vec3 position, Vec2 uv) : position(position), uv(uv) {}
+            Vertex(Vec3 position, Vec2 uv, std::unordered_map<const char*, VariantValue>& attributes) : position(position), uv(uv), attributes(attributes) {}
         };
 
-        struct Attribute{
-            const char* name;
-            const VariantType type;
+        struct Triangle{
+            Uint8 v1, v2, v3;
 
-            Attribute(const char* name, const VariantType type) : name(name), type(type){}
-        protected:
-            Attribute() : name(nullptr), type(VariantType::Unknown){}
-            friend class Geometry;
+            Triangle(Uint8 v1, Uint8 v2, Uint8 v3) : v1(v1), v2(v2), v3(v3) {}
         };
 
-        struct AttributeValue{
-            const char* name;
-            VariantValue value;
-        };
+        Uint32 addVertex(Vertex vertex);
+        void addVertices(Vertex* vertices, size_t count);
+        void removeVertex(Uint32 vertexId);
+        Uint32 addTriangle(Triangle triangle);
+        void removeTriangle(Uint32 triangleId);
+        virtual void upload() = 0;
+    protected:    
+        virtual ~Geometry() = 0;
 
-        Geometry(const Attribute* attribs, size_t count, Usage usage);
-
-        /// @brief Generates simple quad
-        Geometry(const Attribute* attribs, size_t count, float w, float h);
-        ~Geometry();
-    protected:
-
-        friend class IRender;
-    private:
-        Usage usage;
-
-        Attribute* attributes = nullptr;
-        size_t attributeCount = 0;
+        std::unordered_map<const char*, VariantType> attributeDescriptions;
+        std::unordered_map<const char*, size_t> attributeOffsets;
+        size_t vertexSize; // vertex size in bytes with attributes
 
         std::vector<Uint8> vertices;
         std::vector<Uint32> indices;
 
-        void init(const Attribute* attribs, size_t count);
+        friend class IRender;
     };
 }

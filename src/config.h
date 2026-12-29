@@ -13,9 +13,17 @@ struct Config {
     bool smoothScaling = false;
 
     #ifdef SDL_PLATFORM_VITA
-		resolutionOverridden = true;
-		defScreenW = 960;
-		defScreenH = 544;
+		bool resolutionOverridden = true;
+		int defScreenW = 960;
+		int defScreenH = 544;
+	#elif SDL_PLATFORM_PS2
+		bool resolutionOverridden = true;
+		int defScreenW = 640;
+		int defScreenH = 448;		
+	#elif SDL_PLATFORM_DOS
+		bool resolutionOverridden = true;
+		int defScreenW = 640;
+		int defScreenH = 480;		
 	#else
 		bool resolutionOverridden = false;
     	int defScreenW = 640;
@@ -28,7 +36,11 @@ struct Config {
     bool renderStats = false;
     bool subImageFix = false;
     bool enableBlitting = true;
-    bool pathCache = true;
+    #ifdef SDL_PLATFORM_DOS
+    	bool pathCache = false;
+    #else
+    	bool pathCache = true;	
+    #endif
     std::string journal_address = "127.0.0.1";
     int journal_port = 23821;
 	int journal_timeout = 500;
@@ -44,13 +56,21 @@ struct Config {
     std::vector<std::string> fontSubs;
 
     struct {
-        std::string scripts = "Data/xScripts.rxdata";
+    	#ifdef SDL_PLATFORM_DOS
+			std::string scripts = "Data/xScripts.rxd";
+		#else
+        	std::string scripts = "Data/xScripts.rxdata";
+        #endif
     } game;
 
     #ifdef SDL_PLATFORM_VITA
     	std::string customDataPath;
     	std::string commonDataPath = "ux0:/data/Sunshine";
     	std::string gameFolder = "ux0:/data/Sunshine";
+    #elif SDL_PLATFORM_PS2
+    	std::string customDataPath;
+    	std::string commonDataPath = "mc0:/";
+    	std::string gameFolder = "mc0:/";    
     #elif SDL_PLATFORM_EMSCRIPTEN
     	std::string customDataPath;
     	std::string commonDataPath;

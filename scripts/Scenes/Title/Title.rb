@@ -5,13 +5,13 @@ class Scene_Title
 
   def main
     # Load database
-    $data_actors        = load_data("Data/Actors.rxdata")
-    $data_items         = load_data("Data/Items.rxdata")
-    $data_armors        = load_data("Data/Armors.rxdata")
-    $data_animations    = load_data("Data/Animations.rxdata")
-    $data_tilesets      = load_data("Data/Tilesets.rxdata")
-    $data_common_events = load_data("Data/CommonEvents.rxdata")
-    $data_system        = load_data("Data/System.rxdata")
+    $data_actors        = Marshal.load(File.read("Data/Actors.rxdata"))
+    $data_items         = Marshal.load(File.read("Data/Items.rxdata"))
+    $data_armors        = Marshal.load(File.read("Data/Armors.rxdata"))
+    $data_animations    = Marshal.load(File.read("Data/Animations.rxdata"))
+    $data_tilesets      = Marshal.load(File.read("Data/Tilesets.rxdata"))
+    $data_common_events = Marshal.load(File.read("Data/CommonEvents.rxdata"))
+    $data_system        = Marshal.load(File.read("Data/System.rxdata"))
  
     new_game
     

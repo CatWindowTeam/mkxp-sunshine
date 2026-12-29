@@ -14,6 +14,7 @@ foreach(t IN LISTS targets)
         	"${COPT_C}" "${COPT_SANITIZER}"
         	"$<$<COMPILE_LANGUAGE:CXX>:${COPT_CXX}>"
         	"$<$<COMPILE_LANGUAGE:CXX>:${COPT_UNSAFE_CXX}>"
+        	"${COPT_PLATFORM}"
         )
 
 		if(SUNSHINE_LTO_ENABLED)

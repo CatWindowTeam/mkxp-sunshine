@@ -5,12 +5,13 @@
 
 #include "etc.h"
 #include "config.h"
-#include "renderhandles.h"
+#include "variant.h"
 
 struct SDL_Surface;
 struct SDL_Window;
 
 namespace Render{
+	class Geometry;
 	class IShader;
 	class Material;
 
@@ -90,13 +91,8 @@ namespace Render{
 
 		/* geometry */
 		
-		virtual GeometryHandle createGeometry(VertexLayout layout) = 0;
-		virtual void destroyGeometry(GeometryHandle geom) = 0;
-		virtual void allocGeometry(GeometryHandle geom, size_t bytes, GeometryUsage usage) = 0;
-		virtual void uploadGeometry(GeometryHandle geom, size_t bytes, const void* data, GeometryUsage usage) = 0;
-		virtual void uploadGeometryRange(GeometryHandle geom, size_t offset, size_t bytes, const void* data) = 0;
-		virtual void ensureQuadIndices(size_t quadCount) = 0;
-		virtual void drawQuads(GeometryHandle geom, size_t firstQuad, size_t quadCount) = 0;
+		virtual Geometry* createGeometry(std::unordered_map<const char*, VariantType>& attributes) = 0;
+		virtual void destroyGeometry(Geometry* geom) = 0;
 		
 		/* some blit meow */
 		virtual void beginBlit(const RenderTarget& target) = 0;

@@ -5,9 +5,6 @@
 Config conf;
 
 #ifndef SDL_PLATFORM_DOS
-	#ifdef NDEBUG
-		#define CLI11_DISABLE_EXTRA_VALIDATORS 1
-	#endif
 	#include "meow.h"
 	#include "logger.h"
 	#include <CLI/CLI.hpp>
@@ -15,21 +12,20 @@ Config conf;
 	#include <SDL3/SDL_system.h>
 	#include <SDL3/SDL_stdinc.h>
 
-	static std::string prefPath(const char *org, const char *app){
-		const char *path = SDL_GetPrefPath(org, app);
-		if(!path){
-			return std::string();
-		}
-		return path;
-	}
-
 	void Config::read(int argc, char* argv[]) {
-		#if defined(mkxp_android) && !defined(TERMUX)
+		#if defined(SDL_PLATFORM_ANDROID) && !defined(TERMUX)
 			commonDataPath = SDL_GetAndroidInternalStoragePath();
 			if (const char *external = SDL_GetAndroidExternalStoragePath())
 				gameFolder = external;
 		#else
-			commonDataPath = prefPath("CatWindowTeam", "Sunshine");
+			char* PrefPath = SDL_GetPrefPath("CatWindowTeam", "Sunshine");
+			if(!PrefPath){
+				Meow::MessageBox_warning("Failed to get app data path");
+				std::exit(1);
+			}
+			
+			commonDataPath = PrefPath;
+			SDL_free(PrefPath);
 		#endif
 
 		CLI::App a{"Engine of Sunshine"};
@@ -73,8 +69,8 @@ Config conf;
 	    	if(e.get_exit_code() == 0){
 	    		Log(a.help());
 	    	}else{
-	    		Meow::MessageBox_warning("Failed to parse config or command line arguments! Error: %s", e.what());
-	    		std::exit(e.get_exit_code());	
+	    		Meow::MessageBox_warning("Failed to parse config or command line arguments! ", e.what());
+	    		std::exit(e.get_exit_code());
 	  		}
 	    }
 	    resolutionOverridden = defScreenW != 640 || defScreenH != 480;

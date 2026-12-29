@@ -155,13 +155,14 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 		p->journal = "_______";
 		p->userName = "Player";
 	#endif
-
-
+	
 	// Get documents path
 	#ifdef SDL_PLATFORM_ANDROID
 		const char* path = "/sdcard/Sunshine/Documents";
 	#elif SDL_PLATFORM_VITA
 		const char* path = "ux0:/data/Sunshine";
+	#elif SDL_PLATFORM_PS2
+		const char* path = "mc0:/";
 	#elif SDL_PLATFORM_DOS
 		const char* path = SDL_GetCurrentDirectory();
 	#elif SDL_PLATFORM_EMSCRIPTEN
@@ -183,6 +184,15 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 	#else
 		p->gamePath = path;
 	#endif
+	
+	if (!PHYSFS_mount(p->docsPath.c_str(), "/documents", 1)) {
+	    throw Exception("Unable to mount documents folder, why: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+	}
+	
+	if (!PHYSFS_mount(p->gamePath.c_str(), "/games", 1)) {
+	    throw Exception("Unable to mount games folder, why: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+	}
+	
 	Log("Game path: ", p->gamePath);
 	Log("Docs path: ", p->docsPath);
 

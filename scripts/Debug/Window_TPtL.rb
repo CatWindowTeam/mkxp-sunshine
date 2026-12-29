@@ -2,7 +2,7 @@
 class Window_TPtL < Window_Selectable
   def initialize
     super(16, 16, Graphics.width - 32, Graphics.height - 32)
-    @mapinfos = load_data("Data/MapInfos.rxdata")
+    @mapinfos = Marshal.load(File.read("Data/MapInfos.rxdata"))
     @tree = []
     sort
 

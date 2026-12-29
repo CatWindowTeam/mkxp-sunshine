@@ -21,16 +21,6 @@ struct FboHandle{
 	bool operator!=(const FboHandle &o) const { return id != o.id; }
 };
 
-struct GeometryHandle{
-	Uint32 id;
-
-	explicit GeometryHandle(Uint32 id = 0) : id(id) {}
-
-	bool valid() const { return id != 0; }
-	bool operator==(const GeometryHandle &o) const { return id == o.id; }
-	bool operator!=(const GeometryHandle &o) const { return id != o.id; }
-};
-
 struct RenderTarget{
 	TexHandle tex;
 	FboHandle fbo;
