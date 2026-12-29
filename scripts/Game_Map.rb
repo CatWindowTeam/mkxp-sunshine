@@ -108,8 +108,10 @@ class Game_Map
     @map_id = map_id
     # Clear old light
     $light.clear_lights_no_signal
+
     # Load map from file and set @map
-    @map = load_data("Data/Map#{"0" * ([0, 3 - @map_id.to_s.length].max)}#{@map_id}.rxdata")
+    @map = Marshal.load(File.read("Data/Map#{"0" * ([0, 3 - @map_id.to_s.length].max)}#{@map_id}.rxdata"))
+
     # set tile set information in opening instance variables
     tileset = $data_tilesets[@map.tileset_id]
     if @map.tileset_id > 0
@@ -201,7 +203,7 @@ class Game_Map
     @ambient = Tone.new(0, 0, 0, 0)
 
     # Construct map name path
-    mapinfo = load_data("Data/MapInfos.rxdata")
+    mapinfo = Marshal.load(File.read("Data/MapInfos.rxdata"))
     @map_name = ""
     i = @map_id
     begin

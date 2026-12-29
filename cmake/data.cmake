@@ -1,3 +1,5 @@
+set(UNIX_SYSTEMS Linux FreeBSD OpenBSD NetBSD GNU)
+set(ENABLE_JOURNAL ON)
 set(SUNSHINE_LTO_ENABLED OFF)
 set(EMBEDDED_INPUT
 	shader/common.h
@@ -39,20 +41,22 @@ set(EMBEDDED_INPUT
 )
 
 # shared compiler and linker options
-if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
 	check_option(COPT_C
-	    -O3
-	    -fno-ident
-	    -pipe
-	    -ffunction-sections
-	    -fdata-sections
-	    -ffp-contract=fast
-	    -fno-math-errno
-	    -fno-signed-zeros
-	    -fexcess-precision=fast
-	    -fdelete-dead-exceptions
-	    -fmerge-all-constants
-	    ${EXTRA_COPT}
+	    "-O3"
+	    "-fno-ident"
+	    "-pipe"
+	    "-ffunction-sections"
+	    "-fdata-sections"
+	    "-ffp-contract=fast"
+	    "-fno-math-errno"
+	    "-fno-trapping-math"
+	    "-fno-signed-zeros"
+	    "-fexcess-precision=fast"
+	    "-fdelete-dead-exceptions"
+	    "-fmerge-all-constants"
+	    "-Xclang -fmerge-functions"
+	    "${EXTRA_COPT}"
 	)
 	
 	check_option(COPT_CXX
@@ -69,16 +73,12 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
 		LINKER:--no-copy-dt-needed-entries
 		LINKER:--icf=safe
 		LINKER:--relax
+		LINKER:--strip-debug
 		LINKER:--build-id=none
 		LINKER:--as-needed
 		LINKER:--no-whole-archive
 		LINKER:-z,start-stop-gc
 	)
-
-	if(NOT CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-		check_linker_option(LOPT_BASE_STRIP_DEBUG LINKER:--strip-all)
-		list(APPEND LOPT_BASE ${LOPT_BASE_STRIP_DEBUG})
-	endif()
 
 	if(SUNSHINE_UNSAFE_OPTIMIZATIONS)
 		check_option(COPT_UNSAFE
@@ -107,16 +107,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
 		)
 		list(APPEND COPT_C ${COPT_GRAPHITE})
 	endif()
-	
-	if(NOT WIN32 AND NOT DOS AND NOT CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-		check_option(COPT_UNSAFE_CXX_UNWIND -fno-unwind-tables -fno-asynchronous-unwind-tables)
-		list(APPEND COPT_UNSAFE_CXX ${COPT_UNSAFE_CXX_UNWIND})
-	endif()
-	
-	if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-		check_option(COPT_RELEASE_DEBUG -g)
-		list(APPEND COPT_C ${COPT_RELEASE_DEBUG})
-	endif()
 else()
 	check_option(COPT_C
 		-g
@@ -133,7 +123,7 @@ if(SUNSHINE_NATIVE)
 	add_compile_options(${COPT_NATIVE})
 endif()
 
-if(SUNSHINE_LTO)
+if(SUNSHINE_LTO OR SUNSHINE_TRY_DIRECT_FLTO_ARG)
 	  check_option(COPT_LTO
 	    -fdevirtualize-at-ltrans
 	    -fwhole-program-vtables
@@ -141,10 +131,31 @@ if(SUNSHINE_LTO)
 	  )
 endif()
 
+if(SUNSHINE_LOWMEMORY)
+	check_option(COPT_LOWMEMORY -fconserve-stack)
+	list(APPEND COPT_C ${COPT_LOWMEMORY})
+endif()
+
 if(SUNSHINE_SANITIZERS)
 	check_option(COPT_SANITIZER
-	  -fsanitize=address
-	  -fsanitize-address-use-after-scope
+	  -fsanitize=leak
 	  -fsanitize-trap=all
 	)
+endif()
+
+if(EMSCRIPTEN)
+    set(COPT_PLATFORM 
+		-sSUPPORT_LONGJMP=wasm
+		-fwasm-exceptions
+		-pthread
+    )
+elseif(DOS)
+	set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
+	set(COPT_PLATFORM 
+		-Wno-attributes
+		-Wno-incompatible-pointer-types
+		-fexceptions
+	)
+else()
+	set(COPT_PLATFORM -fexceptions)
 endif()

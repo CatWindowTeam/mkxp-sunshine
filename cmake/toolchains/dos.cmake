@@ -1,7 +1,9 @@
 # from SDL3
 set(CMAKE_SYSTEM_NAME DOS)
-set(CMAKE_SYSTEM_PROCESSOR i386)
+set(CMAKE_SYSTEM_PROCESSOR pentium3)
 set(DJGPP TRUE)
+set(RENDER_GPU OFF)
+set(RENDER_GL_MKXP OFF)
 
 # CMake's Platform/DOS.cmake assumes OpenWatcom naming conventions (no prefix,
 # .lib suffix).  DJGPP uses standard Unix/GCC conventions for its system

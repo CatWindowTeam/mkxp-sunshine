@@ -14,6 +14,7 @@ BLACKLIST = [
   'libblkid.so',
   'libgcc_s.so',
   'libmvec.so',
+  'ld-musl',
   # Windows system DLLs
   "ntdll.dll",
   "KERNEL32.DLL",
@@ -47,7 +48,7 @@ BLACKLIST = [
   "msvcp_win.dll"
 ]
 
-outDir = "libs"
+outDir = "/libs"
 if ARGV.length >= 1
   outDir = ARGV[0]
 end

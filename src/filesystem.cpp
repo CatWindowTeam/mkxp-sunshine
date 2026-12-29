@@ -21,22 +21,24 @@
 
 #include "filesystem.h"
 #include "font.h"
-#include "util.h"
 #include "sharedstate.h"
 #include "logger.h"
 #include "meow.h"
 #include "exception.h"
 #include <physfs.h>
+#include <SDL3/SDL_platform_defines.h>
 #include <SDL3/SDL_stdinc.h>
 #include <tsl/robin_map.h>
 #include <vector>
 #include <stack>
 #include <memory>
+#include <string>
 
 struct SDLRWIoContext{
 	SDL_IOStream *ops;
 	std::string filename;
 	SDLRWIoContext(const char *filename) : ops(SDL_IOFromFile(filename, "r")), filename(filename){
+		Debug_Log(filename);
 		if(!ops)
 			throw Exception("Failed to open file: ", SDL_GetError());
 	}
@@ -177,7 +179,8 @@ static bool SDL_RWopsClose(void *userdata){
         return -1;
 
     int result = PHYSFS_close(f);
-    return (result == 0);
+    //return (result == 0);
+    return PHYSFS_close(f) != 0;
 }
 
 // dummy function because i have NO IDEA if this function optional.
@@ -238,9 +241,6 @@ FileSystem::FileSystem(){
 
 FileSystem::~FileSystem(){
 	delete p;
-	if(PHYSFS_deinit() == 0){
-		Log("PhyFS failed to deinit.");
-	}
 }
 
 void FileSystem::addPath(const char *path){
@@ -262,6 +262,7 @@ struct CacheEnumData{
 };
 
 static PHYSFS_EnumerateCallbackResult cacheEnumCB(void *d, const char *origdir, const char *fname){
+	Debug_Log(origdir, ":", fname);
 	CacheEnumData &data = *static_cast<CacheEnumData*>(d);
 	char fullPath[512];
 	if (!*origdir)
@@ -371,6 +372,7 @@ struct OpenReadEnumData{
 };
 
 static PHYSFS_EnumerateCallbackResult openReadEnumCB(void *d, const char *dirpath, const char *filename){
+	Debug_Log(dirpath, ":", filename);
 	OpenReadEnumData &data = *static_cast<OpenReadEnumData*>(d);
 	char buffer[512];
 	const char *fullPath;
@@ -451,8 +453,9 @@ void FileSystem::openRead(OpenHandler &handler, const char *filename){
 		auto it = p->fileLists.find(dir);
 		if (it != p->fileLists.end()){
 			const std::vector<std::string> &fileList = *it->second;
-			for (size_t i = 0; i < fileList.size(); ++i)
+			for (size_t i = 0; i < fileList.size(); ++i){
 				openReadEnumCB(&data, dir, fileList[i].c_str());
+			}
 		}
 	}else{
 		PHYSFS_enumerate(dir, openReadEnumCB, &data);
@@ -464,6 +467,7 @@ void FileSystem::openRead(OpenHandler &handler, const char *filename){
 	}
 
 	if (data.matchCount == 0){
+		Log("Not matches with: ", filename);
 		throw Exception("Not matches with: ", filename);
 	}
 }

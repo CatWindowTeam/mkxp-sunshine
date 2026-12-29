@@ -20,9 +20,8 @@
 */
 
 #pragma once
-#include "config.h"
 #include "etc-internal.h"
-#include "sdl-util.h"
+#include "util.h"
 #include "keybindings.h"
 #include <SDL3/SDL_platform_defines.h>
 #include <SDL3/SDL_scancode.h>
@@ -112,13 +111,13 @@ class EventThread{
 		int winX, winY;
 		bool fullscreen;
 		bool showCursor;
-		AtomicFlag msgBoxDone;
+		Utils::AtomicFlag msgBoxDone;
 		struct{
 			Uint64 lastFrame;
 			Uint64 displayCounter;
-			AtomicFlag sendUpdates;
-			AtomicFlag immInitFlag;
-			AtomicFlag immFiniFlag;
+			Utils::AtomicFlag sendUpdates;
+			Utils::AtomicFlag immInitFlag;
+			Utils::AtomicFlag immFiniFlag;
 			double acc;
 			Uint32 accDiv;
 			Uint64 frequency;
@@ -162,7 +161,7 @@ struct UnidirMessage{
 		}
 	private:
 		SDL_Mutex *mutex;
-		mutable AtomicFlag changed;
+		mutable Utils::AtomicFlag changed;
 		T current;
 };
 
@@ -182,7 +181,7 @@ struct SyncPoint{
 			void lock();
 			void unlock(bool multi);
 			void waitForUnlock();
-			AtomicFlag locked;
+			Utils::AtomicFlag locked;
 			SDL_Mutex *mut;
 			SDL_Condition *cond;
 		};
@@ -194,19 +193,19 @@ struct SyncPoint{
 
 struct RGSSThreadData{
 	/* Main thread sets this to request RGSS thread to terminate */
-	AtomicFlag rqTerm;
+	Utils::AtomicFlag rqTerm;
 	/* In response, RGSS thread sets this to confirm
 	 * that it received the request and isn't stuck */
-	AtomicFlag rqTermAck;
+	Utils::AtomicFlag rqTermAck;
 	/* Set when F12 is pressed */
 	/* True if we're currently exiting */
-	AtomicFlag exiting;
+	Utils::AtomicFlag exiting;
 	/* True if exiting is allowed */
-	AtomicFlag allowExit;
+	Utils::AtomicFlag allowExit;
 	/* Set when attempting to exit and allowExit is false */
-	AtomicFlag triedExit;
+	Utils::AtomicFlag triedExit;
 	/* True if accepting text input */
-	AtomicFlag acceptingTextInput;
+	Utils::AtomicFlag acceptingTextInput;
 	EventThread *ethread;
 	UnidirMessage<Vec2i> windowSizeMsg;
 	UnidirMessage<BDescVec> bindingUpdateMsg;

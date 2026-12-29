@@ -1,6 +1,11 @@
 FetchContent_Declare(
     fetch_sdl
-    URL https://github.com/libsdl-org/SDL/archive/refs/tags/release-3.4.22.tar.gz
+    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+    GIT_SUBMODULES ""
+    GIT_SHALLOW TRUE
+    GIT_TAG main
+    GIT_PROGRESS TRUE
+    OVERRIDE_FIND_PACKAGE
     EXCLUDE_FROM_ALL
 )
 
@@ -68,7 +73,6 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git
     GIT_SUBMODULES
 		external/freetype
-		external/harfbuzz
     GIT_SUBMODULES_RECURSE TRUE
     GIT_SHALLOW TRUE
     GIT_TAG main
@@ -82,16 +86,7 @@ FetchContent_Declare(
     EXCLUDE_FROM_ALL
 )
 
-FetchContent_Declare(
-    fetch_cli
-    URL https://github.com/CLIUtils/CLI11/archive/refs/tags/v2.7.2.tar.gz
-    EXCLUDE_FROM_ALL
-)
-
 set(fetch_deps_list
-	fetch_rang
-	fetch_sigc
-	fetch_physfs
 	fetch_zlib
 	fetch_sdl
 	fetch_sdl_image
@@ -99,7 +94,9 @@ set(fetch_deps_list
 	fetch_sdl_mixer
 	fetch_sdl_net
 	fetch_robin_map
-	fetch_cli
+	fetch_physfs
+	fetch_rang
+	fetch_sigc
 )
 
 if(SUNSHINE_SHADERS)
@@ -110,7 +107,6 @@ if(SUNSHINE_SHADERS)
 			external/SPIRV-Cross
 			external/SPIRV-Headers
 			external/SPIRV-Tools
-			external/DirectXShaderCompiler
     	GIT_SUBMODULES_RECURSE TRUE
     	GIT_SHALLOW TRUE
     	GIT_TAG main
@@ -235,6 +231,7 @@ set(SDLMIXER_VOC OFF)
 set(SDLMIXER_AU OFF)
 set(SDLMIXER_MP3 OFF)
 set(SDLMIXER_FLAC ON)
+set(SDLMIXER_FLAC_DRFLAC OFF)
 set(SDLMIXER_MOD OFF)
 set(SDLMIXER_MIDI OFF)
 set(SDLMIXER_OPUS OFF)
@@ -248,6 +245,7 @@ set(ZLIB_BUILD_SHARED OFF)
 set(ZLIB_BUILD_STATIC ON)
 set(ZLIB_INSTALL OFF)
 set(ZLIB_USE_STATIC_LIBS ON)
+set(PHYSFS_PLATFORM_SDL3 OFF)
 set(PHYSFS_ARCHIVE_ZIP ON)
 set(PHYSFS_ARCHIVE_7Z OFF)
 set(PHYSFS_ARCHIVE_GRP OFF)
@@ -280,8 +278,6 @@ set(CLI11_INSTALL OFF)
 set(SDLTTF_INSTALL OFF)
 set(SDLTTF_SAMPLES OFF)
 set(SDLTTF_BUILD_SHARED_LIBS OFF)
-set(SDLTTF_HARFBUZZ ON)
-set(SDLTTF_PLUTOSVG ON)
 set(SDLTTF_VENDORED ON)
 set(SDLTTF_SAMPLES_INSTALL OFF)
 set(SDLTTF_STRICT ON)
@@ -343,10 +339,9 @@ set(SDLSHADERCROSS_TESTS OFF)
 set(SDLSHADERCROSS_TESTS_TRACKMEM OFF)
 set(SDLTTF_FREETYPE ON)
 set(SDLTTF_PLUTOSVG OFF)
-set(SDLTTF_HARFBUZZ ON)
-if(DOS)
-	set(SDLTTF_HARFBUZZ OFF)
-endif()
+set(SDLTTF_HARFBUZZ OFF)
+set(VIDEO_VITA_PIB OFF)
+set(VIDEO_VITA_PVR OFF)
 if(CMAKE_SYSTEM_NAME STREQUAL "GNU")
 	set(SDL_DUMMYAUDIO ON)
 endif()

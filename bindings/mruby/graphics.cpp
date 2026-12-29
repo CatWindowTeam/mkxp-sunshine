@@ -28,16 +28,24 @@
 #include "bitmap.h"
 #include "signals/rubydispatcher.h"
 #include <mruby.h>
+#include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_platform_defines.h>
-
 
 static mrb_value graphicsUpdate(mrb_state *mrb, mrb_value self){
 	shState->graphics().update();
+	#ifdef SDL_PLATFORM_DOS
+		//https://wiki.libsdl.org/SDL3/README-dos
+		SDL_Delay(0);
+	#endif
 	return mrb_nil_value();
 }
 
 static mrb_value graphicsDeltaTime(mrb_state *mrb, mrb_value self){
-	return mrb_float_value(mrb, (mrb_float)shState->graphics().deltaTime());
+	return mrb_float_value(mrb, shState->graphics().deltaTime());
+}
+
+static mrb_value graphicsDeltaScaled(mrb_state *mrb, mrb_value self){
+	return mrb_float_value(mrb, shState->graphics().deltaTime() * 60.0);
 }
 
 static mrb_value graphicsFreeze(mrb_state *mrb, mrb_value self){
@@ -50,7 +58,7 @@ static mrb_value graphicsTransition(mrb_state *mrb, mrb_value self){
 	const char *filename = "";
 	mrb_int vague = 40;
 	mrb_get_args(mrb, "|izi", &duration, &filename, &vague);
-	shState->graphics().transition(duration, filename, vague);
+	MRUBY_EXCEPTION_HANDLE( shState->graphics().transition(duration, filename, vague); );
 	return mrb_nil_value();
 }
 
@@ -129,7 +137,7 @@ void bitmapInitProps(mrb_state *mrb, Bitmap *b, mrb_value self);
 
 static mrb_value graphicsSnapToBitmap(mrb_state *mrb, mrb_value self){
 	Bitmap *result = nullptr;
-	result = shState->graphics().snapToBitmap();
+	MRUBY_EXCEPTION_HANDLE( result = shState->graphics().snapToBitmap(); );
 	mrb_value obj = wrapObject(mrb, result, BitmapType);
 	bitmapInitProps(mrb, result, obj);
 	return obj;
@@ -243,6 +251,7 @@ void graphicsBindingInit(mrb_state *mrb){
 	mrb_define_module_function(mrb, module, "move_screen", graphicsMoveScreen, MRB_ARGS_REQ(2));
 	mrb_define_module_function(mrb, module, "update", graphicsUpdate, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "delta_time", graphicsDeltaTime, MRB_ARGS_NONE());
+	mrb_define_module_function(mrb, module, "scaled_delta", graphicsDeltaScaled, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "freeze", graphicsFreeze, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "transition", graphicsTransition, MRB_ARGS_OPT(3));
 	mrb_define_module_function(mrb, module, "frame_reset", graphicsFrameReset, MRB_ARGS_NONE());
@@ -260,3 +269,4 @@ void graphicsBindingInit(mrb_state *mrb){
 	INIT_GRA_PROP_BIND( Smooth,     "smooth"      );
 	mrb_define_const(mrb, module, "RESOLUTION_OVERRIDDEN", conf.resolutionOverridden ? mrb_true_value() : mrb_false_value());
 }
+ 

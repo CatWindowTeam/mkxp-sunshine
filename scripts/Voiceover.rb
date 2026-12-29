@@ -48,7 +48,7 @@ class Voiceover
     # Translate some text
     def get_file(string)
       return nil unless @data
-      rv = @data[Oneshot::crc32(string.to_s.encode("UTF-8"))] || nil
+      rv = @data[Oneshot::crc32(string.to_s)] || nil
 
       return rv.nil? ? nil : String.new(rv)
   	end

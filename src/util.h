@@ -20,6 +20,9 @@
 */
 
 #pragma once
+#include <SDL3/SDL_atomic.h>
+#include <SDL3/SDL_thread.h>
+#include <SDL3/SDL_iostream.h>
 #include <string>
 #include <algorithm>
 #include <utility>
@@ -34,6 +37,16 @@ namespace Utils{
 			const std::size_t h2 = std::hash<T2>{}(value.second);
 			return h1 ^ (h2 + static_cast<std::size_t>(0x9e3779b9) + (h1 << 6) + (h1 >> 2));
 		}
+	};
+
+	struct AtomicFlag{
+			AtomicFlag(){ clear(); }
+			AtomicFlag(bool value){ SDL_SetAtomicInt(&atom, value ? 1 : 0); }
+			void set(){ SDL_SetAtomicInt(&atom, 1); }
+			void clear(){ SDL_SetAtomicInt(&atom, 0); }
+			operator bool() const { return SDL_GetAtomicInt(&atom); }
+		private:
+			mutable SDL_AtomicInt atom;
 	};
 
 	static inline int wrapRange(int value, int min, int max){

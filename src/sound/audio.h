@@ -43,9 +43,9 @@ public:
 	float getGroupVolume(int group) const;
 	void setGroupVolume(int group, float volume);
 	void stopSoundsInGroup(int group, float fadeoutTime = 0.0f);
-	void setTagVolume(const std::string& tag, float volume);
-	void playSoundsInTag(const std::string& tag);
-	void stopSoundsInTag(const std::string& tag, float fadeoutTime = 0.0f);
+	void setTagVolume(const char* tag, float volume);
+	void playSoundsInTag(const char* tag);
+	void stopSoundsInTag(const char* tag, float fadeoutTime = 0.0f);
 	void load(const std::string& path, AudioSource* audio);
 	void unload(const std::string& path);
 	void clearCache();

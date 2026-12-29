@@ -35,36 +35,6 @@ void trim_crlf_inplace(char* s) {
     }
 }
 
-void load_game_directory(char *gamedir_path, size_t gamedir_path_size){
-    const char *base_path = SDL_GetUserFolder(SDL_FOLDER_HOME);
-    if(base_path == NULL){
-        SDL_Log("Unable to get application base path: %s", SDL_GetError());
-        return;
-    }
-    size_t path_length = SDL_strlen(base_path) + SDL_strlen("sunshine") + 1;
-    char *file_path = SDL_malloc(path_length);
-    if(file_path == NULL){
-        SDL_Log("Unable to allocate memory for file path");
-        SDL_free((void *)base_path);
-        return;
-    }
-
-    SDL_snprintf(file_path, path_length, "%ssunshine", base_path);
-    FILE *file = fopen(file_path, "r");
-    if(file != NULL){
-        char buffer[1024];
-        if(fgets(buffer, sizeof(buffer), file) != NULL){
-            buffer[strcspn(buffer, "\r\n")] = '\0';
-            SDL_strlcpy(gamedir_path, buffer, gamedir_path_size);
-        }else{
-            SDL_Log("Unable to read file: %s", file_path);
-        }
-        fclose(file);
-    }else{
-        SDL_Log("Unable to open file: %s", file_path);
-    }
-    SDL_free(file_path);
-}
 
 static int network_thread(void*){
     NET_Address* server_addr = NET_ResolveHostname("127.0.0.1");
@@ -78,6 +48,7 @@ static int network_thread(void*){
         SDL_Log("Failed to create server: %s", SDL_GetError());
         return 1;
     }
+    
     int num_vsockets = 1;
     void* vsockets[128];
     SDL_zeroa(vsockets);
@@ -152,45 +123,67 @@ static int network_thread(void*){
 }
 
 int main(int argc, char* argv[]) {
-    // Configure SDL
     SDL_SetHint(SDL_HINT_INVALID_PARAM_CHECKS, "1");
-    SDL_SetHint(SDL_HINT_RENDER_VSYNC, "1");
-
-    // get game dir path
-    #ifndef SDL_PLATFORM_VITA
-    	load_game_directory(gamedir_path, sizeof(gamedir_path));
-	    for(int i = 1; i < argc; i++){
-		const char* arg = argv[i];
-		if((SDL_strcmp(arg, "--port") == 0) && (i < (argc - 1))) {
+	for(int i = 1; i < argc; i++){
+		if((SDL_strcmp(argv[i], "--port") == 0) && (i < (argc - 1))) {
 			server_port = (Uint16)SDL_atoi(argv[++i]);
 		}
-		if((SDL_strcmp(arg, "--addr") == 0) && (i < (argc - 1))) {
-	        	SDL_strlcpy(address, argv[++i], sizeof(address) - 1);
-	        	address[sizeof(address) - 1] = '\0';
+		if((SDL_strcmp(argv[i], "--addr") == 0) && (i < (argc - 1))) {
+			SDL_strlcpy(address, argv[++i], sizeof(address) - 1);
+			address[sizeof(address) - 1] = '\0';
 		}
-		if((SDL_strcmp(arg, "--game-path") == 0) && (i < (argc - 1))) {
-	        	SDL_strlcpy(gamedir_path, argv[++i], sizeof(gamedir_path) - 1);
-	        	gamedir_path[sizeof(gamedir_path) - 1] = '\0';
+		if((SDL_strcmp(argv[i], "--game-path") == 0) && (i < (argc - 1))) {
+			SDL_strlcpy(gamedir_path, argv[++i], sizeof(gamedir_path) - 1);
+			gamedir_path[sizeof(gamedir_path) - 1] = '\0';
 		}
-    	}
-    #endif
+    }
 
-    // initialization
-    if (SDL_Init(SDL_INIT_VIDEO) < 0) {
-        SDL_Log("SDL_Init failed: %s", SDL_GetError());
+    if(SDL_strcmp(gamedir_path, "") == 0){
+    	char* PrefPath = SDL_GetPrefPath("CatWindowTeam", "Sunshine");
+    	unsigned int path_len = SDL_strlen(PrefPath) + 10;
+    	char* path = SDL_malloc(path_len);
+
+    	#ifdef SDL_PLATFORM_WINDOWS
+			SDL_snprintf(path, path_len, "%s\\journal", PrefPath);
+    	#else
+			SDL_snprintf(path, path_len, "%s/journal", PrefPath);
+    	#endif
+
+    	FILE *file = fopen(path, "r");
+    	if(file != NULL){
+    	    char buffer[1024];
+    	    if(fgets(buffer, sizeof(buffer), file) != NULL){
+    	        buffer[strcspn(buffer, "\r\n")] = '\0';
+    	        SDL_strlcpy(gamedir_path, buffer, path_len);
+    	    }else{
+    	        SDL_Log("Unable to read file: %s", path);
+    	    }
+    	    fclose(file);
+    	}else{
+    	    SDL_Log("Unable to open file: %s", path);
+    	}
+
+    	SDL_free(path);
+    	SDL_free(PrefPath);
+    }
+
+	SDL_Log(gamedir_path);
+
+    if(!SDL_Init(SDL_INIT_VIDEO)) {
+        SDL_Log("%s", SDL_GetError());
         return 1;
     }
 
     if (!NET_Init()) {
-        SDL_Log("NET_Init failed: %s", SDL_GetError());
-    }else{
-    	network_started = true;
+        SDL_Log("%s", SDL_GetError());
+        SDL_Quit();
+		return 1;
     }
 
     // window / renderer
     SDL_Window* win = SDL_CreateWindow("_______", 800, 600, SDL_WINDOW_TRANSPARENT | SDL_WINDOW_HIGH_PIXEL_DENSITY);
     if(win == NULL){
-        SDL_Log("SDL_CreateWindow Error: %s", SDL_GetError());
+        SDL_Log("%s", SDL_GetError());
         NET_Quit();
         SDL_Quit();
         return 1;
@@ -198,7 +191,7 @@ int main(int argc, char* argv[]) {
 
     SDL_Renderer* ren = SDL_CreateRenderer(win, NULL);
     if (ren == NULL) {
-        SDL_Log("SDL_CreateRenderer Error: %s", SDL_GetError());
+        SDL_Log("%s", SDL_GetError());
         SDL_DestroyWindow(win);
         NET_Quit();
         SDL_Quit();
@@ -209,7 +202,7 @@ int main(int argc, char* argv[]) {
     // default image texture
     SDL_Surface* img0 = IMG_Load_IO(SDL_IOFromConstMem(assets_default_png, assets_default_png_len), true);
     if (!img0) {
-        SDL_Log("IMG_Load_IO default failed: %s", SDL_GetError());
+        SDL_Log("%s", SDL_GetError());
         SDL_DestroyRenderer(ren);
         SDL_DestroyWindow(win);
         NET_Quit();
@@ -221,7 +214,7 @@ int main(int argc, char* argv[]) {
     SDL_DestroySurface(img0);
 
     if (tex == NULL) {
-        SDL_Log("SDL_CreateTextureFromSurface Error: %s", SDL_GetError());
+        SDL_Log("%s", SDL_GetError());
         SDL_DestroyRenderer(ren);
         SDL_DestroyWindow(win);
         NET_Quit();

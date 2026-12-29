@@ -18,12 +18,14 @@ static mrb_value hooks(mrb_state *mrb, mrb_value self){
 		SDL_snprintf(file_path, buffer_size, "%s/%s", path, *i);
 	    PHYSFS_File *file = PHYSFS_openRead(file_path);
 	    if(!file){
+	    	PHYSFS_freeList(rc);
 	    	throw Exception("Unable to open ", file_path);
 	    }
 	    std::vector<char> data(PHYSFS_fileLength(file));
 	    PHYSFS_sint64 readSize = PHYSFS_readBytes(file, data.data(), data.size());
 	    PHYSFS_close(file);
 		if(readSize != static_cast<PHYSFS_sint64>(data.size())){
+			PHYSFS_freeList(rc);
 			throw Exception("Failed to read ", path);
 		}
 

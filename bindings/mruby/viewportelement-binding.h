@@ -1,6 +1,7 @@
 #pragma once
 #include "viewport.h"
 #include "sharedstate.h"
+#include "binding-utils.h"
 #include "binding-types.h"
 #include "sceneelement-binding.h"
 #include "disposable-binding.h"
@@ -20,7 +21,7 @@ static mrb_value viewportElementSetViewport(mrb_state *mrb, mrb_value self){
 	if (!mrb_nil_p(viewportObj))
 		viewport = getPrivateData<Viewport>(mrb, viewportObj, ViewportType);
 
-	ve->setViewport(viewport);
+	MRUBY_EXCEPTION_HANDLE( ve->setViewport(viewport); );
 	mrb_iv_set(mrb, self, mrb_intern_lit(mrb, "viewport"), viewportObj);
 	return viewportObj;
 }

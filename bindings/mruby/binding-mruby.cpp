@@ -236,8 +236,8 @@ static void runScriptPack(mrb_state *mrb, const std::vector<ScriptEntry> &script
 }
 
 static void runScripts(mrb_state *mrb, mrb_ccontext *cxt){
-	const std::string &path = conf.game.scripts;
-	if(!shState->fileSystem().exists(path.c_str()))
+	const std::string path = conf.scripts;
+	if(!shState->fileSystem().exists(conf.scripts))
 		throw Exception("Unable to open ", path);
 
 	std::vector<char> data = readGameFile(path);
@@ -256,6 +256,13 @@ static void mrbBindingExecute(){
 	mrb_state *mrb = mrb_open();
 	shState->setBindingData(mrb);
 	mrb_ccontext *cxt = mrb_ccontext_new(mrb);
+
+	#ifndef NDEBUG
+		for (char **i = PHYSFS_getSearchPath(); *i != NULL; i++) {
+		    Debug_Log("[", *i, "] is in the PhysFS search path");
+		}
+	#endif
+	
 	try{
 		mrb->ud = SDL_calloc(1, sizeof(MRBBindingData));
 		if(!mrb->ud)
@@ -263,23 +270,15 @@ static void mrbBindingExecute(){
 
 		// Modloader!
 		#ifdef SUNSHINE_MODLOADER
-			if(!std::filesystem::exists(conf.Modloader.ModsDirPath) || !std::filesystem::is_directory(conf.Modloader.ModsDirPath) || std::filesystem::is_empty(conf.Modloader.ModsDirPath)) {
-			    Warn_Log("Mod dir not found, skip modloading");
-			}else{
-				for(const auto &entry : std::filesystem::directory_iterator(conf.Modloader.ModsDirPath, std::filesystem::directory_options::skip_permission_denied)) {
+			if(std::filesystem::exists(conf.ModsDirPath) && std::filesystem::is_directory(conf.ModsDirPath)){
+				for(const auto &entry : std::filesystem::directory_iterator(conf.ModsDirPath, std::filesystem::directory_options::skip_permission_denied)) {
 					auto &p = entry.path();
 					if(!std::filesystem::is_regular_file(p)) continue;
 
 					auto ext = p.extension().string();
 					std::string full = p.string();
 					
-					if(ext == ".zip"){
-						if(PHYSFS_mount(full.c_str(), "", 0)){
-							Error_Log("Failed to load ", full, ", error: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
-						}else{
-							Log("Loaded mod ", full);
-						}
-					}else if (ext == ".rb"){
+					if (ext == ".rb"){
 						std::vector<char> preload_script = readGameFile(full);
 
 						int arena = mrb_gc_arena_save(mrb);
@@ -289,7 +288,7 @@ static void mrbBindingExecute(){
 						preload_script.clear();
 						preload_script.shrink_to_fit();
 						Log("Added preload script ", full);
-					}else if (ext == ".rb"){
+					}else if (ext == ".mrb"){
 						std::vector<char> preload_script = readGameFile(full);
 					
 						int arena = mrb_gc_arena_save(mrb);
@@ -315,7 +314,7 @@ static void mrbBindingExecute(){
 		if(mrb->ud){
 			SDL_free(mrb->ud);
 			mrb->ud = nullptr;
-		}
+		}		
 	}catch(std::exception &e){
 		shState->rtData().rgssErrorMsg = e.what();
 	}

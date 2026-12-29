@@ -796,19 +796,6 @@ void Bitmap::drawText(int x, int y, int width, int height, const char *str, Uint
 	drawText(IntRect(x, y, width, height), str, align);
 }
 
-static std::string fixupString(const char *str){
-	std::string s(str);
-
-	/* RMXP actually draws LF as a "missing gylph" box,
-	 * but since we might have accidentally converted CRs
-	 * to LFs when editing scripts on a Unix OS, treat them
-	 * as white space too */
-	for (size_t i = 0; i < s.size(); ++i)
-		if (s[i] == '\r' || s[i] == '\n')
-			s[i] = ' ';
-
-	return s;
-}
 
 static void applyShadow(SDL_Surface *&in, const SDL_PixelFormatDetails* fm, const SDL_Color &c){
 	SDL_Surface *out = SDL_CreateSurface(in->w+1, in->h+1, SDL_GetPixelFormatForMasks(fm->bits_per_pixel, fm->Rmask, fm->Gmask, fm->Bmask, fm->Amask));
@@ -894,12 +881,20 @@ void Bitmap::drawText(const IntRect &rect, const char *str, Uint8 align){
 	guardDisposed();
 	GUARD_MEGA;
 
-	std::string fixed = fixupString(str);
-	str = fixed.c_str();
-	if (*str == '\0')
+	size_t str_len = SDL_strlen(str);
+	char *str_tmp = SDL_strdup(str);
+	/* RMXP actually draws LF as a "missing gylph" box,
+	 * but since we might have accidentally converted CRs
+	 * to LFs when editing scripts on a Unix OS, treat them
+	 * as white space too */
+	for(size_t i = 0; i < str_len; ++i)
+		if (str_tmp[i] == '\r' || str_tmp[i] == '\n')
+			str_tmp[i] = ' ';
+
+	if (*str_tmp == '\0')
 		return;
 
-	if (str[0] == ' ' && str[1] == '\0')
+	if (str_tmp[0] == ' ' && str_tmp[1] == '\0')
 		return;
 
 	TTF_Font *font = p->font->getSdlFont();
@@ -911,7 +906,7 @@ void Bitmap::drawText(const IntRect &rect, const char *str, Uint8 align){
 	float txtAlpha = fontColor.norm.w;
 
 	SDL_Surface *txtSurf;
-	txtSurf = TTF_RenderText_Blended(font, str, SDL_strlen(str), c);
+	txtSurf = TTF_RenderText_Blended(font, str_tmp, str_len, c);
 
 	p->ensureFormat(txtSurf, SDL_PIXELFORMAT_ABGR8888);
 
@@ -927,7 +922,7 @@ void Bitmap::drawText(const IntRect &rect, const char *str, Uint8 align){
 		SDL_Surface *outline;
 		/* set the next font render to render the outline */
 		TTF_SetFontOutline(font, OUTLINE_SIZE);
-		outline = TTF_RenderText_Blended(font, str, SDL_strlen(str), co);
+		outline = TTF_RenderText_Blended(font, str_tmp, str_len, co);
 
 		p->ensureFormat(outline, SDL_PIXELFORMAT_ABGR8888);
 		SDL_Rect outRect = {OUTLINE_SIZE, OUTLINE_SIZE, txtSurf->w, txtSurf->h};
@@ -1095,15 +1090,23 @@ IntRect Bitmap::textSize(const char *str){
 	GUARD_MEGA;
 	int w = 0;
 	int h = 0;
+	char *str_tmp = SDL_strdup(str);
+	size_t str_len = SDL_strlen(str);
 	TTF_Font *font = p->font->getSdlFont();
-	std::string fixed = fixupString(str);
-	str = fixed.c_str();
 
-	TTF_GetStringSize(font, str, SDL_strlen(str), &w, &h);
+	/* RMXP actually draws LF as a "missing gylph" box,
+	 * but since we might have accidentally converted CRs
+	 * to LFs when editing scripts on a Unix OS, treat them
+	 * as white space too */
+	for(size_t i = 0; i < str_len; ++i)
+		if (str_tmp[i] == '\r' || str_tmp[i] == '\n')
+			str_tmp[i] = ' ';
+
+	TTF_GetStringSize(font, str_tmp, str_len, &w, &h);
 
 	/* If str is one character long, *endPtr == 0 */
 	const char *endPtr;
-	Uint16 ucs2 = utf8_to_ucs2(str, &endPtr);
+	Uint16 ucs2 = utf8_to_ucs2(str_tmp, &endPtr);
 
 	/* For cursive characters, returning the advance
 	 * as width yields better results */

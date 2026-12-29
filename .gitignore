@@ -44,3 +44,4 @@ build/
 sunshine.zip
 journal/external/*
 journal/build
+.cache/

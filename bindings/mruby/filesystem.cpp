@@ -341,7 +341,7 @@ static mrb_value dirPwd(mrb_state *mrb, mrb_value self){
 	SDL_free(current);
 	if (path.size() > 1 && (path.back() == '/' || path.back() == '\\'))
 		path.pop_back();
-	return mrb_str_new_static(mrb, path.data(), path.size());
+	return mrb_str_new(mrb, path.data(), path.size());
 }
 
 void FileSystemBindingInit(mrb_state *mrb){
@@ -359,7 +359,6 @@ void FileSystemBindingInit(mrb_state *mrb){
 	mrb_define_method(mrb, file, "closed?", fileClosed, MRB_ARGS_NONE());
 	mrb_define_method(mrb, file, "mtime", fileMtime, MRB_ARGS_NONE());
 	mrb_define_class_method(mrb, file, "mtime", fileClassMtime, MRB_ARGS_REQ(1));
-
 	mrb_define_class_method(mrb, file, "read", fileClassRead, MRB_ARGS_REQ(1));
 	mrb_define_class_method(mrb, file, "write", fileClassWrite, MRB_ARGS_REQ(2));
 	mrb_define_class_method(mrb, file, "exist?", fileExist, MRB_ARGS_REQ(1));
@@ -370,7 +369,6 @@ void FileSystemBindingInit(mrb_state *mrb){
 	mrb_define_class_method(mrb, file, "rename", fileRename, MRB_ARGS_REQ(2));
 	mrb_define_class_method(mrb, file, "chmod", fileChmod, MRB_ARGS_REQ(2));
 	mrb_define_class_method(mrb, file, "symlink", fileSymlink, MRB_ARGS_REQ(2));
-
 	mrb_define_module_function(mrb, dir, "entries", dirEntries, MRB_ARGS_REQ(1));
 	mrb_define_module_function(mrb, dir, "mkdir", dirMkdir, MRB_ARGS_REQ(1));
 	mrb_define_module_function(mrb, dir, "rmdir", dirRmdir, MRB_ARGS_REQ(1));

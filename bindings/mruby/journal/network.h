@@ -11,7 +11,7 @@ void JournalInit(){
 	if(!NET_Init()) {
 		Log("NET_Init() failed: ", SDL_GetError());
 	}else{
-		addr = NET_ResolveHostname(conf.journal_address.c_str());
+		addr = NET_ResolveHostname(conf.journal_address);
 		NET_WaitUntilResolved(addr, 1000);
 	}
 }

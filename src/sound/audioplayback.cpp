@@ -149,6 +149,7 @@ void AudioPlayback::clearTags() {
         if (std::strcmp(tags[i], p_group->tag().c_str()) != 0)
             MIX_UntagTrack(p_track, tags[i]);
     }
+    SDL_free(tags);
 }
 
 void AudioPlayback::setGroup(int group) {
@@ -295,4 +296,4 @@ void AudioPlayback::update() {
             MIX_SetTrackFrequencyRatio(p_track, p_pitch);
         }
     }
-}
+} 

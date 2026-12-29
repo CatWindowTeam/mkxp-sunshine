@@ -54,18 +54,6 @@ struct SharedFontStatePrivate{
 
 SharedFontState::SharedFontState(){
 	p = new SharedFontStatePrivate;
-
-	/* Parse font substitutions */
-	for (size_t i = 0; i < conf.fontSubs.size(); ++i){
-		const std::string &raw = conf.fontSubs[i];
-		size_t sepPos = raw.find_first_of('>');
-		if (sepPos == std::string::npos)
-			continue;
-
-		std::string from = raw.substr(0, sepPos);
-		std::string to   = raw.substr(sepPos+1);
-		p->subs.emplace(from, to);
-	}
 }
 
 SharedFontState::~SharedFontState(){
@@ -126,8 +114,9 @@ TTF_Font *SharedFontState::getFont(std::string family, unsigned int size){
 	}else{
 		/* Use 'other' path as alternative in case
 		 * we have no 'regular' styled font asset */
-		const char *path = !req.regular.empty() ? req.regular.c_str() : req.other.c_str();
-		shState->fileSystem().openReadRaw(ops, path);
+		shState->fileSystem().openReadRaw(ops,
+			!req.regular.empty() ? req.regular.c_str() : req.other.c_str()
+		);
 	}
 
 	font = TTF_OpenFontIO(ops, 1, size);

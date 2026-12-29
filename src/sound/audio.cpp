@@ -152,14 +152,16 @@ void Audio::stopSoundsInGroup(int group, float fadeoutTime) {
 		MIX_StopTag(mixer, a_group->tag().c_str(), fadeoutTime * 1000.0f);
 }
 
-void Audio::setTagVolume(const std::string& tag, float volume) {
-	MIX_SetTagGain(mixer, tag.c_str(), volume);
+void Audio::setTagVolume(const char* tag, float volume) {
+	MIX_SetTagGain(mixer, tag, volume);
 }
-void Audio::playSoundsInTag(const std::string& tag) {
-	MIX_PlayTag(mixer, tag.c_str(), 0);
+
+void Audio::playSoundsInTag(const char* tag) {
+	MIX_PlayTag(mixer, tag, 0);
 }
-void Audio::stopSoundsInTag(const std::string& tag, float fadeoutTime) {
-	MIX_StopTag(mixer, tag.c_str(), fadeoutTime * 1000.0);
+
+void Audio::stopSoundsInTag(const char* tag, float fadeoutTime) {
+	MIX_StopTag(mixer, tag, fadeoutTime * 1000.0);
 }
 
 void Audio::load(const std::string& path, AudioSource* audio) {
