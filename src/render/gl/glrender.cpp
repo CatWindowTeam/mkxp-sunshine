@@ -16,7 +16,6 @@
 #ifndef NDEBUG
 	#include "gl-debug.h"
 #endif
-#include "quad.h"
 #include "logger.h"
 #include "shader.h"
 

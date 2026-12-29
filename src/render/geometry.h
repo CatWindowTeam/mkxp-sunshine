@@ -12,6 +12,12 @@ namespace Render{
     class Geometry
     {
     public:
+        enum Usage : Uint8{
+            Static,
+            Dynamic,
+            Stream
+        };
+
         struct Vertex{
             Vec3 position;
             Vec2 uv;
@@ -23,26 +29,52 @@ namespace Render{
         };
 
         struct Triangle{
-            Uint8 v1, v2, v3;
+            Uint32 v1, v2, v3;
 
-            Triangle(Uint8 v1, Uint8 v2, Uint8 v3) : v1(v1), v2(v2), v3(v3) {}
+            Triangle(Uint32 v1, Uint32 v2, Uint32 v3) : v1(v1), v2(v2), v3(v3) {}
+         };
+
+        Uint32 addVertex(Vertex& vertex);
+        void addVertices(Vertex* vertices, size_t count);
+        //void setVertex(Uint32 vertexId, Vertex& vertex);
+        //void removeVertex(Uint32 vertexId);
+        Uint32 addTriangle(Triangle& triangle);
+        void addTriangles(Triangle* triangle, size_t count);
+        //void setTriangle(Uint32 triangleId, Triangle& triangle);
+        //void removeTriangle(Uint32 triangleId);
+        void clear();
+    protected:
+        virtual ~Geometry() = 0;
+
+        struct DirtyRegion{
+            size_t from, to;
+            DirtyRegion(size_t from, size_t to) : from(from), to(to){}
+
+            DirtyRegion operator+(const DirtyRegion& other) const{
+                return DirtyRegion(SDL_min(this->from, other.from), SDL_max(this->to, other.to));
+            }
         };
 
-        Uint32 addVertex(Vertex vertex);
-        void addVertices(Vertex* vertices, size_t count);
-        void removeVertex(Uint32 vertexId);
-        Uint32 addTriangle(Triangle triangle);
-        void removeTriangle(Uint32 triangleId);
-        virtual void upload() = 0;
-    protected:    
-        virtual ~Geometry() = 0;
+        void init(std::unordered_map<const char*, VariantType>& attributes);
+        void prepareToDraw();
+
+        virtual size_t align(size_t size, bool attributeAligment) = 0;
+        virtual void uploadAll() = 0;
+        virtual void uploadSubRegion(DirtyRegion& region) = 0;
 
         std::unordered_map<const char*, VariantType> attributeDescriptions;
         std::unordered_map<const char*, size_t> attributeOffsets;
         size_t vertexSize; // vertex size in bytes with attributes
 
-        std::vector<Uint8> vertices;
-        std::vector<Uint32> indices;
+        std::vector<Uint8, NoInitAllocator<Uint8>> vertices;
+        std::vector<DirtyRegion> vertexDirtyRegions;
+        std::vector<Uint32, NoInitAllocator<Uint32>> indices;
+        std::vector<DirtyRegion> indexDirtyRegions;
+
+        Usage usage;
+
+        bool uploaded;
+        bool dirty;
 
         friend class IRender;
     };

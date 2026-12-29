@@ -6,6 +6,7 @@
 #include "ishader.h"
 #include "logger.h"
 #include "exception.h"
+#include "variant.h"
 
 namespace Render{
     struct MaterialPrivate{

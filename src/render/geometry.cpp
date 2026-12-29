@@ -3,7 +3,7 @@
 
 namespace Render
 {
-    Uint32 Geometry::addVertex(Vertex vertex){
+    Uint32 Geometry::addVertex(Vertex& vertex){
         // verifing attribures
         if (vertex.attributes.size() != attributeDescriptions.size())
             throw Exception("Unable to add vertex into geometry: vertex attributes count(", vertex.attributes.size(), ") doesn't match with geometry attributes count(", attributeDescriptions.size(), ")");
@@ -12,6 +12,226 @@ namespace Render
                 throw Exception("Unable to add vertex into geometry: vertex attributes doesn't match with geometry attributes");
         }
 
+        size_t currentSize = vertices.size();
+        size_t currentVertexCount = currentSize / vertexSize;
+        size_t resultSize = (currentVertexCount + 1) * vertexSize;
+        vertices.resize(resultSize);
+        
+        size_t offset = currentSize;
 
+        SDL_memcpy(vertices.data() + offset, &vertex.position, sizeof(Vec3));
+        offset += sizeof(Vec3);
+        offset = align(offset, true);
+        SDL_memcpy(vertices.data() + offset, &vertex.uv, sizeof(Vec2));
+        offset += sizeof(Vec2);
+        offset = align(offset, true);
+
+        #define WRITE(type) \
+            SDL_memcpy(vertices.data() + offset, &std::get<type>(attributeValue), sizeof(type)); \
+            offset += sizeof(type); \
+            offset = align(offset, true); \
+
+        for(auto [attributeName, attributeType] : attributeDescriptions){
+            VariantValue attributeValue = vertex.attributes[attributeName];
+            switch (attributeType){
+                case VariantType::Bool:
+                    WRITE(bool);
+                    break;
+                case VariantType::Int:
+                    WRITE(int);
+                    break;
+                case VariantType::Float:
+                    WRITE(float);
+                    break;
+                case VariantType::Vec2:
+                    WRITE(Vec2);
+                    break;
+                case VariantType::Vec2i:
+                    WRITE(Vec2i);
+                    break;
+                case VariantType::Vec3:
+                    WRITE(Vec3);
+                    break;
+                case VariantType::Vec3i:
+                    WRITE(Vec3i);
+                    break;
+                case VariantType::Vec4:
+                    WRITE(Vec4);
+                    break;
+                case VariantType::Vec4i:
+                    WRITE(Vec4i);
+                    break;
+
+                #ifndef NDEBUG
+                case VariantType::Texture2D:
+                    throw Exception("Unsupported vertex attribute type: Texture2D");
+                #endif
+
+                // we can write matrices directly since they are column-major
+                case VariantType::Matrix2x2:
+                    WRITE(Matrix2x2);
+                    break;
+                case VariantType::Matrix2x3:
+                    WRITE(Matrix2x3);
+                    break;
+                case VariantType::Matrix2x4:
+                    WRITE(Matrix2x4);
+                    break;
+                case VariantType::Matrix3x2:
+                    WRITE(Matrix3x2);
+                    break;
+                case VariantType::Matrix3x3:
+                    WRITE(Matrix3x3);
+                    break;
+                case VariantType::Matrix3x4:
+                    WRITE(Matrix3x4);
+                    break;
+                case VariantType::Matrix4x2:
+                    WRITE(Matrix4x2);
+                    break;
+                case VariantType::Matrix4x3:
+                    WRITE(Matrix4x3);
+                    break;
+                case VariantType::Matrix4x4:
+                    WRITE(Matrix4x4);
+                    break;
+            }
+            offset = align(offset, true);
+        }
+        
+        uploaded = false;
+        return currentVertexCount + 1;
+    }
+
+    void Geometry::addVertices(Vertex* verticesToAdd, size_t count){
+        size_t currentSize = vertices.size();
+        size_t currentVertexCount = currentSize / vertexSize;
+        size_t resultSize = (currentVertexCount + count) * vertexSize;
+        vertices.resize(resultSize);
+        
+        for(size_t i = 0; i < count; ++i)
+            addVertex(verticesToAdd[i]);
+    }
+
+    Uint32 Geometry::addTriangle(Triangle& triangle){
+        size_t vertexCount = vertices.size() / vertexSize;
+        if (triangle.v1 >= vertexCount || triangle.v2 >= vertexCount || triangle.v3 >= vertexCount
+         || triangle.v1 == triangle.v2 || triangle.v2 == triangle.v3 || triangle.v1 == triangle.v3)
+            throw Exception("Incorrect triangle indices (triangle ", triangle.v1, ", ", triangle.v2, ", ", triangle.v3, ", vertex count: ", vertexCount, ")");
+
+        size_t currentSize = indices.size();
+        size_t currentTriangleCount = currentSize / 3;
+        size_t resultSize = (currentTriangleCount + 1) * 3;
+        indices.resize(resultSize);
+        indices[resultSize - 3] = triangle.v1;
+        indices[resultSize - 2] = triangle.v2;
+        indices[resultSize - 1] = triangle.v3;
+
+        uploaded = false;
+        return currentTriangleCount + 1;
+    }
+
+    void Geometry::addTriangles(Triangle* triangles, size_t count){
+        size_t currentSize = indices.size();
+        size_t currentTriangleCount = currentSize / 3;
+        size_t resultSize = (currentTriangleCount + count) * 3;
+        indices.resize(resultSize);
+        
+        for(size_t i = 0; i < count; ++i)
+            addTriangle(triangles[i]);
+    }
+
+    void Geometry::clear(){
+        indices.clear();
+        vertices.clear();
+        uploaded = false;
+    }
+
+    void Geometry::init(std::unordered_map<const char*, VariantType>& attributes){
+        attributeDescriptions = attributes;
+
+        vertexSize = align(align(sizeof(Vec3), true) + sizeof(Vec2), true);
+
+        for(auto [_, attributeType] : attributes){
+            switch (attributeType){
+                case VariantType::Bool:
+                    vertexSize += sizeof(bool);
+                    break;
+                case VariantType::Int:
+                    vertexSize += sizeof(int);
+                    break;
+                case VariantType::Float:
+                    vertexSize += sizeof(float);
+                    break;
+                case VariantType::Vec2:
+                    vertexSize += sizeof(Vec2);
+                    break;
+                case VariantType::Vec2i:
+                    vertexSize += sizeof(Vec2i);
+                    break;
+                case VariantType::Vec3:
+                    vertexSize += sizeof(Vec3);
+                    break;
+                case VariantType::Vec3i:
+                    vertexSize += sizeof(Vec3i);
+                    break;
+                case VariantType::Vec4:
+                    vertexSize += sizeof(Vec4);
+                    break;
+                case VariantType::Vec4i:
+                    vertexSize += sizeof(Vec4i);
+                    break;
+
+                #ifndef NDEBUG
+                case VariantType::Texture2D:
+                    throw Exception("Unsupported vertex attribute type: Texture2D");
+                #endif
+
+                // we can write matrices directly since they are column-major
+                case VariantType::Matrix2x2:
+                    vertexSize += sizeof(Matrix2x2);
+                    break;
+                case VariantType::Matrix2x3:
+                    vertexSize += sizeof(Matrix2x3);
+                    break;
+                case VariantType::Matrix2x4:
+                    vertexSize += sizeof(Matrix2x4);
+                    break;
+                case VariantType::Matrix3x2:
+                    vertexSize += sizeof(Matrix3x2);
+                    break;
+                case VariantType::Matrix3x3:
+                    vertexSize += sizeof(Matrix3x3);
+                    break;
+                case VariantType::Matrix3x4:
+                    vertexSize += sizeof(Matrix3x4);
+                    break;
+                case VariantType::Matrix4x2:
+                    vertexSize += sizeof(Matrix4x2);
+                    break;
+                case VariantType::Matrix4x3:
+                    vertexSize += sizeof(Matrix4x3);
+                    break;
+                case VariantType::Matrix4x4:
+                    vertexSize += sizeof(Matrix4x4);
+                    break;
+            }
+            vertexSize = align(vertexSize, true);
+        }
+        vertexSize = align(vertexSize, false);
+    }
+
+    void Geometry::prepareToDraw(){
+        if(!uploaded
+         || (usage == Stream && dirty)
+         || (usage == Static && dirty)){
+            uploadAll();
+            vertexDirtyRegions.clear();
+            indexDirtyRegions.clear();
+            return;
+        }
+        
+        if(!dirty)
+            return;
     }
 }

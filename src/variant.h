@@ -7,6 +7,17 @@
 #include "render/renderhandles.h"
 #include "etc-internal.h"
 
+template <typename T>
+struct NoInitAllocator : std::allocator<T> {
+    template <typename U, typename... Args>
+    void construct(U* p, Args&&... args) {
+        if constexpr (sizeof...(Args) == 0 && std::is_trivially_default_constructible_v<U>)
+            ::new (static_cast<void*>(p)) U; 
+        else
+            std::allocator_traits<std::allocator<T>>::construct(*this, p, std::forward<Args>(args)...);
+    }
+};
+
 using VariantValue = std::variant<
     bool,
     int,

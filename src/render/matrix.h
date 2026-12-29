@@ -4,7 +4,7 @@
 #include <SDL3/SDL_stdinc.h>
 #include "exception.h"
 
-// matrices is column-major
+// matrices is column-major bcz of render
 #define MATRIX(xSize, ySize) \
 struct Matrix##xSize##x##ySize{ \
     static constexpr Uint8 size = xSize * ySize; \
