@@ -38,12 +38,11 @@ public:
 	};
 
 	//Accessors
-	const std::string &lang() const;
+	const char* &lang() const;
 	const std::string &userName() const;
-	const std::string &savePath() const;
-	const std::string &docsPath() const;
-	const std::string &gamePath() const;
-	const std::string &journal() const;
+	const char* &docsPath() const;
+	const char* &gamePath() const;
+	const char* &journal() const;
 	const std::vector<Uint8> &obscuredMap() const;
 	bool obscuredCleared() const;
 	bool allowExit() const;

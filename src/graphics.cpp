@@ -515,10 +515,6 @@ struct GraphicsPrivate{
 
 Graphics::Graphics(RGSSThreadData *data, IRender &render){
 	p = new GraphicsPrivate(data, render);
-	if(conf.syncToRefreshrate){
-		p->frameRate = data->refreshRate;
-		p->fpsLimiter.disabled = true;
-	}
 }
 
 Graphics::~Graphics(){
@@ -655,9 +651,6 @@ DEF_ATTR_SIMPLE(Graphics, FrameCount, int, p->frameCount)
 
 void Graphics::setFrameRate(int value){
 	p->frameRate = std::clamp(value, 5, 99999);
-	if (conf.syncToRefreshrate)
-		return;
-
 	p->fpsLimiter.setDesiredFPS(p->frameRate);
 }
 

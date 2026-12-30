@@ -150,17 +150,13 @@ struct Header{
 	Uint32 count;
 };
 
-static void buildPath(const std::string &dir, char *out, size_t outSize){
-	SDL_snprintf(out, outSize, "%skeybindings.dat", dir.c_str());
-}
-
-static bool writeBindings(const BDescVec &d, const std::string &dir){
-	if (dir.empty())
+static bool writeBindings(const BDescVec &d, const char* dir){
+	if(dir == nullptr)
 		return false;
 
 	char path[1024];
-	buildPath(dir, path, sizeof(path));
-
+	SDL_snprintf(path, sizeof(path), "%skeybindings.dat", dir);
+	
 	FILE *f = fopen(path, "wb");
 
 	if (!f)
@@ -185,10 +181,7 @@ static bool writeBindings(const BDescVec &d, const std::string &dir){
 }
 
 void storeBindings(const BDescVec &d){
-	if (writeBindings(d, conf.customDataPath))
-		return;
-
-	writeBindings(d, conf.commonDataPath);
+	writeBindings(d, conf.DataPath);
 }
 
 #define READ(ptr, size, n, f) if (fread(ptr, size, n, f) < n) return false
@@ -240,15 +233,14 @@ static bool verifyDesc(const BindingDesc &desc){
 	}
 }
 
-static bool readBindings(BDescVec &out, const std::string &dir){
-	if (dir.empty())
+static bool readBindings(BDescVec &out, const char* dir){
+	if(dir == nullptr)
 		return false;
 
 	char path[1024];
-	buildPath(dir, path, sizeof(path));
+	SDL_snprintf(path, sizeof(path), "%skeybindings.dat", dir);
 
 	FILE *f = fopen(path, "rb");
-
 	if (!f)
 		return false;
 
@@ -279,9 +271,7 @@ static bool readBindings(BDescVec &out, const std::string &dir){
 
 BDescVec loadBindings(){
 	BDescVec d;	
-	if (readBindings(d, conf.customDataPath))
-		return d;
-	if (readBindings(d, conf.commonDataPath))
+	if (readBindings(d, conf.DataPath))
 		return d;
 
 	return genDefaultBindings();

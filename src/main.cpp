@@ -179,6 +179,11 @@ int main(int argc, char *argv[]){
     		if(chdir(conf.gameFolder) != 0)[[unlikely]]{
       			throw Exception("Unable to switch into game folder ", conf.gameFolder);
     		}
+		}else{
+			char *gameRoot = SDL_GetCurrentDirectory();
+			if(!gameRoot) throw Exception(SDL_GetError());
+			conf.gameFolder = gameRoot;
+			SDL_free(gameRoot);
 		}
 
 		/* Initialize physfs here so that config can call PHYSFS_getPrefDir */
@@ -238,13 +243,13 @@ int main(int argc, char *argv[]){
 		// TODO: rewrite this shit
 		#ifndef SUNSHINE_JOURNAL_DISABLE
 			char *current_directory = SDL_GetCurrentDirectory();
-			unsigned int path_len = conf.commonDataPath.size() + 10;
+			unsigned int path_len = SDL_strlen(conf.DataPath) + 10;
 			char* path = (char*)SDL_malloc(path_len);
 			
 			#ifdef SDL_PLATFORM_WINDOWS
-				SDL_snprintf(path, path_len, "%s\\journal", conf.commonDataPath.c_str());
+				SDL_snprintf(path, path_len, "%s\\journal", conf.DataPath);
 			#else
-				SDL_snprintf(path, path_len, "%s/journal", conf.commonDataPath.c_str());
+				SDL_snprintf(path, path_len, "%s/journal", conf.DataPath);
 			#endif
 			
 			FILE* file = fopen(path, "w");

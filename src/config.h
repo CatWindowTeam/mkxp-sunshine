@@ -31,7 +31,6 @@ struct Config {
     #endif
     const char* windowTitle = "Oneshot: Sunshine";
 
-    bool syncToRefreshrate = false;
     std::string renderer = DEFAULT_RENDER_BACKEND;
     bool renderStats = false;
     bool subImageFix = false;
@@ -45,20 +44,16 @@ struct Config {
 	char* scripts = "Data/xScripts.rxdata";
 
     #ifdef SDL_PLATFORM_VITA
-    	std::string customDataPath;
-    	std::string commonDataPath = "ux0:/data/Sunshine";
+    	char* DataPath = "ux0:/data/Sunshine";
     	char* gameFolder = "ux0:/data/Sunshine";
     #elif SDL_PLATFORM_PS2
-    	std::string customDataPath;
-    	std::string commonDataPath = "mc0:/";
+    	char* DataPath = "mc0:/";
     	char* gameFolder = "mc0:/";    
     #elif SDL_PLATFORM_EMSCRIPTEN
-    	std::string customDataPath;
-    	std::string commonDataPath;
+    	char* DataPath = nullptr;
     	char* gameFolder = "/";
     #else
-    	std::string customDataPath;
-    	std::string commonDataPath;
+    	char* DataPath = nullptr;
     	char* gameFolder = nullptr;
     #endif
     void read(int argc, char* argv[]);

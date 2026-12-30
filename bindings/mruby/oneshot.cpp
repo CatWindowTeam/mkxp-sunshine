@@ -1,4 +1,5 @@
 #include "oneshot.h"
+#include "config.h"
 #include "time.h"
 #include "sharedstate.h"
 #include "eventthread.h"
@@ -116,11 +117,11 @@ void oneshotBindingInit(mrb_state *mrb){
 		mrb_define_const(mrb, module, "PLATFORM", mrb_str_new_cstr(mrb, shState->oneshot().desktopEnv.c_str()));
 	#endif
 	mrb_define_const(mrb, module, "USER_NAME", mrb_str_new_cstr(mrb, shState->oneshot().userName().c_str()));
-	mrb_define_const(mrb, module, "SAVE_PATH", mrb_str_new_cstr(mrb, shState->oneshot().savePath().c_str()));
-	mrb_define_const(mrb, module, "DOCS_PATH", mrb_str_new_cstr(mrb, shState->oneshot().docsPath().c_str()));
-	mrb_define_const(mrb, module, "GAME_PATH", mrb_str_new_cstr(mrb, shState->oneshot().gamePath().c_str()));
-	mrb_define_const(mrb, module, "JOURNAL", mrb_str_new_cstr(mrb, shState->oneshot().journal().c_str()));
-	mrb_define_const(mrb, module, "LANG", mrb_str_new_cstr(mrb, shState->oneshot().lang().c_str()));
+	mrb_define_const(mrb, module, "SAVE_PATH", mrb_str_new_cstr(mrb, conf.DataPath));
+	mrb_define_const(mrb, module, "DOCS_PATH", mrb_str_new_cstr(mrb, shState->oneshot().docsPath()));
+	mrb_define_const(mrb, module, "GAME_PATH", mrb_str_new_cstr(mrb, shState->oneshot().gamePath()));
+	mrb_define_const(mrb, module, "JOURNAL", mrb_str_new_cstr(mrb, shState->oneshot().journal()));
+	mrb_define_const(mrb, module, "LANG", mrb_str_new_cstr(mrb, shState->oneshot().lang()));
 	mrb_define_const(mrb, msg, "INFO", mrb_int_value(mrb, Oneshot::MSG_INFO));
 	mrb_define_const(mrb, msg, "YESNO", mrb_int_value(mrb, Oneshot::MSG_YESNO));
 	mrb_define_const(mrb, msg, "WARN", mrb_int_value(mrb, Oneshot::MSG_WARN));

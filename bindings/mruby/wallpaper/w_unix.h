@@ -30,9 +30,6 @@
 	static std::string defPictureURI, defPictureOptions, defPrimaryColor, defColorShading;
 	static std::string defPictureURIDark;
 	static bool hasPictureURIDark = false;
-	// KDE settings
-	static std::map<std::string, std::string> defPlugins, defPictures, defColors, defModes;
-	static std::map<std::string, bool> defBlurs;
 	// XFCE settings
 	#ifdef API_ONESHOT_EXTENSIONS_XFCE
 		static XfconfChannel* bgchannel;
@@ -63,14 +60,13 @@
 		g_object_get(settings, "settings-schema", &schema, NULL);
 		if (!schema)
 			return false;
-		bool has = g_settings_schema_has_key(schema, key);
+		const bool has = g_settings_schema_has_key(schema, key);
 		g_settings_schema_unref(schema);
 		return has;
 	}
 
 	static void execCommand(const std::string& c){
-		Log(c);
-		int status = std::system(c.c_str());
+		const int status = std::system(c.c_str());
 		if(status != 0) {
 			Log("Failed to exec ", c);
 		}
@@ -95,9 +91,7 @@
 		if(desktop == "nope"){
     			return;
 		}else if(desktop == "lxde"){
-			const char* homeC = SDL_getenv("HOME");
-			if (!homeC) return;
-			std::string home(homeC);
+			std::string home(SDL_GetUserFolder(SDL_FOLDER_HOME));
 			std::string path = home + "/.config/pcmanfm/LXDE/desktop-items-0.conf";
 			std::ifstream infile(path);
 			if (!infile) {
@@ -136,12 +130,8 @@
 		//just reuse code :3
 		if (desktop == "lxqt"){
 			DBUS_SESSION_BUS_ADDRESS = SDL_getenv("DBUS_SESSION_BUS_ADDRESS");
-
-			const char* homeC = SDL_getenv("HOME");
-			if(!homeC) return;
-
-			std::string home(homeC);
-			std::string path = home + "/.config/pcmanfm-qt/lxqt/settings.conf";
+			const std::string home(SDL_GetUserFolder(SDL_FOLDER_HOME));
+			const std::string path = home + "/.config/pcmanfm-qt/lxqt/settings.conf";
 			std::ifstream infile(path);
 			if(!infile){
 			   Log("Can't open LXDE settings");
@@ -197,7 +187,6 @@
 				GError *xferror = NULL;
 				if(xfconf_init(&xferror)) {
 					bgchannel = xfconf_channel_get("xfce4-desktop");
-
 					GHashTable *props = xfconf_channel_get_properties(bgchannel, "/backdrop");
 					if(props) {
 						const std::string suffix = "/last-image";
@@ -228,8 +217,8 @@
 							std::size_t workspacePos = prefix.rfind("/workspace");
 							if (workspacePos == std::string::npos)
 								continue;
-							std::string monitorBase = prefix.substr(0, workspacePos + 1);
-							std::string activePrefix = monitorBase + "workspace" + std::to_string(xfceSingleWorkspaceNumber) + "/";
+							const std::string monitorBase = prefix.substr(0, workspacePos + 1);
+							const std::string activePrefix = monitorBase + "workspace" + std::to_string(xfceSingleWorkspaceNumber) + "/";
 							if (std::find(xfceMonitorPrefixes.begin(), xfceMonitorPrefixes.end(), activePrefix) == xfceMonitorPrefixes.end() &&
 						    	std::find(extraPrefixes.begin(), extraPrefixes.end(), activePrefix) == extraPrefixes.end()) {
 								extraPrefixes.push_back(activePrefix);
@@ -254,81 +243,14 @@
 			#else
 				Log("XFCE4 support disabled in this build!");
 			#endif
-		} else if (desktop == "kde") {
-			std::ifstream configFile;
-			configFile.open(std::string(getenv("HOME")) + "/.config/plasma-org.kde.plasma.desktop-appletsrc", std::ios::in);
-			if (configFile.is_open()) {
-				std::string line;
-				std::vector<std::string> sections;
-				std::size_t undefined = 999999999;
-				bool readPlugin = false, readOther = false;
-				std::string containment;
-				while (getline(configFile, line)) {
-					std::size_t index = undefined, lastIndex = undefined;
-					if (line.size() == 0) {
-						readPlugin = false;
-						readOther = false;
-					} else if (readPlugin) {
-						index = line.find('=');
-						if (line.substr(0, index) == "wallpaperplugin") {
-							defPlugins[containment] = line.substr(index + 1);
-						}
-					} else if (readOther) {
-						index = line.find('=');
-						std::string key = line.substr(0, index);
-						std::string val = line.substr(index + 1);
-						if (key == "Image") {
-							defPictures[containment] = val;
-						} else if (key == "Color") {
-							defColors[containment] = val;
-						} else if (key == "FillMode") {
-							defModes[containment] = val;
-						} else if (key == "Blur") {
-							defBlurs[containment] = (val == "true");
-						}
-					} else if (line.at(0) == '[') {
-						sections.clear();
-						while (true) {
-							index = line.find(lastIndex == undefined ? '[' : ']', index == undefined ? 0 : index);
-							if (index == std::string::npos) {
-								break;
-							}
-							if (lastIndex == undefined) {
-								lastIndex = index;
-							} else {
-								sections.push_back(line.substr(lastIndex + 1, index - lastIndex - 1));
-								lastIndex = undefined;
-							}
-						}
-						if (sections.size() == 2 && sections[0] == "Containments") {
-							readPlugin = true;
-							containment = sections[1];
-						} else if (
-							sections.size() == 5 &&
-							sections[0] == "Containments" &&
-							sections[2] == "Wallpaper" &&
-							sections[3] == "org.kde.image" &&
-							sections[4] == "General"
-						) {
-							readOther = true;
-							containment = sections[1];
-						}
-					}
-				}
-				configFile.close();
-			} else {
-				Log("FATAL: Cannot find desktop configuration!");
-				desktop = "kde_error";
-			}
 		} else {
-			const char* homeC = SDL_getenv("HOME");
-			std::string home = homeC ? homeC : "";
-			std::string fehbgPath = home + "/.fehbg";
-			std::string nitrogenPath = home + "/.config/nitrogen/bg-saved.cfg";
+			const std::string home = std::string(SDL_GetUserFolder(SDL_FOLDER_HOME));
+			const std::string fehbgPath = home + "/.fehbg";
+			const std::string nitrogenPath = home + "/.config/nitrogen/bg-saved.cfg";
 
 			struct stat fehStat, nitrogenStat;
-			bool fehExists = !home.empty() && stat(fehbgPath.c_str(), &fehStat) == 0;
-			bool nitrogenExists = !home.empty() && stat(nitrogenPath.c_str(), &nitrogenStat) == 0;
+			const bool fehExists = !home.empty() && stat(fehbgPath.c_str(), &fehStat) == 0;
+			const bool nitrogenExists = !home.empty() && stat(nitrogenPath.c_str(), &nitrogenStat) == 0;
 
 			if (fehExists && (!nitrogenExists || fehStat.st_mtime >= nitrogenStat.st_mtime)) {
 				wpTool = "feh";
@@ -357,22 +279,21 @@
 
 	static mrb_value wallpaperSet(mrb_state *mrb, mrb_value self){
 		const char *name;
-		mrb_int colorArg;
-		mrb_get_args(mrb, "zi", &name, &colorArg);
-		int color = static_cast<int>(colorArg);
+		int color;
+		mrb_get_args(mrb, "zi", &name, &color);
 
 		std::string nameFix(name);
 		std::size_t found = nameFix.find("w32");
 		if(found != std::string::npos) {
 			nameFix.replace(nameFix.end()-3, nameFix.end(), "unix");
 		}
-		std::string path = "/Wallpaper/" + nameFix + ".png";
+		const std::string path = "/Wallpaper/" + nameFix + ".png";
 		#ifndef NDEBUG
 			Log("Setting wallpaper to ", path);
 		#endif
 		std::error_code gameDirError;
-		std::string gameDirStr = std::filesystem::current_path(gameDirError).string();
-		std::string concatPath = gameDirStr + path;
+		const std::string gameDirStr = conf.gameFolder;
+		const std::string concatPath = gameDirStr + path;
 		std::stringstream hexColor;
 		hexColor << "#" << std::hex << color;
 		
@@ -390,77 +311,55 @@
 				}
 			} else if (desktop == "xfce") {
 				#ifdef API_ONESHOT_EXTENSIONS_XFCE
-				int r = (color >> 16) & 0xFF;
-				int g = (color >> 8) & 0xFF;
-				int b = color & 0xFF;
-				unsigned int ur = r * 256 + r;
-				unsigned int ug = g * 256 + g;
-				unsigned int ub = b * 256 + b;
-				unsigned int alpha = 65535;
-				for(const std::string &prefix : xfceMonitorPrefixes) {
-					std::string optionImage = prefix + "last-image";
-					std::string optionColor = prefix + "color1";
-					std::string optionImageStyle = prefix + "image-style";
-					std::string optionColorStyle = prefix + "color-style";
-					xfconf_channel_set_string(bgchannel, optionImage.c_str(), concatPath.c_str());
-					xfconf_channel_set_int(bgchannel, optionColorStyle.c_str(), 0);
-					xfconf_channel_set_int(bgchannel, optionImageStyle.c_str(), 4);
-					GPtrArray *colorArr = g_ptr_array_sized_new(4);
-					GValue *vr = g_new0(GValue, 1);
-					GValue *vg = g_new0(GValue, 1);
-					GValue *vb = g_new0(GValue, 1);
-					GValue *va = g_new0(GValue, 1);
-					g_value_init(vr, G_TYPE_UINT);
-					g_value_init(vg, G_TYPE_UINT);
-					g_value_init(vb, G_TYPE_UINT);
-					g_value_init(va, G_TYPE_UINT);
-					g_value_set_uint(vr, ur);
-					g_value_set_uint(vg, ug);
-					g_value_set_uint(vb, ub);
-					g_value_set_uint(va, alpha);
-					g_ptr_array_add(colorArr, vr);
-					g_ptr_array_add(colorArr, vg);
-					g_ptr_array_add(colorArr, vb);
-					g_ptr_array_add(colorArr, va);
-					if(!xfconf_channel_set_arrayv(bgchannel, optionColor.c_str(), colorArr)) {
-						Log("WALLPAPER ERROR: xfconf_channel_set_arrayv failed for ", optionColor);
+					const int r = (color >> 16) & 0xFF;
+					const int g = (color >> 8) & 0xFF;
+					const int b = color & 0xFF;
+					const unsigned int ur = r * 256 + r;
+					const unsigned int ug = g * 256 + g;
+					const unsigned int ub = b * 256 + b;
+					const unsigned int alpha = 65535;
+					for(const std::string &prefix : xfceMonitorPrefixes) {
+						const std::string optionImage = prefix + "last-image";
+						const std::string optionColor = prefix + "color1";
+						const std::string optionImageStyle = prefix + "image-style";
+						const std::string optionColorStyle = prefix + "color-style";
+						xfconf_channel_set_string(bgchannel, optionImage.c_str(), concatPath.c_str());
+						xfconf_channel_set_int(bgchannel, optionColorStyle.c_str(), 0);
+						xfconf_channel_set_int(bgchannel, optionImageStyle.c_str(), 4);
+						GPtrArray *colorArr = g_ptr_array_sized_new(4);
+						GValue *vr = g_new0(GValue, 1);
+						GValue *vg = g_new0(GValue, 1);
+						GValue *vb = g_new0(GValue, 1);
+						GValue *va = g_new0(GValue, 1);
+						g_value_init(vr, G_TYPE_UINT);
+						g_value_init(vg, G_TYPE_UINT);
+						g_value_init(vb, G_TYPE_UINT);
+						g_value_init(va, G_TYPE_UINT);
+						g_value_set_uint(vr, ur);
+						g_value_set_uint(vg, ug);
+						g_value_set_uint(vb, ub);
+						g_value_set_uint(va, alpha);
+						g_ptr_array_add(colorArr, vr);
+						g_ptr_array_add(colorArr, vg);
+						g_ptr_array_add(colorArr, vb);
+						g_ptr_array_add(colorArr, va);
+						if(!xfconf_channel_set_arrayv(bgchannel, optionColor.c_str(), colorArr)) {
+							Log("WALLPAPER ERROR: xfconf_channel_set_arrayv failed for ", optionColor);
+						}
+						g_value_unset(vr);
+						g_value_unset(vg);
+						g_value_unset(vb);
+						g_value_unset(va);
+						g_free(vr);
+						g_free(vg);
+						g_free(vb);
+						g_free(va);
+						g_ptr_array_free(colorArr, TRUE);
 					}
-					g_value_unset(vr);
-					g_value_unset(vg);
-					g_value_unset(vb);
-					g_value_unset(va);
-					g_free(vr);
-					g_free(vg);
-					g_free(vb);
-					g_free(va);
-					g_ptr_array_free(colorArr, TRUE);
-				}
-				execCommand("xfdesktop --reload &");
-			#else
-				Log("XFCE support disabled in this build");
-			#endif
-		} else if (desktop == "kde") {
-			replaceAll(concatPath, "\\", "\\\\");
-			replaceAll(concatPath, "\"", "\\\"");
-			replaceAll(concatPath, "'", "\\x27");
-			std::stringstream command;
-			command << "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'string:" <<
-				"var allDesktops = desktops();" <<
-				"for (var i = 0, l = allDesktops.length; i < l; ++i) {" <<
-					"var d = allDesktops[i];" <<
-					"d.wallpaperPlugin = \"org.kde.image\";" <<
-					"d.currentConfigGroup = [\"Wallpaper\", \"org.kde.image\", \"General\"];" <<
-					"d.writeConfig(\"Image\", \"file://" << concatPath << "\");" <<
-					"d.writeConfig(\"FillMode\", \"6\");" <<
-					"d.writeConfig(\"Blur\", false);" <<
-					"d.writeConfig(\"Color\", [\"" <<
-						std::to_string((color >> 16) & 0xFF) << "\", \"" <<
-						std::to_string((color >> 8) & 0xFF) << "\", \"" <<
-						std::to_string(color & 0xFF) <<
-					"\"]);" <<
-				"}" <<
-			"'";
-			execCommand(command.str());
+					execCommand("xfdesktop --reload &");
+				#else
+					Log("XFCE support disabled in this build");
+				#endif
 		} else if (desktop == "lxde") {
 			execCommand("pcmanfm -w \"" + concatPath + "\"" + " --wallpaper-mode=center");
 		} else if (desktop == "lxqt") {
@@ -531,54 +430,6 @@
 				#else
 					Log("XFCE support disabled in this build");
 				#endif
-			} else if (desktop == "kde") {
-				std::stringstream command;
-				command << "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'string:" <<
-						"var allDesktops = desktops();" <<
-						"var data = {";
-
-				// Plugin, picture, color, mode, blur
-				for (auto const& x : defPlugins) {
-					command << "\"" << x.first << "\": {" << "plugin: \"" << x.second << "\"";
-					if (defPictures.find(x.first) != defPictures.end()) {
-						std::string picture = defPictures[x.first];
-						replaceAll(picture, "\\", "\\\\");
-						replaceAll(picture, "\"", "\\\"");
-						replaceAll(picture, "'", "\\x27");
-						command << ", picture: \"" << picture << "\"";
-					}
-					if (defColors.find(x.first) != defColors.end()) {
-						command << ", color: \"" << defColors[x.first] << "\"";
-					}
-					if (defModes.find(x.first) != defModes.end()) {
-						command << ", mode: \"" << defModes[x.first] << "\"";
-					}
-					if (defBlurs.find(x.first) != defBlurs.end() && defBlurs[x.first]) {
-						command << ", blur: true";
-					}
-					command << "},";
-				}
-				command << "\"no\": {}};" <<
-					"for (var i = 0, l = allDesktops.length; i < l; ++i) {" <<
-						"var d = allDesktops[i];" <<
-						"var dat = data[d.id];" <<
-						"d.wallpaperPlugin = dat.plugin;" <<
-						"d.currentConfigGroup = [\"Wallpaper\", \"org.kde.image\", \"General\"];" <<
-						"if (dat.picture) {" <<
-						"d.writeConfig(\"Image\", dat.picture);" <<
-						"}" <<
-						"if (dat.color) {" <<
-						"d.writeConfig(\"Color\", dat.color.split(\",\"));" <<
-						"}" <<
-						"if (dat.mode) {" <<
-						"d.writeConfig(\"FillMode\", dat.mode);" <<
-						"}" <<
-						"if (dat.blur) {" <<
-						"d.writeConfig(\"Blur\", dat.blur);" <<
-						"}" <<
-					"}" <<
-				"'";
-				execCommand(command.str());
 			} else if(desktop == "lxde"){
 				if (originalBgPath != "" && originalBgMode != ""){
 					execCommand("pcmanfm -w \"" + originalBgPath + "\"" + " --wallpaper-mode=" + originalBgMode);

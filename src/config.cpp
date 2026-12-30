@@ -32,14 +32,9 @@ void Config::read(int argc, char* argv[]){
 		if(SDL_strcmp(argv[i], "--help") == 0){
 			std::cout <<
 				"\n--debug - debug mode\n"
-				"--fixedAspectRatio (true/false) - fixed aspect ratio(default: true)\n"
+				"--fixedAspectRatio (true/false) - fixed aspect ratio\n"
 				"--width (integer) - window width\n"
 				"--height (integer) - window height\n"
-				"--syncToRefreshrate (true/false) - Use a fixed framerate that is approx. equal to the"
-													"native screen refresh rate. This is different from "
-													"'fixedFramerate' because the actual frame rate is "
-													"reported back to the game, ensuring correct timers."
-													"If the screen refresh rate cannot be determined, this option is force-disabled\n"
 				"--subImageFix (true/false) - Work around buggy graphics drivers which don't properly synchronize texture access, " 
 													"most apparent when text doesn't show up or the map tileset doesn't render at all\n"
 				"--enableBlitting (true/false) - framebuffer blitting if the driver is capable of it. Some drivers carry buggy implementations of this functionality"
@@ -53,8 +48,9 @@ void Config::read(int argc, char* argv[]){
 				"--ModsDir (path) - path to mods directory\n"
 				"--gamescripts (path) - path to scripts file\n"
 				//TODO: use DEFAULT_RENDER_BACKEND
-				"--renderer (name) - render backend(default: gl-mkxp)\n"
-				"--gamefolder (path) - game directory(default: empty)\n\n"
+				"--renderer (name) - render backend\n"
+				"--datapath (path) - path to game data directory\n"
+				"--gamefolder (path) - path to game directory\n\n"
 			;
 		}
 		else if(SDL_strcmp(argv[i], "--debug") == 0){
@@ -63,11 +59,6 @@ void Config::read(int argc, char* argv[]){
 		else if(SDL_strcmp(argv[i], "--fixedAspectRatio") == 0){
 			if(is_next_arg_exists(argv[next_arg])){
 				fixedAspectRatio = is_bool(argv[next_arg]);	
-			}
-		}
-		else if(SDL_strcmp(argv[i], "--syncToRefreshrate") == 0){
-			if(is_next_arg_exists(argv[next_arg])){
-				syncToRefreshrate = is_bool(argv[next_arg]);
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--subImageFix") == 0){
@@ -106,6 +97,11 @@ void Config::read(int argc, char* argv[]){
 		else if(SDL_strcmp(argv[i], "--gamefolder") == 0){
 			if(is_next_arg_exists(argv[next_arg])){
 				gameFolder = argv[next_arg];
+			}
+		}
+		else if(SDL_strcmp(argv[i], "--datapath") == 0){
+			if(is_next_arg_exists(argv[next_arg])){
+				DataPath = argv[next_arg];
 			}
 		}
 		else if(SDL_strcmp(argv[i], "--renderer") == 0){
@@ -157,17 +153,19 @@ void Config::read(int argc, char* argv[]){
 		}
     }
 
-    #ifdef defined(SDL_PLATFORM_ANDROID) && !defined(TERMUX)
-    	commonDataPath = SDL_GetAndroidInternalStoragePath();
-    	gameFolder = SDL_GetAndroidExternalStoragePath();
-    #else
-    	char* PrefPath = SDL_GetPrefPath("CatWindowTeam", "Sunshine");
-    	if(!PrefPath){
-    		Meow::MessageBox_warning("Failed to get app data path");
-    		std::exit(1);
-    	}
+	if(DataPath == nullptr){
+    	#ifdef defined(SDL_PLATFORM_ANDROID) && !defined(TERMUX)
+    		commonDataPath = SDL_GetAndroidInternalStoragePath();
+    		gameFolder = SDL_GetAndroidExternalStoragePath();
+    	#else
+    		char* PrefPath = SDL_GetPrefPath("CatWindowTeam", "Sunshine");
+    		if(!PrefPath){
+    			Meow::MessageBox_warning("Failed to get app data path");
+    			std::exit(1);
+    		}
 
-    	commonDataPath = PrefPath;
-    	SDL_free(PrefPath);
-    #endif
+    		DataPath = SDL_strdup(PrefPath);
+    		SDL_free(PrefPath);
+    	#endif
+    }
 }

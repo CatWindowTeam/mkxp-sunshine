@@ -31,12 +31,11 @@ struct OneshotPrivate{
 	SDL_Window *window;
 
 	// String data
-	std::string lang;
+	const char* lang;
 	std::string userName;
-	std::string savePath;
-	std::string docsPath;
-	std::string gamePath;
-	std::string journal;
+	const char* docsPath;
+	const char* gamePath;
+	const char* journal;
 
 	// Dialog text
 	std::string txtYes;
@@ -92,7 +91,6 @@ struct OneshotPrivate{
 Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 	p = new OneshotPrivate();
 	p->window = threadData.window;
-	p->savePath = conf.commonDataPath.substr(0, conf.commonDataPath.size() - 1);
 	p->winX = 0;
 	p->winY = 0;
 	SDL_GetWindowSize(p->window, &p->winW, &p->winH);
@@ -185,11 +183,11 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 		p->gamePath = path;
 	#endif
 	
-	if (!PHYSFS_mount(p->docsPath.c_str(), "/documents", 1)) {
+	if (!PHYSFS_mount(p->docsPath, "/documents", 1)) {
 	    throw Exception("Unable to mount documents folder, why: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
 	}
 	
-	if (!PHYSFS_mount(p->gamePath.c_str(), "/games", 1)) {
+	if (!PHYSFS_mount(p->gamePath, "/games", 1)) {
 	    throw Exception("Unable to mount games folder, why: ", PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
 	}
 	
@@ -211,8 +209,6 @@ Oneshot::Oneshot(RGSSThreadData &threadData) : threadData(threadData){
 				desktopEnv = "mate";
 			}else if(desktop.find("xfce") != std::string::npos){
 				desktopEnv = "xfce";
-			}else if(desktop.find("kde") != std::string::npos){
-				desktopEnv = "kde";
 			}else if(desktop.find("lxde") != std::string::npos){
 				desktopEnv = "lxde";
 			}else if(desktop.find("lxqt") != std::string::npos){
@@ -236,7 +232,7 @@ Oneshot::~Oneshot(){
 	delete p;
 }
 
-const std::string &Oneshot::lang() const{
+const char* &Oneshot::lang() const{
 	return p->lang;
 }
 
@@ -244,19 +240,15 @@ const std::string &Oneshot::userName() const{
 	return p->userName;
 }
 
-const std::string &Oneshot::savePath() const{
-	return p->savePath;
-}
-
-const std::string &Oneshot::docsPath() const{
+const char* &Oneshot::docsPath() const{
 	return p->docsPath;
 }
 
-const std::string &Oneshot::gamePath() const{
+const char* &Oneshot::gamePath() const{
 	return p->gamePath;
 }
 
-const std::string &Oneshot::journal() const{
+const char* &Oneshot::journal() const{
 	return p->journal;
 }
 
