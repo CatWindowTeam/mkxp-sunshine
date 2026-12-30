@@ -46,8 +46,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 	    "-O3"
 	    "-fno-ident"
 	    "-pipe"
-	    "-ffunction-sections"
-	    "-fdata-sections"
 	    "-ffp-contract=fast"
 	    "-fno-math-errno"
 	    "-fno-trapping-math"
