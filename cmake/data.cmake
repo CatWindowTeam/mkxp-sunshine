@@ -89,6 +89,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 		  	-fno-stack-protector
 		  	-fstack-check=no
 			-mnoreturn-no-callee-saved-registers
+			-mrecip
 		)
 
 		check_option(COPT_UNSAFE_CXX
