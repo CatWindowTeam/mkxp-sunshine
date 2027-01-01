@@ -58,7 +58,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 	    "-Xclang -fmerge-functions"
 	    "${EXTRA_COPT}"
 	)
-	
+
 	check_option(COPT_CXX
 	    -fno-rtti
 	    -fimplicit-constexpr
@@ -88,8 +88,9 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 		  	-fhardcfr-check-noreturn-calls=never
 		  	-fno-stack-protector
 		  	-fstack-check=no
+			-mnoreturn-no-callee-saved-registers
 		)
-	
+
 		check_option(COPT_UNSAFE_CXX
 		  	-fvtable-verify=none
 		  	-fno-threadsafe-statics
