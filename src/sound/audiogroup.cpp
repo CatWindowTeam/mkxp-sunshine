@@ -34,7 +34,7 @@ AudioGroup& AudioGroup::operator=(AudioGroup&& other) noexcept{
     return *this;
 }
 
-std::string const AudioGroup::tag() {
+const std::string AudioGroup::tag() {
 	return "__group_" + std::to_string(id);
 }
 

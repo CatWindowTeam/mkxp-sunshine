@@ -174,24 +174,19 @@ struct ZLayer : public ViewportElement {
 	size_t quadCount;
 	TilemapPrivate *p;
 
-	/* If this layer is part of a batch and not
-	 * the head, it is 'muted' via this flag */
-	bool batchedFlag;
-
 	/* If this layer is a batch head, this variable
 	 * holds the element count of the entire batch */
 	size_t batchQuadCount;
-
 	ZLayer(TilemapPrivate *p, Viewport *viewport);
-
 	void setIndex(int value);
 	void draw();
 	void drawInt();
-
 	static int calculateZ(TilemapPrivate *p, int index);
-
 	void initUpdateZ();
 	void finiUpdateZ(ZLayer *prev);
+	/* If this layer is part of a batch and not
+	 * the head, it is 'muted' via this flag */
+	bool batchedFlag;
 	ABOUT_TO_ACCESS_NOOP
 };
 

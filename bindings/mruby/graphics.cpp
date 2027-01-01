@@ -48,6 +48,16 @@ static mrb_value graphicsDeltaScaled(mrb_state *mrb, mrb_value self){
 	return mrb_float_value(mrb, shState->graphics().deltaTime() * 60.0);
 }
 
+
+//def delta_lerp(a, b, t)
+static mrb_value graphicsDeltaLerp(mrb_state *mrb, mrb_value self){
+	mrb_float a, b, t;
+	mrb_get_args(mrb, "fff", &a, &b, &t);
+	//  lerp(a, b, 1.0 - ((1.0 - t) ** Graphics.scaled_delta)) 
+	//		-> a + (b - a) * 1.0 - ((1.0 - t) ** Graphics.scaled_delta)
+	return mrb_float_value(mrb, a + (b - a) * (1.0 - SDL_powf(1.0 - t, shState->graphics().deltaTime() * 60.0)));
+}
+
 static mrb_value graphicsFreeze(mrb_state *mrb, mrb_value self){
 	shState->graphics().freeze();
 	return mrb_nil_value();
@@ -249,6 +259,7 @@ void graphicsBindingInit(mrb_state *mrb){
 	mrb_define_module_function(mrb, module, "snap_to_bitmap", graphicsSnapToBitmap, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "resize_screen", graphicsResizeScreen, MRB_ARGS_ARG(2,1));
 	mrb_define_module_function(mrb, module, "move_screen", graphicsMoveScreen, MRB_ARGS_REQ(2));
+	mrb_define_module_function(mrb, module, "delta_lerp", graphicsDeltaLerp, MRB_ARGS_REQ(3));
 	mrb_define_module_function(mrb, module, "update", graphicsUpdate, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "delta_time", graphicsDeltaTime, MRB_ARGS_NONE());
 	mrb_define_module_function(mrb, module, "scaled_delta", graphicsDeltaScaled, MRB_ARGS_NONE());

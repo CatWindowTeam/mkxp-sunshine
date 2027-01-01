@@ -32,18 +32,18 @@ struct AtomicFlag;
 
 class Graphics{
 public:
-	void update(bool limitFps = true);
+	void update(const bool limitFps = true);
 	void freeze();
-	void transition(unsigned int duration = 8, const char *filename = "", int vague = 40);
+	void transition(const int duration = 8, const char *filename = "", int vague = 40);
 	void frameReset();
 
 	DECL_ATTR( FrameRate,  int )
 	DECL_ATTR( FrameCount, int )
 	DECL_ATTR( Brightness, int )
 
-	void wait(unsigned int duration);
-	void fadeout(unsigned int duration);
-	void fadein(unsigned int duration);
+	void wait(const int duration);
+	void fadeout(const int duration);
+	void fadein(const int duration);
 
 	Bitmap *snapToBitmap();
 
@@ -52,10 +52,10 @@ public:
 	int width() const;
 	int height() const;
 	double deltaTime() const;
-	void resizeScreen(int width, int height, bool emitSignal = true);
-	void moveScreen(int x, int y);
+	void resizeScreen(int width, int height, const bool emitSignal = true);
+	void moveScreen(const int x, const int y);
 	void reset();
-	void setVsync(bool value);
+	void setVsync(const bool value);
 
 	/* Non-standard extension */
 	DECL_ATTR( Fullscreen, bool  )

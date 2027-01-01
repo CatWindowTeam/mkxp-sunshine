@@ -38,3 +38,16 @@ namespace Meow{
 	    throw std::runtime_error("NULL check triggered at " __FILE__ ":" STRINGIFY(__LINE__)); \
 	} while(false){}
 #endif
+
+
+#ifdef __cplusplus
+	#ifdef defined(__clang__) || defined(__GNUC__)
+		#define RESTRICT __restrict__
+	#elif _MSC_VER
+		#define RESTRICT __restrict
+	#else
+		#define RESTRICT
+	#endif 
+#else
+	#define RESTRICT restrict
+#endif

@@ -35,29 +35,29 @@ class Bitmap : public Disposable{
 	public:
 		Bitmap(const char *filename);
 		Bitmap(SDL_IOStream *src);
-		Bitmap(int width, int height);
+		Bitmap(const int width, const int height);
 		/* Clone constructor */
 		Bitmap(const Bitmap &other);
 		~Bitmap();
 		int width()  const;
 		int height() const;
 		IntRect rect() const;
-		void blt(int x, int y, const Bitmap &source, IntRect rect, int opacity = 255);
+		void blt(const int x, const int y, const Bitmap &source, IntRect rect, int opacity = 255);
 		void stretchBlt(const IntRect &destRect, const Bitmap &source, const IntRect &sourceRect, int opacity = 255);
-		void fillRect(int x, int y, int width, int height, const Vec4 &color);
+		void fillRect(const int x, const int y, const int width, const int height, const Vec4 &color);
 		void fillRect(const IntRect &rect, const Vec4 &color);
-		void gradientFillRect(int x, int y, int width, int height, const Vec4 &color1, const Vec4 &color2, bool vertical = false);
+		void gradientFillRect(const int x, const int y, const int width, const int height, const Vec4 &color1, const Vec4 &color2, bool vertical = false);
 		void gradientFillRect(const IntRect &rect, const Vec4 &color1, const Vec4 &color2, bool vertical = false);
-		void gradientFillRect(int x, int y, int width, int height, const Vec4 &color1, const Vec4 &color2, const Vec4 &color3, const Vec4 &color4);
+		void gradientFillRect(const int x, const int y, const int width, const int height, const Vec4 &color1, const Vec4 &color2, const Vec4 &color3, const Vec4 &color4);
 		void gradientFillRect(const IntRect &rect, const Vec4 &color1, const Vec4 &color2, const Vec4 &color3, const Vec4 &color4);
-		void clearRect(int x, int y, int width, int height);
+		void clearRect(const int x, const int y, const int width, const int height);
 		void clearRect(const IntRect &rect);
 		void blur();
 		void radialBlur(int angle, int divisions);
 		void clear();
-		Color getPixel(int x, int y) const;
-		void setPixel(int x, int y, const Color &color);
-		void hueChange(int hue);
+		Color getPixel(const int x, const int y) const;
+		void setPixel(const int x, const int y, const Color &color);
+		void hueChange(const int hue);
 	
 		enum TextAlign : Uint8 {
 			Left = 0,
@@ -65,7 +65,7 @@ class Bitmap : public Disposable{
 			Right = 2
 		};
 	
-		void drawText(int x, int y, int width, int height, const char *str, Uint8 align = Left);
+		void drawText(const int x, const int y, const int width, const int height, const char *str, Uint8 align = Left);
 		void drawText(const IntRect &rect, const char *str, Uint8 align = Left);
 		IntRect textSize(const char *str);
 		DECL_ATTR(Font, Font&)

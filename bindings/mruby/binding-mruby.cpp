@@ -163,8 +163,8 @@ static void showException(mrb_state *mrb){
 }
 
 struct ScriptEntry{
-	std::string name;
-	std::string code;
+	const std::string name;
+	const std::string code;
 };
 
 static std::vector<char> readGameFile(const std::string &path){

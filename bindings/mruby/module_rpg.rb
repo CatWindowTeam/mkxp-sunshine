@@ -1,11 +1,3 @@
-def lerp(a, b, t)
-  a + (b - a) * t
-end
-
-def delta_lerp(a, b, t)
-  lerp(a, b, 1.0 - ((1.0 - t) ** Graphics.scaled_delta))
-end
-
 class File
   def self.open(path, mode = 'r')
     file = new(path, mode)

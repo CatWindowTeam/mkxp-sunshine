@@ -159,17 +159,17 @@ class Window_Settings
     # updating
     def update()
       screen_result_pos = @screen * Graphics.width
-      @visible_x = delta_lerp(@visible_x, screen_result_pos, 0.3)
-      @visible_y = delta_lerp(@visible_y, @y, 0.5)
+      @visible_x = Graphics.delta_lerp(@visible_x, screen_result_pos, 0.3)
+      @visible_y = Graphics.delta_lerp(@visible_y, @y, 0.5)
 
       # selection sprite
       selection_sprite_result_pos = @index * PARAMETER_HEIGHT + @y
       if (@selection_sprite.y - selection_sprite_result_pos).abs <= 1
         @selection_sprite.y = selection_sprite_result_pos
       end
-      @selection_sprite.x = delta_lerp(@selection_sprite.x, get_current_parameter.x - 4, 0.5)
-      @selection_sprite.y = delta_lerp(@selection_sprite.y, selection_sprite_result_pos, 0.5)
-      @selection_sprite.scale_x = delta_lerp(@selection_sprite.scale_x, get_current_parameter.width + 8, 0.5)
+      @selection_sprite.x = Graphics.delta_lerp(@selection_sprite.x, get_current_parameter.x - 4, 0.5)
+      @selection_sprite.y = Graphics.delta_lerp(@selection_sprite.y, selection_sprite_result_pos, 0.5)
+      @selection_sprite.scale_x = Graphics.delta_lerp(@selection_sprite.scale_x, get_current_parameter.width + 8, 0.5)
 
       # update parameters
       @parameters.each do |screen_name, screen_parameters|
@@ -192,17 +192,17 @@ class Window_Settings
         if (screen_panel.x - res).abs <= 3
           screen_panel.x = res
         end
-        screen_panel.x = delta_lerp(screen_panel.x, res, 0.3)
+        screen_panel.x = Graphics.delta_lerp(screen_panel.x, res, 0.3)
         screen_panel_offset += screen_panel.width
 
         screen_panel.opacity = ((@opacity.to_f / 255.0) * (1.0 - (screen_panel.x + 16 - (Graphics.width - screen_panel.width) / 2).abs.to_f / (PARAMETER_WIDTH / 2 - 48)) * 255.0).to_i
       end
       
-      @screen_panel_selection_sprite.scale_x = delta_lerp(@screen_panel_selection_sprite.scale_x, @screen_panels[@screen].width, 0.3)
-      @screen_panel_selection_sprite.x = delta_lerp(@screen_panel_selection_sprite.x, (Graphics.width - @screen_panels[@screen].width) * 0.5, 0.3)
+      @screen_panel_selection_sprite.scale_x = Graphics.delta_lerp(@screen_panel_selection_sprite.scale_x, @screen_panels[@screen].width, 0.3)
+      @screen_panel_selection_sprite.x = Graphics.delta_lerp(@screen_panel_selection_sprite.x, (Graphics.width - @screen_panels[@screen].width) * 0.5, 0.3)
 
-      @switch_panels_hint_left.x = delta_lerp(@switch_panels_hint_left.x, @target_hints_x, 0.2)
-      @switch_panels_hint_right.x = delta_lerp(@switch_panels_hint_right.x, @target_hints_x, 0.2)
+      @switch_panels_hint_left.x = Graphics.delta_lerp(@switch_panels_hint_left.x, @target_hints_x, 0.2)
+      @switch_panels_hint_right.x = Graphics.delta_lerp(@switch_panels_hint_right.x, @target_hints_x, 0.2)
 
       @waiting_for_key2 = @waiting_for_key
 

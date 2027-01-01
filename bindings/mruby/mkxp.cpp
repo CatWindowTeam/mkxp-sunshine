@@ -72,6 +72,12 @@ namespace {
       return argv[0];
     return mrb_ary_new_from_values(mrb, argc, argv);
   }
+
+  static mrb_value lerp(mrb_state *mrb, mrb_value self){
+    mrb_float a, b, t;
+    mrb_get_args(mrb, "fff", &a, &b, &t);
+    return mrb_float_value(mrb, a + (b - a) * t);
+  }
 }
 
 void mkxpBindingInit(mrb_state *mrb) {
@@ -80,4 +86,5 @@ void mkxpBindingInit(mrb_state *mrb) {
   mrb_define_method(mrb, mrb->kernel_module, "puts", kernel_puts, MRB_ARGS_ANY());
   mrb_define_method(mrb, mrb->kernel_module, "print", kernel_print, MRB_ARGS_ANY());
   mrb_define_method(mrb, mrb->kernel_module, "p", kernel_p, MRB_ARGS_ANY());
+  mrb_define_method(mrb, mrb->kernel_module, "lerp", lerp, MRB_ARGS_REQ(3));
 }

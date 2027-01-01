@@ -48,7 +48,7 @@ struct PingPong{
 	Uint8 srcInd, dstInd;
 	int screenW, screenH;
 
-	PingPong(IRender &render, int screenW, int screenH) : render(render), srcInd(0), dstInd(1), screenW(screenW), screenH(screenH){
+	PingPong(IRender &render, const int screenW, const int screenH) : render(render), srcInd(0), dstInd(1), screenW(screenW), screenH(screenH){
 		for (int i = 0; i < 2; ++i){
 			rt[i] = render.createRenderTarget(screenW, screenH);
 			render.pushClearColor(Vec4(0, 0, 0, 1));
@@ -71,7 +71,7 @@ struct PingPong{
 	}
 
 	/* Better not call this during render cycles */
-	void resize(int width, int height){
+	void resize(const int width, const int height){
 		screenW = width;
 		screenH = height;
 		for(int i = 0; i < 2; ++i)
@@ -104,7 +104,7 @@ private:
 
 class ScreenScene : public Scene{
 public:
-	ScreenScene(IRender &render, int width, int height) : render(render), pp(render, width, height){
+	ScreenScene(IRender &render, const int width, const int height) : render(render), pp(render, width, height){
 		updateReso(width, height);
 		brightEffect = false;
 		brightnessQuad.setColor(Vec4());
@@ -137,7 +137,6 @@ public:
 		const bool flashEffect    = f.w > 0;
 		if (toneGrayEffect){
 			pp.swapRender();
-
 			if (!viewpRect.encloses(screenRect)){
 				/* Scissor test _does_ affect render target blit operations,
 				 * and since we're inside the draw cycle, it will
@@ -214,12 +213,12 @@ public:
 		render.refreshBlendMode();
 	}
 
-	void setBrightness(float norm){
+	void setBrightness(const float norm){
 		brightnessQuad.setColor(Vec4(0, 0, 0, 1.0f - norm));
 		brightEffect = norm < 1.0f;
 	}
 
-	void updateReso(int width, int height){
+	void updateReso(const int width, const int height){
 		geometry.rect.w = width;
 		geometry.rect.h = height;
 
@@ -229,7 +228,7 @@ public:
 		notifyGeometryChange();
 	}
 
-	void setResolution(int width, int height){
+	void setResolution(const int width, const int height){
 		pp.resize(width, height);
 		updateReso(width, height);
 	}
@@ -289,7 +288,7 @@ struct FPSLimiter{
 		if (disabled)
 			return;
 
-		Sint64 tickDelta = SDL_GetPerformanceCounter() - lastTickCount;
+		const Sint64 tickDelta = SDL_GetPerformanceCounter() - lastTickCount;
 		Sint64 toDelay = tpf - tickDelta;
 
 		/* Compensate for the last delta
@@ -300,7 +299,7 @@ struct FPSLimiter{
 
 		delayTicks(toDelay);
 
-		Uint64 now = lastTickCount = SDL_GetPerformanceCounter();
+		const Uint64 now = lastTickCount = SDL_GetPerformanceCounter();
 		Sint64 diff = now - adj.last;
 		adj.last = now;
 
@@ -422,8 +421,8 @@ struct GraphicsPrivate{
 			return;
 		}
 
-		float resRatio = (float) scRes.x / scRes.y;
-		float winRatio = (float) winSize.x / winSize.y;
+		const float resRatio = (float) scRes.x / scRes.y;
+		const float winRatio = (float) winSize.x / winSize.y;
 
 		if (resRatio > winRatio)
 			scSize.y = scSize.x / resRatio;
@@ -521,7 +520,7 @@ Graphics::~Graphics(){
 	delete p;
 }
 
-void Graphics::update(bool limitFps){
+void Graphics::update(const bool limitFps){
 	// TODO: move this to ruby thread update, idk where it is
 	shState->rubyDispatcher().process();
 	if (p->firstUpdate){
@@ -562,7 +561,7 @@ void Graphics::freeze(){
 	p->compositeToBuffer(p->frozenScene);
 }
 
-void Graphics::transition(unsigned int duration, const char *filename, int vague){
+void Graphics::transition(const int duration, const char *filename, int vague){
 	p->checkSyncLock();
 	if (!p->frozen)
 		return;
@@ -654,18 +653,17 @@ void Graphics::setFrameRate(int value){
 	p->fpsLimiter.setDesiredFPS(p->frameRate);
 }
 
-void Graphics::wait(unsigned int duration){
+void Graphics::wait(const int duration){
 	for (float i = 0; i < duration; i += p->deltaTime * 60.0f){
 		p->checkShutDownReset();
 		p->redrawScreen();
 	}
 }
 
-void Graphics::fadeout(unsigned int duration){
+void Graphics::fadeout(const int duration){
 	p->render.bindScreenTarget();
-
-	float curr = p->brightness;
-	float diff = 255.0f - curr;
+	const float curr = p->brightness;
+	const float diff = 255.0f - curr;
 
 	for (float i = duration - 1; i >= 0; i -= p->deltaTime * 60.0f){
 		setBrightness(diff + (curr / duration) * i);
@@ -683,11 +681,10 @@ void Graphics::fadeout(unsigned int duration){
 	}
 }
 
-void Graphics::fadein(unsigned int duration){
+void Graphics::fadein(const int duration){
 	p->render.bindScreenTarget();
-
-	float curr = p->brightness;
-	float diff = 255.0f - curr;
+	const float curr = p->brightness;
+	const float diff = 255.0f - curr;
 
 	for (float i = 0; i < duration; i += p->deltaTime * 60.0f){
 		setBrightness(curr + (diff / duration) * i);
@@ -734,7 +731,7 @@ double Graphics::deltaTime() const{
 	return p->deltaTime;
 }
 
-void Graphics::moveScreen(int x, int y){
+void Graphics::moveScreen(const int x, const int y){
 	Vec2i pos(x, y);
 	if (p->scPos == pos)
 		return;
@@ -743,7 +740,7 @@ void Graphics::moveScreen(int x, int y){
 	shState->eThread().requestWindowMove(x, y);
 }
 
-void Graphics::resizeScreen(int width, int height, bool emitSignal){
+void Graphics::resizeScreen(int width, int height, const bool emitSignal){
 	width = std::clamp(width, 1, 65000);
 	height = std::clamp(height, 1, 65000);
 	
@@ -803,7 +800,7 @@ void Graphics::setFullscreen(bool value){
 	p->threadData->ethread->requestFullscreenMode(value);
 }
 
-void Graphics::setVsync(bool value){
+void Graphics::setVsync(const bool value){
 	p->render.setVsync(value);
 }
 

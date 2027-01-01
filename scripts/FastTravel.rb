@@ -293,8 +293,8 @@ class FastTravel
       @niko_target_pos_y = (zone.locations[@selected_location].y.to_f + zone.locations[@selected_location].niko_y.to_f) + Graphics.height / 2
 
       if @data_locations.has_key?(@selected_location)
-        @niko_icon.x = delta_lerp(@niko_icon.x, @niko_target_pos_x, 0.25)
-        @niko_icon.y = delta_lerp(@niko_icon.y, @niko_target_pos_y, 0.25)
+        @niko_icon.x = Graphics.delta_lerp(@niko_icon.x, @niko_target_pos_x, 0.25)
+        @niko_icon.y = Graphics.delta_lerp(@niko_icon.y, @niko_target_pos_y, 0.25)
       end
       
       update_arrows_positions

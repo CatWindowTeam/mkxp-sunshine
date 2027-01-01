@@ -587,12 +587,14 @@ class Game_Map
     end
     @map.data[x, y, z] = tile
   end
+
   def get_tile(x, y, z)
     if z < 0 || z > 2 || !valid?(x, y)
       return 0
     end
     @map.data[x, y, z]
   end
+
   def resize(x, y, z)
     @map.data.resize(x, y, z)
     @map.width = x

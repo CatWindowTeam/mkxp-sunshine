@@ -2,6 +2,7 @@
 #include <SDL3/SDL_revision.h>
 #include <SDL3/SDL_timer.h>
 #include <mruby.h>
+#include "meow.h"
 #include "input.h"
 #include "config.h"
 #include "graphics.h"

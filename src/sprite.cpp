@@ -182,7 +182,7 @@ struct SpritePrivate{
 		isVisible = SDL_HasRectIntersection(&self, &sceneRect);
 	}
 
-	void emitWaveChunk(SVertex *&vert, float phase, int width,float zoomY, int chunkY, int chunkLength){
+	void emitWaveChunk(SVertex *&vert, float phase, int width, float zoomY, int chunkY, int chunkLength){
 		float wavePos = phase + (chunkY / (float) wave.length) * (float) (M_PI * 2);
 		float chunkX = sin(wavePos) * wave.amp;
 

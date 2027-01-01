@@ -319,7 +319,7 @@ Bitmap::Bitmap(SDL_IOStream *src){
 	p->addTaintedArea(rect());
 }
 
-Bitmap::Bitmap(int width, int height){
+Bitmap::Bitmap(const int width, const int height){
 	if(width <= 0 || height <= 0)[[unlikely]]
 		throw Exception("failed to create bitmap"); 
 
@@ -361,7 +361,7 @@ IntRect Bitmap::rect() const{
 	return IntRect(0, 0, width(), height());
 }
 
-void Bitmap::blt(int x, int y, const Bitmap &source, IntRect rect, int opacity){
+void Bitmap::blt(const int x, const int y, const Bitmap &source, IntRect rect, int opacity){
 	if(source.isDisposed())
 		return;
 
@@ -493,7 +493,7 @@ void Bitmap::stretchBlt(const IntRect &destRect, const Bitmap &source, const Int
 	p->onModified();
 }
 
-void Bitmap::fillRect(int x, int y, int width, int height, const Vec4 &color) {
+void Bitmap::fillRect(const int x, const int y, const int width, const int height, const Vec4 &color) {
 	fillRect(IntRect(x, y, width, height), color);
 }
 
@@ -511,7 +511,7 @@ void Bitmap::fillRect(const IntRect &rect, const Vec4 &color){
 	p->onModified();
 }
 
-void Bitmap::gradientFillRect(int x, int y, int width, int height, const Vec4 &color1, const Vec4 &color2, bool vertical) {
+void Bitmap::gradientFillRect(const int x, const int y, const int width, const int height, const Vec4 &color1, const Vec4 &color2, bool vertical) {
 	gradientFillRect(IntRect(x, y, width, height), color1, color2, vertical);
 }
 
@@ -544,7 +544,7 @@ void Bitmap::gradientFillRect(const IntRect &rect, const Vec4 &color1, const Vec
 	p->onModified();
 }
 
-void Bitmap::gradientFillRect(int x, int y, int width, int height, const Vec4 &color1, const Vec4 &color2, const Vec4 &color3, const Vec4 &color4) {
+void Bitmap::gradientFillRect(const int x, const int y, const int width, const int height, const Vec4 &color1, const Vec4 &color2, const Vec4 &color3, const Vec4 &color4) {
 	gradientFillRect(IntRect(x, y, width, height), color1, color2);
 }
 
@@ -573,7 +573,7 @@ void Bitmap::gradientFillRect(const IntRect &rect, const Vec4 &color1, const Vec
 }
 
 
-void Bitmap::clearRect(int x, int y, int width, int height){
+void Bitmap::clearRect(const int x, const int y, const int width, const int height){
 	clearRect(IntRect(x, y, width, height));
 }
 
@@ -711,12 +711,12 @@ void Bitmap::clear(){
 }
 
 static Uint32 &getPixelAt(SDL_Surface *surf, SDL_PixelFormatDetails *form, int x, int y){
-	size_t offset = x * form->bytes_per_pixel + y * surf->pitch;
-	Uint8 *bytes = (Uint8*) surf->pixels + offset;
+	const size_t offset = x * form->bytes_per_pixel + y * surf->pitch;
+	const Uint8 *bytes = (Uint8*) surf->pixels + offset;
 	return *((Uint32*) bytes);
 }
 
-Color Bitmap::getPixel(int x, int y) const{
+Color Bitmap::getPixel(const int x, const int y) const{
 	guardDisposed();
 	GUARD_MEGA;
 	if (x < 0 || y < 0 || x >= width() || y >= height())
@@ -735,7 +735,7 @@ Color Bitmap::getPixel(int x, int y) const{
 	             (pixel >> p->format->Ashift) & 0xFF);
 }
 
-void Bitmap::setPixel(int x, int y, const Color &color){
+void Bitmap::setPixel(const int x, const int y, const Color &color){
 	guardDisposed();
 	GUARD_MEGA;
 	if(x < 0 || y < 0 || x >= width() || y >= height()) {
@@ -764,7 +764,7 @@ void Bitmap::setPixel(int x, int y, const Color &color){
 	p->onModified(false);
 }
 
-void Bitmap::hueChange(int hue){
+void Bitmap::hueChange(const int hue){
 	guardDisposed();
 	GUARD_MEGA;
 	if ((hue % 360) == 0)
@@ -792,7 +792,7 @@ void Bitmap::hueChange(int hue){
 	p->onModified();
 }
 
-void Bitmap::drawText(int x, int y, int width, int height, const char *str, Uint8 align) {
+void Bitmap::drawText(const int x, const int y, const int width, const int height, const char *str, Uint8 align) {
 	drawText(IntRect(x, y, width, height), str, align);
 }
 
@@ -800,9 +800,9 @@ void Bitmap::drawText(int x, int y, int width, int height, const char *str, Uint
 static void applyShadow(SDL_Surface *&in, const SDL_PixelFormatDetails* fm, const SDL_Color &c){
 	SDL_Surface *out = SDL_CreateSurface(in->w+1, in->h+1, SDL_GetPixelFormatForMasks(fm->bits_per_pixel, fm->Rmask, fm->Gmask, fm->Bmask, fm->Amask));
 
-	float fr = c.r / 255.0f;
-	float fg = c.g / 255.0f;
-	float fb = c.b / 255.0f;
+	const float fr = c.r / 255.0f;
+	const float fg = c.g / 255.0f;
+	const float fb = c.b / 255.0f;
 
 	/* We allocate an output surface one pixel wider and higher than the input,
 	 * (implicitly) blit a copy of the input with RGB values set to black into
@@ -881,7 +881,7 @@ void Bitmap::drawText(const IntRect &rect, const char *str, Uint8 align){
 	guardDisposed();
 	GUARD_MEGA;
 
-	size_t str_len = SDL_strlen(str);
+	const size_t str_len = SDL_strlen(str);
 	char *str_tmp = SDL_strdup(str);
 	/* RMXP actually draws LF as a "missing gylph" box,
 	 * but since we might have accidentally converted CRs
@@ -952,7 +952,7 @@ void Bitmap::drawText(const IntRect &rect, const char *str, Uint8 align){
 	if (alignX < rect.x)
 		alignX = rect.x;
 
-	int alignY = rect.y + (rect.h - rawTxtSurfH) / 2;
+	const int alignY = rect.y + (rect.h - rawTxtSurfH) / 2;
 	float squeeze = (float) rect.w / txtSurf->w;
 
 	if (squeeze > 1)
@@ -1091,7 +1091,7 @@ IntRect Bitmap::textSize(const char *str){
 	int w = 0;
 	int h = 0;
 	char *str_tmp = SDL_strdup(str);
-	size_t str_len = SDL_strlen(str);
+	const size_t str_len = SDL_strlen(str);
 	TTF_Font *font = p->font->getSdlFont();
 
 	/* RMXP actually draws LF as a "missing gylph" box,
@@ -1099,14 +1099,14 @@ IntRect Bitmap::textSize(const char *str){
 	 * to LFs when editing scripts on a Unix OS, treat them
 	 * as white space too */
 	for(size_t i = 0; i < str_len; ++i)
-		if (str_tmp[i] == '\r' || str_tmp[i] == '\n')
+		if(str_tmp[i] == '\r' || str_tmp[i] == '\n')
 			str_tmp[i] = ' ';
 
 	TTF_GetStringSize(font, str_tmp, str_len, &w, &h);
 
 	/* If str is one character long, *endPtr == 0 */
 	const char *endPtr;
-	Uint16 ucs2 = utf8_to_ucs2(str_tmp, &endPtr);
+	const Uint16 ucs2 = utf8_to_ucs2(str_tmp, &endPtr);
 
 	/* For cursive characters, returning the advance
 	 * as width yields better results */
